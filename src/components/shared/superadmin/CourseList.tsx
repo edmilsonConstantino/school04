@@ -242,7 +242,7 @@ export function CourseList({
         <Card className="shadow-lg border-0">
           <CardContent className="pt-12 pb-12">
             <div className="flex flex-col items-center justify-center">
-              <Loader2 className="h-12 w-12 animate-spin text-[#F5821F] mb-4" />
+              <Loader2 className="h-12 w-12 animate-spin text-[#8A5E00] mb-4" />
               <p className="text-[#004B87] font-medium">Carregando cursos...</p>
             </div>
           </CardContent>
@@ -315,7 +315,7 @@ export function CourseList({
                         </Badge>
                       )}
                     </div>
-                    <p className="text-xs text-[#F5821F] font-medium">{course.codigo}</p>
+                    <p className="text-xs text-[#8A5E00] font-medium">{course.codigo}</p>
                     <div className="flex items-center gap-2 mt-0.5">
                       <span className="text-xs text-slate-500">
                         {course.categoria?.nome || 'Sem categoria'}
@@ -360,11 +360,11 @@ export function CourseList({
                 <div className={readOnly && !onViewCourse ? "col-span-4" : "col-span-3"}>
                   <div className="space-y-1">
                     <div className="flex items-center gap-1.5">
-                      <DollarSign className="h-3 w-3 text-[#F5821F]" />
+                      <DollarSign className="h-3 w-3 text-[#8A5E00]" />
                       <span className="font-bold text-sm text-[#004B87]">{formatCurrency(course.mensalidade)}</span>
                     </div>
                     {course.permite_bolsa && (
-                      <div className="text-xs text-[#F5821F] font-medium flex items-center gap-1">
+                      <div className="text-xs text-[#8A5E00] font-medium flex items-center gap-1">
                         {'\u{1F393}'} Permite bolsa
                       </div>
                     )}

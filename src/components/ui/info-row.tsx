@@ -10,7 +10,7 @@ interface InfoRowProps {
 function InfoRow({ icon, children, className }: InfoRowProps) {
   return (
     <div className={cn("flex items-center gap-2 text-xs", className)}>
-      <span className="text-[#F5821F] flex-shrink-0">{icon}</span>
+      <span className="text-[#8A5E00] flex-shrink-0">{icon}</span>
       <span className="truncate text-slate-600">{children}</span>
     </div>
   )
@@ -47,7 +47,7 @@ function ListFooter({ showing, total, onClearFilters, hasFilters = false, classN
       {hasFilters && onClearFilters && (
         <button
           onClick={onClearFilters}
-          className="text-sm text-[#F5821F] hover:text-[#004B87] font-medium transition-colors"
+          className="text-sm text-[#8A5E00] hover:text-[#004B87] font-medium transition-colors"
         >
           Limpar Filtros
         </button>

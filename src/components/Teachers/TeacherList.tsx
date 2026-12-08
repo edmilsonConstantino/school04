@@ -217,7 +217,7 @@ export function TeacherList({
   return (
     <div className="space-y-6">
       {/* Header Section */}
-      <PageHeader className="from-blue-50/60 via-slate-50 to-orange-50/40 rounded-xl p-6 shadow-sm">
+      <PageHeader className="from-blue-50/60 via-slate-50 to-yellow-50/40 rounded-xl p-6 shadow-sm">
         <div>
           <PageHeaderTitle className="text-2xl gap-0">Docentes</PageHeaderTitle>
           <PageHeaderSubtitle icon={<Users className="h-4 w-4" />}>
@@ -292,7 +292,7 @@ export function TeacherList({
                   : (btn.value === "no-classes" && workloadFilter === "no-classes")
                   ? "bg-red-500 text-white border-red-500 shadow-md"
                   : (btn.value === "suspended" && statusFilter === "suspended")
-                  ? "bg-amber-500 text-white border-amber-500 shadow-md"
+                  ? "bg-[#FDA803] text-[#0B2B60] border-[#FDA803] shadow-md"
                   : "bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50"
               }`}
             >
@@ -316,7 +316,7 @@ export function TeacherList({
               variant="ghost"
               size="sm"
               onClick={clearAllFilters}
-              className="text-[#F5821F] hover:text-[#004B87] ml-auto h-10"
+              className="text-[#8A5E00] hover:text-[#004B87] ml-auto h-10"
             >
               <X className="h-4 w-4 mr-1" />
               Limpar
@@ -336,7 +336,7 @@ export function TeacherList({
               <Button
                 onClick={onAddTeacher}
                 variant="outline"
-                className="border-2 border-[#F5821F] text-[#F5821F] hover:bg-[#F5821F] hover:text-white"
+                className="border-2 border-[#FDA803] text-[#8A5E00] hover:bg-[#FDA803] hover:text-[#0B2B60]"
               >
                 <UserPlus className="h-4 w-4 mr-2" />
                 Adicionar Primeiro Docente
@@ -357,10 +357,10 @@ export function TeacherList({
               >
                 {/* ALERTAS no topo (se existirem) */}
                 {teacherHasAlerts && (
-                  <div className="mb-2 p-2 bg-amber-50 border-l-4 border-amber-400 rounded-lg">
+                  <div className="mb-2 p-2 bg-yellow-50 border-l-4 border-yellow-400 rounded-lg">
                     <div className="flex items-start gap-2">
-                      <AlertTriangle className="h-3.5 w-3.5 text-amber-600 flex-shrink-0 mt-0.5" />
-                      <div className="text-[11px] text-amber-800 space-y-0 leading-relaxed">
+                      <AlertTriangle className="h-3.5 w-3.5 text-yellow-600 flex-shrink-0 mt-0.5" />
+                      <div className="text-[11px] text-yellow-800 space-y-0 leading-relaxed">
                         {teacher.classes === 0 && <p>• Sem turma atribuída</p>}
                         {teacher.hasPendingGrades && <p>• Notas pendentes</p>}
                         {teacher.hasScheduleConflict && <p>• Conflito de horário</p>}
@@ -392,7 +392,7 @@ export function TeacherList({
                       teacher.status === 'active'
                         ? 'bg-gradient-to-br from-[#004B87] to-[#0066B3]'
                         : teacher.status === 'suspended'
-                        ? 'bg-gradient-to-br from-amber-500 to-orange-500'
+                        ? 'bg-gradient-to-br from-[#FDA803] to-[#FFC24D]'
                         : 'bg-gradient-to-br from-red-500 to-red-600'
                     }`}>
                       <span className="text-white font-bold text-base">
@@ -401,7 +401,7 @@ export function TeacherList({
                     </div>
                     <div className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white shadow-sm ${
                       teacher.status === "active" ? "bg-emerald-500" :
-                      teacher.status === "suspended" ? "bg-amber-500" : "bg-slate-300"
+                      teacher.status === "suspended" ? "bg-[#FDA803]" : "bg-slate-300"
                     }`} />
                   </div>
 
@@ -414,7 +414,7 @@ export function TeacherList({
                           teacher.status === 'active'
                             ? 'bg-emerald-100 text-emerald-700'
                             : teacher.status === 'suspended'
-                            ? 'bg-amber-100 text-amber-700'
+                            ? 'bg-yellow-100 text-yellow-700'
                             : 'bg-slate-100 text-slate-500'
                         }`}
                       >
@@ -456,7 +456,7 @@ export function TeacherList({
 
                     {teacher.turnos && (
                       <div className="flex items-center gap-1.5 text-xs">
-                        <Sun className="h-3 w-3 text-amber-600 flex-shrink-0" />
+                        <Sun className="h-3 w-3 text-yellow-600 flex-shrink-0" />
                         <span className="text-slate-700 text-[11px]">{getTurnosLabel(teacher.turnos)}</span>
                       </div>
                     )}
@@ -501,7 +501,7 @@ export function TeacherList({
 
                 {/* Última Atividade - COMPACTO */}
                 <div className="mb-2 flex items-center gap-1.5 text-xs text-slate-500 bg-slate-50 rounded-lg p-1.5 border border-slate-100">
-                  <Activity className="h-3 w-3 text-[#F5821F]" />
+                  <Activity className="h-3 w-3 text-[#8A5E00]" />
                   <span className="text-[11px]">{getLastActivityLabel(teacher.lastActivity)}</span>
                 </div>
 
@@ -572,7 +572,7 @@ export function TeacherList({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-7 text-[10px] hover:bg-[#F5821F]/10 hover:text-[#F5821F] rounded-lg transition-all"
+                      className="h-7 text-[10px] hover:bg-[#FDA803]/10 hover:text-[#8A5E00] rounded-lg transition-all"
                       onClick={() => onEditTeacher(teacher)}
                       title="Editar"
                     >

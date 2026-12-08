@@ -14,6 +14,7 @@ import { TeacherDashboard } from "@/components/Teachers/TeacherDashboard";
 import { AdminDashboard } from "@/components/AdminDashboard";
 import { NormalAdmin } from "@/components/shared/normaladmin/NormalAdmin";
 import { SetPasswordScreen } from "@/components/SetPasswordScreen";
+import { AssistantIA } from "@/components/assistant/AssistantIA";
 import { useAuthStore } from "@/store/authStore";
 import { useEffect, useState } from "react";
 
@@ -226,6 +227,7 @@ const App = () => (
           {/* ========== 404 - CATCH ALL ========== */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        <AssistantIA />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

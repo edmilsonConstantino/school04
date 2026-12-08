@@ -68,7 +68,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
   const [isSaving, setIsSaving] = useState(false);
   const [regModal, setRegModal] = useState<{ isOpen: boolean; studentId: number | null }>({ isOpen: false, studentId: null });
 
-  const API_URL = 'http://localhost/API-LOGIN/api';
+  const API_URL = '/api-login/api';
 
   const getAuthHeaders = (): HeadersInit => {
     const token = localStorage.getItem('access_token');
@@ -301,7 +301,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
     const receiptContent = `
 ╔════════════════════════════════════════════════════════════════╗
 ║                    RECIBO DE INSCRIÇÃO                         ║
-║                   OXFORD - Sistema Académico                   ║
+║                   BRIGHT MINDS - Sistema Académico                   ║
 ╠════════════════════════════════════════════════════════════════╣
 ║                                                                ║
 ║  DADOS DO ESTUDANTE                                            ║
@@ -320,7 +320,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
 ║                                                                ║
 ╠════════════════════════════════════════════════════════════════╣
 ║  Este documento comprova a inscrição do estudante acima        ║
-║  identificado no sistema académico OXFORD.                     ║
+║  identificado no sistema académico BRIGHT MINDS.                     ║
 ║                                                                ║
 ║  Data de Emissão: ${new Date().toLocaleDateString('pt-MZ', { day: '2-digit', month: 'long', year: 'numeric' }).padEnd(43)}║
 ╚════════════════════════════════════════════════════════════════╝
@@ -353,7 +353,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mb-6">
           <div>
             <h2 className="text-3xl font-bold text-[#004B87] mb-2 flex items-center gap-3">
-              <div className="h-12 w-12 bg-gradient-to-br from-[#F5821F] to-[#FF9933] rounded-xl flex items-center justify-center shadow-lg">
+              <div className="h-12 w-12 bg-gradient-to-br from-[#FDA803] to-[#FFC24D] rounded-xl flex items-center justify-center shadow-lg">
                 <UserPlus className="h-6 w-6 text-white" />
               </div>
               Gestão de Inscrições
@@ -454,7 +454,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
         <Card className="shadow-lg border-0">
           <CardContent className="pt-12 pb-12">
             <div className="flex flex-col items-center justify-center">
-              <RefreshCw className="h-12 w-12 text-[#F5821F] animate-spin mb-4" />
+              <RefreshCw className="h-12 w-12 text-[#8A5E00] animate-spin mb-4" />
               <p className="text-slate-500">Carregando estudantes inscritos...</p>
             </div>
           </CardContent>
@@ -486,7 +486,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
               className="group hover:shadow-2xl transition-all duration-300 border-0 shadow-md overflow-hidden bg-white rounded-2xl"
             >
               {/* Barra superior com gradiente */}
-              <div className="h-1.5 bg-gradient-to-r from-[#004B87] via-[#F5821F] to-[#FF9933]" />
+              <div className="h-1.5 bg-gradient-to-r from-[#004B87] via-[#FDA803] to-[#FFC24D]" />
 
               <CardContent className="p-5">
                 {/* Header do card: avatar + nome + botão delete */}
@@ -497,7 +497,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
                       "h-12 w-12 rounded-xl flex items-center justify-center text-white font-bold text-base shadow-md",
                       student.gender === 'M'
                         ? "bg-gradient-to-br from-[#004B87] to-[#0066B3]"
-                        : "bg-gradient-to-br from-[#F5821F] to-[#FF9933]"
+                        : "bg-gradient-to-br from-[#FDA803] to-[#FFC24D]"
                     )}>
                       {student.name.charAt(0).toUpperCase()}
                     </div>
@@ -547,7 +547,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
                 <div className="bg-slate-50 rounded-xl p-3 space-y-2.5 mb-4 border border-slate-100">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] text-slate-500 flex items-center gap-1.5 font-medium">
-                      <Key className="h-3 w-3 text-[#F5821F]" />
+                      <Key className="h-3 w-3 text-[#8A5E00]" />
                       Username
                     </span>
                     <code className="bg-white border border-slate-200 text-[#004B87] text-[10px] font-mono px-2 py-0.5 rounded-lg">
@@ -557,7 +557,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
 
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] text-slate-500 flex items-center gap-1.5 font-medium">
-                      <BookOpen className="h-3 w-3 text-[#F5821F]" />
+                      <BookOpen className="h-3 w-3 text-[#8A5E00]" />
                       Username
                     </span>
                     <span className="font-mono font-bold text-[11px] text-slate-700">{student.username}</span>
@@ -565,7 +565,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
 
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] text-slate-500 flex items-center gap-1.5 font-medium">
-                      <CreditCard className="h-3 w-3 text-[#F5821F]" />
+                      <CreditCard className="h-3 w-3 text-[#8A5E00]" />
                       BI
                     </span>
                     <span className="font-mono text-[11px] text-slate-600">{student.bi_number}</span>
@@ -575,7 +575,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
 
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] text-slate-500 flex items-center gap-1.5 font-medium">
-                      <Calendar className="h-3 w-3 text-[#F5821F]" />
+                      <Calendar className="h-3 w-3 text-[#8A5E00]" />
                       Inscrição
                     </span>
                     <span className="text-[11px] font-semibold text-slate-700">{formatDate(student.created_at)}</span>
@@ -599,7 +599,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
                       variant="outline"
                       size="sm"
                       onClick={() => handleDownloadReceipt(student)}
-                      className="flex-1 h-9 text-xs border-2 border-[#F5821F]/30 text-[#F5821F] hover:bg-[#F5821F] hover:text-white hover:border-[#F5821F] transition-all font-semibold rounded-xl"
+                      className="flex-1 h-9 text-xs border-2 border-[#FDA803]/30 text-[#8A5E00] hover:bg-[#FDA803] hover:text-[#0B2B60] hover:border-[#FDA803] transition-all font-semibold rounded-xl"
                     >
                       <Download className="h-3.5 w-3.5 mr-1.5" />
                       Recibo
@@ -875,7 +875,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
                     value={editForm.name}
                     onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
                     placeholder="Nome completo do estudante"
-                    className="h-11 border-2 border-slate-200 focus:border-[#F5821F]"
+                    className="h-11 border-2 border-slate-200 focus:border-[#FDA803]"
                   />
                 </div>
 
@@ -890,7 +890,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
                     value={editForm.email}
                     onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
                     placeholder="email@exemplo.com"
-                    className="h-11 border-2 border-slate-200 focus:border-[#F5821F]"
+                    className="h-11 border-2 border-slate-200 focus:border-[#FDA803]"
                   />
                 </div>
 
@@ -905,7 +905,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
                       value={editForm.bi_number}
                       onChange={(e) => setEditForm({ ...editForm, bi_number: e.target.value })}
                       placeholder="000000000AA000"
-                      className="h-11 border-2 border-slate-200 focus:border-[#F5821F]"
+                      className="h-11 border-2 border-slate-200 focus:border-[#FDA803]"
                     />
                   </div>
                   <div>
@@ -917,7 +917,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
                       value={editForm.phone}
                       onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
                       placeholder="+258 84 000 0000"
-                      className="h-11 border-2 border-slate-200 focus:border-[#F5821F]"
+                      className="h-11 border-2 border-slate-200 focus:border-[#FDA803]"
                     />
                   </div>
                 </div>
@@ -931,7 +931,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
                     <select
                       value={editForm.gender}
                       onChange={(e) => setEditForm({ ...editForm, gender: e.target.value as 'M' | 'F' })}
-                      className="w-full h-11 px-3 border-2 border-slate-200 rounded-lg focus:border-[#F5821F] focus:outline-none text-sm"
+                      className="w-full h-11 px-3 border-2 border-slate-200 rounded-lg focus:border-[#FDA803] focus:outline-none text-sm"
                     >
                       <option value="M">Masculino</option>
                       <option value="F">Feminino</option>
@@ -946,7 +946,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
                       type="date"
                       value={editForm.birth_date}
                       onChange={(e) => setEditForm({ ...editForm, birth_date: e.target.value })}
-                      className="h-11 border-2 border-slate-200 focus:border-[#F5821F]"
+                      className="h-11 border-2 border-slate-200 focus:border-[#FDA803]"
                     />
                   </div>
                 </div>
@@ -960,13 +960,13 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
                     value={editForm.address}
                     onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
                     placeholder="Endereço completo"
-                    className="h-11 border-2 border-slate-200 focus:border-[#F5821F]"
+                    className="h-11 border-2 border-slate-200 focus:border-[#FDA803]"
                   />
                 </div>
 
                 {/* Info de dados não editáveis */}
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
-                  <p className="text-xs text-amber-700">
+                <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-3">
+                  <p className="text-xs text-yellow-700">
                     <AlertTriangle className="h-4 w-4 inline mr-1" />
                     Dados como username, nº de matrícula e credenciais de acesso não podem ser editados aqui.
                   </p>
@@ -986,7 +986,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
                 <Button
                   onClick={handleSaveEdit}
                   disabled={isSaving}
-                  className="flex-1 h-12 bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820] text-white font-bold"
+                  className="flex-1 h-12 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] font-bold"
                 >
                   {isSaving ? (
                     <Loader2 className="h-4 w-4 animate-spin mr-2" />

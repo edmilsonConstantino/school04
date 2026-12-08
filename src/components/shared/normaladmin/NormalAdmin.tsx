@@ -17,7 +17,7 @@ import { GradientButton } from "@/components/ui/gradient-button";
 import { RegistrationStudentModal } from "../reusable/RegistrationStudentModal";
 import {
   Users, BookOpen, DollarSign, UserPlus, GraduationCap,
-  BarChart3, AlertTriangle, TrendingUp, FileText, Shield, MessageCircle
+  BarChart3, AlertTriangle, TrendingUp, FileText, Shield
 } from "lucide-react";
 
 // Import dos componentes compartilhados
@@ -172,7 +172,7 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
   useEffect(() => {
     if (!isAuthenticated) return;
     const mockUsers: SystemUser[] = [
-      { id: 1, name: "Admin ISAC", email: "admin@isac.ac.mz", role: "admin", status: "active", createdAt: "2024-01-15", lastLogin: "2025-01-25" },
+      { id: 1, name: "Admin Bright Minds", email: "admin@isac.ac.mz", role: "admin", status: "active", createdAt: "2024-01-15", lastLogin: "2025-01-25" },
       { id: 2, name: "João Silva", email: "joao.silva@isac.ac.mz", role: "teacher", status: "active", createdAt: "2024-02-20", lastLogin: "2025-01-24", phone: "+258 84 123 4567" },
     ];
     setSystemUsers(mockUsers);
@@ -457,8 +457,8 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
 
         if (result && result.id) {
           try {
-            const token = localStorage.getItem('auth_token');
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost/api-login/api';
+            const token = localStorage.getItem('access_token');
+            const API_URL = import.meta.env.VITE_API_URL || '/api-login/api';
             const planResponse = await fetch(`${API_URL}/student-payment-plans/generate.php`, {
               method: 'POST',
               headers: {
@@ -844,6 +844,7 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
           activeView={activeView}
           displayName={displayName}
           userRole={user?.role}
+          onSendMessage={() => setShowChatModal(true)}
           onLogout={async () => {
             try {
               await logout();
@@ -885,7 +886,7 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
                       <Users className="h-4 w-4 mr-2" />
                       Adicionar Docente
                     </Button>
-                    <Button variant="outline" className="w-full justify-start h-12 border-2 hover:border-orange-500 hover:bg-orange-50" onClick={handleCreateClass}>
+                    <Button variant="outline" className="w-full justify-start h-12 border-2 hover:border-[#FDA803] hover:bg-yellow-50" onClick={handleCreateClass}>
                       <BookOpen className="h-4 w-4 mr-2" />
                       Criar Turma
                     </Button>
@@ -1200,6 +1201,10 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
         onClose={() => setGeneralSettingsModal(false)}
         onSave={handleSaveSettings}
         currentSettings={settings}
+        onSendMessage={() => {
+          setGeneralSettingsModal(false);
+          setShowChatModal(true);
+        }}
       />
 
       <CourseProfileModal
@@ -1227,15 +1232,6 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
         />
       )}
 
-      {/* FLOATING CHAT BUTTON */}
-      <GradientButton
-        onClick={() => setShowChatModal(true)}
-        className="fixed bottom-6 right-6 h-16 w-16 rounded-full shadow-2xl hover:scale-110 active:scale-95 z-50"
-        title="Mensagens"
-      >
-        <MessageCircle className="h-7 w-7" />
-      </GradientButton>
-
       {/* CHAT MODAL */}
       {showChatModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -1246,7 +1242,7 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
             </p>
 
             <textarea
-              className="w-full h-40 p-4 border-2 border-slate-200 rounded-xl focus:border-[#F5821F] focus:outline-none resize-none mb-4 text-sm"
+              className="w-full h-40 p-4 border-2 border-slate-200 rounded-xl focus:border-[#FDA803] focus:outline-none resize-none mb-4 text-sm"
               placeholder="Digite sua mensagem aqui..."
               value={chatMessage}
               onChange={(e) => setChatMessage(e.target.value)}

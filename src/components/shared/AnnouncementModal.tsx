@@ -54,7 +54,7 @@ export function AnnouncementModal({
   const priorityOptions = [
     { value: 'low', label: 'Baixa', icon: Info, color: 'text-blue-600', bgColor: 'bg-blue-100' },
     { value: 'medium', label: 'Média', icon: Bell, color: 'text-yellow-600', bgColor: 'bg-yellow-100' },
-    { value: 'high', label: 'Alta', icon: AlertTriangle, color: 'text-orange-600', bgColor: 'bg-orange-100' },
+    { value: 'high', label: 'Alta', icon: AlertTriangle, color: 'text-yellow-600', bgColor: 'bg-yellow-100' },
     { value: 'urgent', label: 'Urgente', icon: AlertTriangle, color: 'text-red-600', bgColor: 'bg-red-100' }
   ];
 

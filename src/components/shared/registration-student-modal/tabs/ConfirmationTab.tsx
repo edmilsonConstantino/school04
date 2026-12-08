@@ -122,9 +122,9 @@ export function ConfirmationTab({
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-400">
       {/* ===== RESUMO ACADÉMICO ===== */}
-      <section className="bg-gradient-to-br from-[#004B87]/5 to-[#F5821F]/5 border-2 border-[#004B87]/20 rounded-2xl p-6">
+      <section className="bg-gradient-to-br from-[#004B87]/5 to-[#FDA803]/5 border-2 border-[#004B87]/20 rounded-2xl p-6">
         <h3 className="text-sm font-bold text-[#004B87] mb-4 flex items-center gap-2">
-          <GraduationCap className="h-4 w-4 text-[#F5821F]" />
+          <GraduationCap className="h-4 w-4 text-[#8A5E00]" />
           Resumo da Matrícula
         </h3>
 
@@ -155,7 +155,7 @@ export function ConfirmationTab({
           {/* Coluna 2 - Detalhes */}
           <div className="space-y-3">
             <div className="flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-100">
-              <div className="h-10 w-10 bg-orange-500 rounded-full flex items-center justify-center">
+              <div className="h-10 w-10 bg-[#FDA803] rounded-full flex items-center justify-center">
                 <Calendar className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -184,7 +184,7 @@ export function ConfirmationTab({
         </div>
 
         {/* Número de Matrícula */}
-        <div className="mt-4 p-4 bg-white rounded-xl border-2 border-dashed border-[#F5821F]/30">
+        <div className="mt-4 p-4 bg-white rounded-xl border-2 border-dashed border-[#FDA803]/30">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs text-slate-500 uppercase tracking-wider">Número de Matrícula</p>
@@ -203,7 +203,7 @@ export function ConfirmationTab({
       {/* ===== ITENS DE PAGAMENTO ===== */}
       <section className="bg-white rounded-2xl border border-slate-200 p-6">
         <h3 className="text-sm font-bold text-slate-700 mb-4 flex items-center gap-2">
-          <CreditCard className="h-4 w-4 text-[#F5821F]" />
+          <CreditCard className="h-4 w-4 text-[#8A5E00]" />
           Itens de Pagamento
         </h3>
 
@@ -271,7 +271,7 @@ export function ConfirmationTab({
       {/* ===== MÉTODO DE PAGAMENTO ===== */}
       <section className="bg-white rounded-2xl border border-slate-200 p-6">
         <h3 className="text-sm font-bold text-slate-700 mb-4 flex items-center gap-2">
-          <Wallet className="h-4 w-4 text-[#F5821F]" />
+          <Wallet className="h-4 w-4 text-[#8A5E00]" />
           Método de Pagamento
         </h3>
 
@@ -288,13 +288,13 @@ export function ConfirmationTab({
                 className={cn(
                   "p-4 rounded-xl border-2 transition-all text-center",
                   isSelected
-                    ? "border-[#F5821F] bg-orange-50 shadow-md"
+                    ? "border-[#FDA803] bg-yellow-50 shadow-md"
                     : "border-slate-200 bg-white hover:border-slate-300"
                 )}
               >
                 <div className={cn(
                   "h-10 w-10 rounded-full mx-auto mb-2 flex items-center justify-center",
-                  isSelected ? "bg-[#F5821F]" : "bg-slate-100"
+                  isSelected ? "bg-[#FDA803]" : "bg-slate-100"
                 )}>
                   <Icon className={cn(
                     "h-5 w-5",
@@ -303,7 +303,7 @@ export function ConfirmationTab({
                 </div>
                 <span className={cn(
                   "text-xs font-semibold",
-                  isSelected ? "text-[#F5821F]" : "text-slate-600"
+                  isSelected ? "text-[#8A5E00]" : "text-slate-600"
                 )}>
                   {method.label}
                 </span>
@@ -339,7 +339,7 @@ export function ConfirmationTab({
           <div>
             <Label className="text-xs font-bold text-slate-600 mb-2 block">Montante a Pagar</Label>
             {/* Total a pagar - Não editável, calculado automaticamente */}
-            <div className="h-14 rounded-xl bg-gradient-to-br from-[#004B87]/5 to-[#F5821F]/5 border-2 border-[#004B87]/20 flex items-center justify-center">
+            <div className="h-14 rounded-xl bg-gradient-to-br from-[#004B87]/5 to-[#FDA803]/5 border-2 border-[#004B87]/20 flex items-center justify-center">
               <span className="text-2xl font-black text-[#004B87]">
                 {formatCurrency(totalToPay)}
               </span>
@@ -355,7 +355,7 @@ export function ConfirmationTab({
                   "w-full flex items-center justify-center gap-2 h-12 rounded-xl font-bold transition-all",
                   paidAmount >= totalToPay
                     ? "bg-green-100 text-green-700 border-2 border-green-300 cursor-default"
-                    : "bg-[#F5821F] hover:bg-[#E07318] text-white shadow-lg shadow-orange-200"
+                    : "bg-[#FDA803] hover:bg-[#E89A00] text-[#0B2B60] shadow-lg shadow-yellow-200"
                 )}
               >
                 <CheckCircle2 className="h-5 w-5" />
@@ -379,7 +379,7 @@ export function ConfirmationTab({
                 <span className="text-sm font-semibold text-slate-600">Pendente:</span>
                 <span className={cn(
                   "text-lg font-black",
-                  pendingAmount > 0 ? "text-orange-600" : "text-green-600"
+                  pendingAmount > 0 ? "text-yellow-600" : "text-green-600"
                 )}>
                   {formatCurrency(pendingAmount)}
                 </span>
@@ -413,7 +413,7 @@ export function ConfirmationTab({
             </>
           ) : (
             <>
-              <div className="h-14 w-14 bg-yellow-500 rounded-full flex items-center justify-center">
+              <div className="h-14 w-14 bg-[#FDA803] rounded-full flex items-center justify-center">
                 <Clock className="h-8 w-8 text-white" />
               </div>
               <div>
@@ -430,7 +430,7 @@ export function ConfirmationTab({
       {/* ===== OBSERVAÇÕES ===== */}
       <section className="bg-white rounded-2xl border border-slate-200 p-6">
         <Label className="text-xs font-bold text-slate-600 mb-2 block flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-[#F5821F]" />
+          <Sparkles className="h-4 w-4 text-[#8A5E00]" />
           Observações
         </Label>
         <Textarea

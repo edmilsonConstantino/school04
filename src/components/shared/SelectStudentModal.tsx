@@ -74,7 +74,7 @@ export function SelectStudentModal({
     setIsLoading(true);
     try {
       const token = localStorage.getItem('access_token');
-      let url = `http://localhost/API-LOGIN/api/turmas.php?action=get_available_students&turma_id=${turmaId}&curso_id=${cursoId}`;
+      let url = `/api-login/api/turmas.php?action=get_available_students&turma_id=${turmaId}&curso_id=${cursoId}`;
       if (turno) {
         url += `&turno=${turno}`;
       }
@@ -132,7 +132,7 @@ export function SelectStudentModal({
     try {
       const token = localStorage.getItem('access_token');
       const response = await fetch(
-        'http://localhost/API-LOGIN/api/turmas.php?action=add_students',
+        '/api-login/api/turmas.php?action=add_students',
         {
           method: 'POST',
           credentials: 'include',
@@ -191,7 +191,7 @@ export function SelectStudentModal({
                 {turno && (
                   <Badge className={`ml-2 ${
                     turno === 'manha' ? 'bg-yellow-100 text-yellow-700 border-yellow-200' :
-                    turno === 'tarde' ? 'bg-orange-100 text-orange-700 border-orange-200' :
+                    turno === 'tarde' ? 'bg-yellow-100 text-yellow-700 border-yellow-200' :
                     'bg-indigo-100 text-indigo-700 border-indigo-200'
                   }`}>
                     {turno === 'manha' && <Sun className="h-3 w-3 mr-1" />}
@@ -293,7 +293,7 @@ export function SelectStudentModal({
                     onClick={(e) => e.stopPropagation()}
                   />
 
-                  <div className="h-12 w-12 bg-gradient-to-br from-[#F5821F] to-[#FF9933] rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm">
+                  <div className="h-12 w-12 bg-gradient-to-br from-[#FDA803] to-[#FFC24D] rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm">
                     <span className="text-white font-bold text-lg">
                       {student.nome.charAt(0).toUpperCase()}
                     </span>

@@ -94,10 +94,10 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
     new Intl.NumberFormat("pt-MZ", { style: "currency", currency: "MZN" }).format(n);
 
   const gradeColor = (v: number) =>
-    v >= 9 ? "text-emerald-600" : v >= 7 ? "text-blue-600" : v >= 5 ? "text-amber-600" : "text-red-600";
+    v >= 9 ? "text-emerald-600" : v >= 7 ? "text-blue-600" : v >= 5 ? "text-yellow-600" : "text-red-600";
 
   const gradeBarColor = (v: number) =>
-    v >= 7 ? "bg-emerald-500" : v >= 5 ? "bg-amber-500" : "bg-red-500";
+    v >= 7 ? "bg-emerald-500" : v >= 5 ? "bg-[#FDA803]" : "bg-red-500";
 
   const scheduleLabel = (s?: string) =>
     s === "manha" ? "Manhã" : s === "tarde" ? "Tarde" : s === "noite" ? "Noite" : s ?? "—";
@@ -106,7 +106,7 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
     if (!status) return null;
     const map: Record<string, { label: string; cls: string }> = {
       passed:   { label: "Aprovado",    cls: "bg-emerald-100 text-emerald-700 border-emerald-200" },
-      recovery: { label: "Recuperação", cls: "bg-amber-100 text-amber-700 border-amber-200"     },
+      recovery: { label: "Recuperação", cls: "bg-yellow-100 text-yellow-700 border-yellow-200"     },
       failed:   { label: "Reprovado",   cls: "bg-red-100 text-red-700 border-red-200"             },
     };
     return map[status] ?? null;
@@ -141,13 +141,13 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
           {/* Logo */}
           <div className="flex items-center gap-3">
             <div className="relative group">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#F5821F] to-[#FF9933] rounded-xl blur-md opacity-70 group-hover:opacity-100 transition-opacity duration-300" />
-              <div className="relative h-10 w-10 bg-white rounded-xl flex items-center justify-center shadow-lg p-1 transform group-hover:scale-105 transition-transform duration-300">
-                <img src="/image.png" alt="ISAC" className="h-full w-full object-contain" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] rounded-xl blur-md opacity-70 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="relative h-10 w-10 bg-white rounded-xl flex items-center justify-center overflow-hidden shadow-lg transform group-hover:scale-105 transition-transform duration-300">
+                <img src="/logo-mark.png" alt="Bright Minds" className="h-full w-full object-contain" />
               </div>
             </div>
             <div>
-              <h1 className="text-lg font-bold bg-gradient-to-r from-[#F5821F] to-[#FF9933] bg-clip-text text-transparent leading-none">ISAC</h1>
+              <h1 className="text-lg font-bold bg-gradient-to-r from-[#FDA803] to-[#FFC24D] bg-clip-text text-transparent leading-none">Bright Minds</h1>
               <p className="text-[11px] text-slate-300 font-medium tracking-wide leading-none mt-0.5">Portal do Estudante</p>
             </div>
           </div>
@@ -174,7 +174,7 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
           </div>
         </div>
         {/* Linha laranja em baixo */}
-        <div className="h-0.5 bg-gradient-to-r from-[#F5821F] via-[#FF9933] to-[#F5821F]" />
+        <div className="h-0.5 bg-gradient-to-r from-[#FDA803] via-[#FFC24D] to-[#FDA803]" />
       </header>
 
       {/* Spacer */}
@@ -196,7 +196,7 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
                 <div className="flex flex-col gap-1 mt-1">
                   {courseNames.length > 0 && (
                     <div className="flex items-center gap-2 flex-wrap">
-                      <GraduationCap className="h-4 w-4 text-[#FF9933] flex-shrink-0" />
+                      <GraduationCap className="h-4 w-4 text-[#8A5E00] flex-shrink-0" />
                       <span className="text-white/90 text-sm">
                         {courseNames.length === 1 ? "Curso" : "Cursos"}:{" "}
                         <span className="font-semibold">{courseNames.join(" · ")}</span>
@@ -204,7 +204,7 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
                     </div>
                   )}
                   <div className="flex items-center gap-2 flex-wrap">
-                    <Star className="h-4 w-4 text-[#FF9933] flex-shrink-0" />
+                    <Star className="h-4 w-4 text-[#8A5E00] flex-shrink-0" />
                     <span className="text-white/90 text-sm">
                       Turma: <span className="font-semibold">{studentClass?.name ?? "—"}</span>
                     </span>
@@ -223,7 +223,7 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
                 </div>
                 <div className="w-full bg-white/20 rounded-full h-2.5">
                   <div
-                    className="bg-gradient-to-r from-[#F5821F] to-[#FF9933] h-2.5 rounded-full transition-all"
+                    className="bg-gradient-to-r from-[#FDA803] to-[#FFC24D] h-2.5 rounded-full transition-all"
                     style={{ width: `${studentData?.grade != null ? Math.round(Number(studentData.grade) * 10) : 0}%` }}
                   />
                 </div>
@@ -301,7 +301,7 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
                           className="bg-white rounded-xl border border-slate-100 p-4 flex items-center gap-4"
                         >
                           <div className={`h-12 w-12 rounded-xl flex items-center justify-center font-bold text-lg flex-shrink-0 ${
-                            fg >= 7 ? "bg-emerald-50" : fg >= 5 ? "bg-amber-50" : "bg-red-50"
+                            fg >= 7 ? "bg-emerald-50" : fg >= 5 ? "bg-yellow-50" : "bg-red-50"
                           }`}>
                             <span className={gradeColor(fg)}>
                               {g.final_grade !== null ? Number(g.final_grade).toFixed(1) : "—"}
@@ -357,19 +357,19 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
           <div className="space-y-4 p-4">
 
             {/* Header */}
-            <div className="bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl p-5 text-white shadow-lg">
+            <div className="bg-gradient-to-r from-[#FDA803] to-[#FFC24D] rounded-2xl p-5 text-[#0B2B60] shadow-lg">
               <div className="flex items-center gap-2 mb-1">
                 <Trophy className="h-5 w-5" />
                 <h2 className="text-lg font-bold">Minhas Notas</h2>
               </div>
-              <p className="text-amber-100 text-sm">{studentClass?.name ?? "Sem turma atribuída"}</p>
+              <p className="text-yellow-100 text-sm">{studentClass?.name ?? "Sem turma atribuída"}</p>
               {averageGrade && (
                 <div className="mt-3 flex items-baseline gap-1.5">
                   <span className="text-4xl font-bold">{averageGrade}</span>
-                  <span className="text-amber-200 text-sm">/ 10</span>
+                  <span className="text-yellow-200 text-sm">/ 10</span>
                   <Badge className={`ml-2 border text-xs ${
                     Number(averageGrade) >= 7 ? "bg-emerald-500/30 text-white border-emerald-300" :
-                    Number(averageGrade) >= 5 ? "bg-amber-500/30 text-white border-amber-300" :
+                    Number(averageGrade) >= 5 ? "bg-[#FDA803]/30 text-[#0B2B60] border-yellow-300" :
                     "bg-red-500/30 text-white border-red-300"
                   }`}>
                     {Number(averageGrade) >= 7 ? "Aprovado" : Number(averageGrade) >= 5 ? "Recuperação" : "Reprovado"}
@@ -390,7 +390,7 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
             {/* Loading */}
             {studentClass && gradesLoading && (
               <div className="flex justify-center py-12">
-                <Loader2 className="h-7 w-7 text-amber-500 animate-spin" />
+                <Loader2 className="h-7 w-7 text-yellow-500 animate-spin" />
               </div>
             )}
 
@@ -425,7 +425,7 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
                           className="w-full flex items-center gap-4 p-4 hover:bg-slate-50 active:bg-slate-100 transition-colors"
                         >
                           <div className={`h-14 w-14 rounded-2xl flex items-center justify-center flex-shrink-0 ${
-                            fg >= 7 ? "bg-emerald-100" : fg >= 5 ? "bg-amber-100" : "bg-red-100"
+                            fg >= 7 ? "bg-emerald-100" : fg >= 5 ? "bg-yellow-100" : "bg-red-100"
                           }`}>
                             <span className={`text-xl font-bold ${gradeColor(fg)}`}>
                               {g.final_grade !== null ? Number(g.final_grade).toFixed(1) : "—"}
@@ -566,8 +566,8 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
                                   </div>
                                 )}
                                 {g.improvements && (
-                                  <div className="p-3 bg-amber-50 rounded-xl border border-amber-100">
-                                    <p className="text-[10px] font-bold text-amber-600 uppercase mb-1">A Melhorar</p>
+                                  <div className="p-3 bg-yellow-50 rounded-xl border border-yellow-100">
+                                    <p className="text-[10px] font-bold text-yellow-600 uppercase mb-1">A Melhorar</p>
                                     <p className="text-xs text-slate-700">{g.improvements}</p>
                                   </div>
                                 )}
@@ -777,13 +777,13 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
                     <div key={payment.id} className="flex items-center gap-3 px-4 py-3">
                       <div className={`h-9 w-9 rounded-xl flex items-center justify-center flex-shrink-0 ${
                         payment.status === "paid" ? "bg-emerald-50" :
-                        payment.status === "overdue" ? "bg-red-50" : "bg-amber-50"
+                        payment.status === "overdue" ? "bg-red-50" : "bg-yellow-50"
                       }`}>
                         {payment.status === "paid"
                           ? <CheckCircle className="h-4 w-4 text-emerald-600" />
                           : payment.status === "overdue"
                           ? <AlertTriangle className="h-4 w-4 text-red-600" />
-                          : <Clock className="h-4 w-4 text-amber-600" />}
+                          : <Clock className="h-4 w-4 text-yellow-600" />}
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-slate-700 truncate">{payment.monthReference}</p>
@@ -793,7 +793,7 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
                         <p className="text-sm font-bold text-slate-800">{fmt(payment.amount)}</p>
                         <p className={`text-[10px] font-medium ${
                           payment.status === "paid" ? "text-emerald-600" :
-                          payment.status === "overdue" ? "text-red-600" : "text-amber-600"
+                          payment.status === "overdue" ? "text-red-600" : "text-yellow-600"
                         }`}>
                           {payment.status === "paid" ? "Pago" : payment.status === "overdue" ? "Atrasado" : "Pendente"}
                         </p>
@@ -818,7 +818,7 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
               <div className="space-y-2">
                 {[
                   { icon: Phone,      label: "M-Pesa / E-Mola",       desc: "Carteira móvel",            color: "text-green-600", bg: "bg-green-50"  },
-                  { icon: CreditCard, label: "Transferência Bancária", desc: "Para conta ISAC",           color: "text-blue-600",  bg: "bg-blue-50"   },
+                  { icon: CreditCard, label: "Transferência Bancária", desc: "Para conta Bright Minds",           color: "text-blue-600",  bg: "bg-blue-50"   },
                   { icon: MapPin,     label: "Pagamento Presencial",   desc: "Na secretaria da escola",   color: "text-purple-600",bg: "bg-purple-50" },
                 ].map((m) => {
                   const Icon = m.icon;
@@ -903,7 +903,7 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
               <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
                 {[
                   { icon: User,          label: "Meu Perfil", desc: "Ver e editar dados pessoais", color: "text-[#004B87]",   bg: "bg-blue-50",   action: () => openSettings("perfil")                              },
-                  { icon: Shield,        label: "Segurança",  desc: "Alterar senha da conta",      color: "text-amber-600",  bg: "bg-amber-50",  action: () => openSettings("seguranca")                           },
+                  { icon: Shield,        label: "Segurança",  desc: "Alterar senha da conta",      color: "text-yellow-600",  bg: "bg-yellow-50",  action: () => openSettings("seguranca")                           },
                   { icon: GraduationCap, label: "Académico",  desc: "Níveis e progressão",         color: "text-purple-600", bg: "bg-purple-50", action: () => openSettings("academico")                           },
                   { icon: HelpCircle,    label: "Suporte",    desc: "Falar com a secretaria",      color: "text-green-600",  bg: "bg-green-50",  action: () => window.open("https://wa.me/258840000000", "_blank") },
                 ].map((item, idx, arr) => {
@@ -933,11 +933,11 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
             {/* App info */}
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 bg-[#004B87] rounded-xl flex items-center justify-center p-1.5">
-                  <img src="/image.png" alt="ISAC" className="h-full w-full object-contain" />
+                <div className="h-10 w-10 bg-white rounded-xl flex items-center justify-center overflow-hidden">
+                  <img src="/logo-mark.png" alt="Bright Minds" className="h-full w-full object-contain" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-700">ISAC Portal</p>
+                  <p className="text-sm font-semibold text-slate-700">Bright Minds Portal</p>
                   <p className="text-xs text-slate-400">Versão 2.0 · 2026</p>
                 </div>
               </div>

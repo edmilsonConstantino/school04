@@ -85,7 +85,7 @@ export function ExemploTeacherModal({
       id: 'turmas',
       label: 'Turmas',
       icon: GraduationCap,
-      color: PROFILE_MODAL_STYLES.tabs.orange, // ou '#F5821F'
+      color: PROFILE_MODAL_STYLES.tabs.orange, // ou '#FDA803'
       content: (
         <Card className={PROFILE_MODAL_STYLES.card.orange}>
           <CardHeader>

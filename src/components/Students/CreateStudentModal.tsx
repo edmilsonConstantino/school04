@@ -225,7 +225,7 @@ export function CreateStudentModal({
           {/* SIDEBAR */}
           <div className="w-72 bg-[#004B87] p-8 flex flex-col text-white">
             <div className="flex items-center gap-3 mb-12">
-              <div className="h-10 w-10 bg-[#F5821F] rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/30">
+              <div className="h-10 w-10 bg-[#FDA803] rounded-xl flex items-center justify-center shadow-lg shadow-yellow-500/30">
                 <UserPlus className="text-white h-6 w-6" />
               </div>
               <div>
@@ -247,13 +247,13 @@ export function CreateStudentModal({
                   className={cn(
                     "w-full flex items-start gap-4 p-4 rounded-2xl transition-all duration-300 text-left group",
                     activeTab === tab.id 
-                      ? "bg-white/10 text-white ring-1 ring-[#F5821F]/30 shadow-xl" 
+                      ? "bg-white/10 text-white ring-1 ring-[#FDA803]/30 shadow-xl" 
                       : "text-blue-200/60 hover:text-white hover:bg-white/5"
                   )}
                 >
                   <div className={cn(
                     "p-2 rounded-lg transition-colors",
-                    activeTab === tab.id ? "bg-[#F5821F] text-white" : "bg-[#003A6B] text-blue-300 group-hover:bg-[#003A6B]/80"
+                    activeTab === tab.id ? "bg-[#FDA803] text-[#0B2B60]" : "bg-[#003A6B] text-blue-300 group-hover:bg-[#003A6B]/80"
                   )}>
                     <tab.icon className="h-5 w-5" />
                   </div>
@@ -265,8 +265,8 @@ export function CreateStudentModal({
               ))}
             </nav>
 
-            <div className="mt-auto p-4 bg-[#F5821F]/10 border border-[#F5821F]/20 rounded-2xl">
-              <div className="flex items-center gap-2 mb-2 text-[#F5821F]">
+            <div className="mt-auto p-4 bg-[#FDA803]/10 border border-[#FDA803]/20 rounded-2xl">
+              <div className="flex items-center gap-2 mb-2 text-[#8A5E00]">
                 <Sparkles className="h-4 w-4" />
                 <span className="text-xs font-bold uppercase">Dica</span>
               </div>
@@ -286,7 +286,7 @@ export function CreateStudentModal({
                 <div className="flex items-center gap-2 text-slate-400 text-sm mt-1">
                   <span>Cadastro de Perfil</span>
                   <ChevronRight className="h-3 w-3" />
-                  <span className="text-[#F5821F] font-medium">{activeTab.toUpperCase()}</span>
+                  <span className="text-[#8A5E00] font-medium">{activeTab.toUpperCase()}</span>
                 </div>
               </div>
             </header>
@@ -315,7 +315,7 @@ export function CreateStudentModal({
 
                   <section className="p-6 bg-white rounded-3xl border border-slate-100 shadow-sm space-y-4">
                     <div className="flex items-center gap-3 mb-2">
-                      <div className="p-2 bg-[#F5821F]/10 text-[#F5821F] rounded-lg">
+                      <div className="p-2 bg-[#FDA803]/10 text-[#8A5E00] rounded-lg">
                         <User className="h-5 w-5" />
                       </div>
                       <Label className="font-bold text-slate-700 leading-none">Identificação</Label>
@@ -371,7 +371,7 @@ export function CreateStudentModal({
                             value={formData.gender}
                             onChange={(e) => handleInputChange('gender', e.target.value)}
                             className={cn(
-                              "w-full h-12 px-4 border-2 rounded-xl outline-none focus:ring-2 focus:ring-[#F5821F]/20",
+                              "w-full h-12 px-4 border-2 rounded-xl outline-none focus:ring-2 focus:ring-[#FDA803]/20",
                               errors.gender ? "border-red-500" : "border-slate-200"
                             )}
                           >
@@ -589,7 +589,7 @@ export function CreateStudentModal({
                         </span>
                       </div>
                       {!formData.name.trim() && (
-                        <p className="text-[10px] text-amber-600 mt-2">Preencha o nome para ver o username</p>
+                        <p className="text-[10px] text-yellow-600 mt-2">Preencha o nome para ver o username</p>
                       )}
                       {formData.name.trim() && (
                         <p className="text-[10px] text-blue-600 mt-2">O número sequencial será confirmado pelo sistema ao guardar</p>
@@ -618,9 +618,9 @@ export function CreateStudentModal({
                     <p className="text-xs text-slate-400">O estudante usará o username (STD###) ou nº de matrícula + senha para fazer login.</p>
                   </div>
 
-                  <div className="bg-gradient-to-br from-[#004B87]/5 to-[#F5821F]/5 border-2 border-[#004B87]/20 rounded-2xl p-6">
+                  <div className="bg-gradient-to-br from-[#004B87]/5 to-[#FDA803]/5 border-2 border-[#004B87]/20 rounded-2xl p-6">
                     <h3 className="text-sm font-bold text-[#004B87] mb-4 flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-[#F5821F]" />
+                      <Sparkles className="h-4 w-4 text-[#8A5E00]" />
                       Resumo do Cadastro
                     </h3>
                     <div className="space-y-3">
@@ -665,7 +665,7 @@ export function CreateStudentModal({
                 ) : (
                   <Button 
                     onClick={handleSave}
-                    className="bg-[#F5821F] text-white hover:bg-[#E07318] px-10 h-12 rounded-xl flex gap-2 font-bold transition-all active:scale-95 shadow-xl shadow-orange-500/30"
+                    className="bg-[#FDA803] text-[#0B2B60] hover:bg-[#E89A00] px-10 h-12 rounded-xl flex gap-2 font-bold transition-all active:scale-95 shadow-xl shadow-yellow-500/30"
                   >
                     <CheckCircle2 className="h-4 w-4" />
                     Cadastrar Perfil

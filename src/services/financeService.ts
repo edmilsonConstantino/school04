@@ -9,7 +9,7 @@ import {
   PaymentTransaction
 } from '@/types/finance';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost/api-login/api';
+const API_URL = import.meta.env.VITE_API_URL || '/api-login/api';
 
 const getAuthHeaders = () => ({
   'Authorization': `Bearer ${localStorage.getItem('access_token') || ''}`,

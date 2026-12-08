@@ -147,7 +147,7 @@ export default function CourseInfoTab({
                 }
               }}
               className={cn(
-                "h-12 bg-white border-slate-200 rounded-xl focus:ring-[#F5821F] focus:border-[#F5821F]",
+                "h-12 bg-white border-slate-200 rounded-xl focus:ring-[#FDA803] focus:border-[#FDA803]",
                 errors.nome && "border-red-500"
               )}
               disabled={isLoading}
@@ -166,13 +166,13 @@ export default function CourseInfoTab({
                 Código do Curso <span className="text-red-500">*</span>
               </Label>
               <div className="relative group">
-                <Hash className="absolute left-4 top-3 h-4 w-4 text-[#F5821F]" />
+                <Hash className="absolute left-4 top-3 h-4 w-4 text-[#8A5E00]" />
                 <Input
                   placeholder="Ex: INF-2025"
                   value={formData.codigo}
                   onChange={(e) => handleChange('codigo', e.target.value.toUpperCase())}
                   className={cn(
-                    "pl-11 h-12 bg-orange-50 border-[#F5821F]/30 rounded-xl font-mono text-[#F5821F] font-bold focus:ring-[#F5821F]",
+                    "pl-11 h-12 bg-yellow-50 border-[#FDA803]/30 rounded-xl font-mono text-[#8A5E00] font-bold focus:ring-[#FDA803]",
                     errors.codigo && "border-red-500"
                   )}
                   disabled={isLoading}
@@ -565,7 +565,7 @@ export default function CourseInfoTab({
               <p className="text-xs text-green-600">{formatCurrency(formData.taxa_matricula)}</p>
             )}
             {formData.isento_matricula && (
-              <p className="text-xs text-amber-600 font-medium">Isento de taxa de matrícula</p>
+              <p className="text-xs text-yellow-600 font-medium">Isento de taxa de matrícula</p>
             )}
           </div>
         </div>

@@ -17,18 +17,23 @@ All colors MUST be HSL.
     --popover: 43 100% 98%;
     --popover-foreground: 25 25% 15%;
 
-    --primary: 25 88% 35%;
-    --primary-foreground: 43 100% 98%;
-    --primary-glow: 25 70% 55%;
+    /* Paleta da logo: azul #023F96 e amarelo #FDA803 */
+    --bm-blue: 215 97% 30%;
+    --bm-blue-dark: 215 97% 18%;
+    --bm-yellow: 40 98% 50%;
+
+    --primary: 40 98% 50%;
+    --primary-foreground: 215 97% 15%;
+    --primary-glow: 40 98% 62%;
 
     --secondary: 42 35% 88%;
-    --secondary-foreground: 25 88% 35%;
+    --secondary-foreground: 215 97% 25%;
 
     --muted: 42 35% 88%;
     --muted-foreground: 25 15% 45%;
 
-    --accent: 43 96% 56%;
-    --accent-foreground: 25 25% 15%;
+    --accent: 40 98% 50%;
+    --accent-foreground: 215 97% 15%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
@@ -41,19 +46,19 @@ All colors MUST be HSL.
 
     --border: 42 25% 85%;
     --input: 42 25% 85%;
-    --ring: 25 88% 35%;
+    --ring: 215 97% 30%;
 
     --radius: 0.75rem;
 
     /* Oxford Theme Colors */
-    --oxford-navy: 25 88% 25%;
-    --oxford-blue: 25 88% 35%;
-    --oxford-gold: 43 96% 56%;
+    --oxford-navy: 215 97% 18%;
+    --oxford-blue: 215 97% 30%;
+    --oxford-gold: 40 98% 50%;
     --oxford-light: 42 78% 95%;
     
     /* Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(var(--oxford-blue)), hsl(var(--primary-glow)));
-    --gradient-gold: linear-gradient(135deg, hsl(var(--oxford-gold)), hsl(43 86% 70%));
+    --gradient-primary: linear-gradient(135deg, hsl(var(--oxford-gold)), hsl(var(--primary-glow)));
+    --gradient-gold: linear-gradient(135deg, hsl(var(--oxford-gold)), hsl(40 98% 64%));
     --gradient-subtle: linear-gradient(180deg, hsl(var(--background)), hsl(var(--oxford-light)));
     
     /* Shadows */
@@ -90,9 +95,9 @@ All colors MUST be HSL.
     --popover: 215 28% 10%;
     --popover-foreground: 0 0% 95%;
 
-    --primary: 220 90% 56%;
-    --primary-foreground: 0 0% 100%;
-    --primary-glow: 220 80% 70%;
+    --primary: 40 98% 55%;
+    --primary-foreground: 215 97% 10%;
+    --primary-glow: 40 98% 62%;
 
     --secondary: 215 28% 15%;
     --secondary-foreground: 0 0% 95%;
@@ -100,8 +105,8 @@ All colors MUST be HSL.
     --muted: 215 28% 15%;
     --muted-foreground: 215 20% 65%;
 
-    --accent: 43 96% 56%;
-    --accent-foreground: 215 28% 8%;
+    --accent: 40 98% 55%;
+    --accent-foreground: 215 97% 10%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
@@ -114,12 +119,12 @@ All colors MUST be HSL.
 
     --border: 215 28% 20%;
     --input: 215 28% 20%;
-    --ring: 220 90% 56%;
+    --ring: 40 98% 55%;
 
     /* Oxford Dark Theme */
-    --oxford-navy: 220 100% 25%;
-    --oxford-blue: 220 90% 60%;
-    --oxford-gold: 43 96% 60%;
+    --oxford-navy: 215 97% 18%;
+    --oxford-blue: 215 97% 38%;
+    --oxford-gold: 40 98% 55%;
     --oxford-light: 215 28% 12%;
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;

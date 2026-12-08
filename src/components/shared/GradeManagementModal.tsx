@@ -102,7 +102,7 @@ export function GradeManagementModal({
     { key: 'listening', label: 'Listening', icon: Ear, color: 'text-blue-600' },
     { key: 'speaking', label: 'Speaking', icon: MessageSquare, color: 'text-green-600' }, // ✅ Corrigido
     { key: 'reading', label: 'Reading', icon: Eye, color: 'text-purple-600' },
-    { key: 'writing', label: 'Writing', icon: PenTool, color: 'text-orange-600' },
+    { key: 'writing', label: 'Writing', icon: PenTool, color: 'text-yellow-600' },
     { key: 'grammar', label: 'Grammar', icon: BookOpen, color: 'text-indigo-600' },
     { key: 'vocabulary', label: 'Vocabulary', icon: FileText, color: 'text-red-600' }
   ];
@@ -202,7 +202,7 @@ export function GradeManagementModal({
   const getGradeColor = (grade: number) => {
     if (grade >= 9) return 'text-green-600';
     if (grade >= 7) return 'text-yellow-600';
-    if (grade >= 5) return 'text-orange-600';
+    if (grade >= 5) return 'text-yellow-600';
     return 'text-red-600';
   };
 
@@ -438,7 +438,7 @@ export function GradeManagementModal({
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="text-amber-600 hover:text-amber-700 hover:bg-amber-50 text-xs"
+                                className="text-yellow-600 hover:text-yellow-700 hover:bg-yellow-50 text-xs"
                                 disabled={isFinalizing}
                                 onClick={() => handleFinalizeLevel(grade.studentId, grade.studentName)}
                               >

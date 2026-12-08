@@ -116,7 +116,7 @@ export function RegistrationList({
   const getStatusInfo = (status: Registration['status']) => {
     const statusMap = {
       active: { label: 'Matriculado', color: 'bg-green-500', textColor: 'text-green-700', bgColor: 'bg-green-50', icon: CheckCircle },
-      suspended: { label: 'Trancado', color: 'bg-yellow-500', textColor: 'text-yellow-700', bgColor: 'bg-yellow-50', icon: Pause },
+      suspended: { label: 'Trancado', color: 'bg-[#FDA803]', textColor: 'text-yellow-700', bgColor: 'bg-yellow-50', icon: Pause },
       cancelled: { label: 'Cancelado', color: 'bg-red-500', textColor: 'text-red-700', bgColor: 'bg-red-50', icon: XCircle },
       completed: { label: 'Concluído', color: 'bg-blue-500', textColor: 'text-blue-700', bgColor: 'bg-blue-50', icon: Trophy }
     };
@@ -159,10 +159,10 @@ export function RegistrationList({
           .header h1 { color: #004B87; margin: 0; font-size: 28px; }
           .header p { color: #666; margin: 5px 0; }
           .section { margin: 30px 0; }
-          .section h2 { color: #004B87; font-size: 18px; margin-bottom: 15px; border-bottom: 2px solid #F5821F; padding-bottom: 5px; }
+          .section h2 { color: #004B87; font-size: 18px; margin-bottom: 15px; border-bottom: 2px solid #FDA803; padding-bottom: 5px; }
           .info-row { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; }
           .info-row strong { color: #333; }
-          .total { background: #f8f9fa; padding: 15px; margin-top: 20px; border-left: 4px solid #F5821F; }
+          .total { background: #f8f9fa; padding: 15px; margin-top: 20px; border-left: 4px solid #FDA803; }
           .footer { margin-top: 50px; text-align: center; color: #666; font-size: 12px; }
           .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
           .badge-active { background: #dcfce7; color: #166534; }
@@ -172,7 +172,7 @@ export function RegistrationList({
       </head>
       <body>
         <div class="header">
-          <h1>ISAC - Instituto Superior de Artes e Cultura</h1>
+          <h1>Bright Minds Business School</h1>
           <p>Recibo de Matrícula</p>
           <p>Data de Emissão: ${new Date().toLocaleDateString('pt-PT')}</p>
         </div>
@@ -304,7 +304,7 @@ export function RegistrationList({
               <Button
                 onClick={onAddRegistration}
                 variant="outline"
-                className="border-2 border-[#F5821F] text-[#F5821F] hover:bg-[#F5821F] hover:text-white"
+                className="border-2 border-[#FDA803] text-[#8A5E00] hover:bg-[#FDA803] hover:text-[#0B2B60]"
               >
                 <Plus className="h-4 w-4 mr-2" />
                 Cadastrar Primeira Matrícula
@@ -391,8 +391,8 @@ export function RegistrationList({
                         )}
 
                         <div className="flex items-center gap-2 text-xs">
-                          <div className="h-7 w-7 bg-orange-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                            <Calendar className="h-3.5 w-3.5 text-[#F5821F]" />
+                          <div className="h-7 w-7 bg-yellow-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <Calendar className="h-3.5 w-3.5 text-[#8A5E00]" />
                           </div>
                           <div className="flex-1">
                             <span className="text-slate-600">Período: </span>
@@ -455,7 +455,7 @@ export function RegistrationList({
                           <Button
                             variant="outline"
                             size="sm"
-                            className="w-full h-9 text-xs border-2 border-[#F5821F] text-[#F5821F] hover:bg-[#F5821F] hover:text-white transition-all"
+                            className="w-full h-9 text-xs border-2 border-[#FDA803] text-[#8A5E00] hover:bg-[#FDA803] hover:text-[#0B2B60] transition-all"
                             onClick={() => onEditRegistration(registration)}
                           >
                             <Edit className="h-3.5 w-3.5 mr-1.5" />
@@ -581,7 +581,7 @@ export function RegistrationList({
                         {permissions.canEdit && onEditRegistration && (
                           <Button
                             size="icon"
-                            className="h-8 w-8 bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820] text-white rounded-lg shadow-md"
+                            className="h-8 w-8 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] rounded-lg shadow-md"
                             onClick={() => onEditRegistration(registration)}
                             title="Editar"
                           >

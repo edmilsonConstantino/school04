@@ -91,7 +91,7 @@ export function StudentPaymentDetailsModal({
       pending: {
         label: 'Pendente',
         icon: Clock,
-        color: 'bg-yellow-500',
+        color: 'bg-[#FDA803]',
         textColor: 'text-yellow-700',
         bgColor: 'bg-yellow-50',
         borderColor: 'border-yellow-300'
@@ -166,19 +166,19 @@ export function StudentPaymentDetailsModal({
               </p>
             </div>
 
-            <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-5 border-2 border-orange-200">
+            <div className="bg-gradient-to-br from-yellow-50 to-yellow-50 rounded-xl p-5 border-2 border-yellow-200">
               <div className="flex items-center gap-2 mb-2">
-                <AlertTriangle className="h-5 w-5 text-orange-600" />
-                <span className="text-xs text-orange-700 font-semibold uppercase">Multas</span>
+                <AlertTriangle className="h-5 w-5 text-yellow-600" />
+                <span className="text-xs text-yellow-700 font-semibold uppercase">Multas</span>
               </div>
-              <p className="text-3xl font-bold text-orange-700">{formatCurrency(totalFines)}</p>
-              <p className="text-xs text-orange-600 mt-1">Total de multas</p>
+              <p className="text-3xl font-bold text-yellow-700">{formatCurrency(totalFines)}</p>
+              <p className="text-xs text-yellow-600 mt-1">Total de multas</p>
             </div>
           </div>
 
           <div>
             <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-[#F5821F]" />
+              <Calendar className="h-5 w-5 text-[#8A5E00]" />
               Grelha de Pagamentos por Mês
             </h3>
 
@@ -283,7 +283,7 @@ export function StudentPaymentDetailsModal({
                 <div className="flex gap-3">
                   <Button
                     onClick={handlePayment}
-                    className="flex-1 bg-[#F5821F] hover:bg-[#E07318] text-white h-12 text-base font-bold"
+                    className="flex-1 bg-[#FDA803] hover:bg-[#E89A00] text-[#0B2B60] h-12 text-base font-bold"
                   >
                     <Receipt className="h-5 w-5 mr-2" />
                     Registrar Pagamento

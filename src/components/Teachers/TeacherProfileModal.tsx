@@ -349,7 +349,7 @@ export function TeacherProfileModal({
       color: PROFILE_MODAL_STYLES.tabs.blue,
       content: (
         <div className="space-y-4">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4">
             {/* Informações Pessoais */}
             <Card className={PROFILE_MODAL_STYLES.card.blue}>
               <CardHeader className="pb-3">
@@ -420,7 +420,7 @@ export function TeacherProfileModal({
                       name="contractType"
                       value={formData.contractType || ""}
                       onChange={(e) => handleSelectChange('contractType', e.target.value)}
-                      className="w-full h-9 px-3 text-sm border-2 border-[#F5821F] rounded-lg bg-white focus:outline-none"
+                      className="w-full h-9 px-3 text-sm border-2 border-[#FDA803] rounded-lg bg-white focus:outline-none"
                     >
                       <option value="">Selecione...</option>
                       <option value="full-time">Integral</option>
@@ -461,7 +461,7 @@ export function TeacherProfileModal({
                       className={cn(
                         "h-8 text-xs",
                         formData.status === "suspended"
-                          ? "bg-amber-500 hover:bg-amber-600"
+                          ? "bg-[#FDA803] hover:bg-[#E89A00]"
                           : "border border-slate-200"
                       )}
                     >
@@ -491,7 +491,7 @@ export function TeacherProfileModal({
             {/* Informações Acadêmicas */}
             <Card className={PROFILE_MODAL_STYLES.card.orange}>
               <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-[#F5821F] text-sm">
+                <CardTitle className="flex items-center gap-2 text-[#8A5E00] text-sm">
                   <GraduationCap className="h-4 w-4" />
                   Informações Acadêmicas
                 </CardTitle>
@@ -546,7 +546,7 @@ export function TeacherProfileModal({
             </Card>
 
             {/* Cursos e Turnos */}
-            <Card className="border-2 border-slate-200 lg:col-span-2">
+            <Card className="border-2 border-slate-200">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-[#004B87] text-sm">
                   <BookOpen className="h-4 w-4" />
@@ -568,7 +568,7 @@ export function TeacherProfileModal({
                             className={cn(
                               "h-8 rounded-lg border-2 font-medium transition-all flex items-center justify-center gap-1 text-xs px-2",
                               isSelected
-                                ? "border-[#F5821F] bg-orange-50 text-[#F5821F]"
+                                ? "border-[#FDA803] bg-yellow-50 text-[#8A5E00]"
                                 : "border-slate-200 hover:border-slate-300 text-slate-600"
                             )}
                           >
@@ -581,7 +581,7 @@ export function TeacherProfileModal({
                   ) : (
                     <div className="flex flex-wrap gap-2">
                       {cursosArray.length > 0 ? cursosArray.map(c => (
-                        <Badge key={c} className="bg-orange-100 text-orange-800 border border-orange-200 px-2 py-0.5 text-xs">
+                        <Badge key={c} className="bg-yellow-100 text-yellow-800 border border-yellow-200 px-2 py-0.5 text-xs">
                           {courses.find(co => co.codigo === c)?.nome || c}
                         </Badge>
                       )) : (
@@ -611,8 +611,8 @@ export function TeacherProfileModal({
                             className={cn(
                               "h-8 rounded-lg border-2 font-medium transition-all flex items-center justify-center gap-1 text-xs",
                               isSelected
-                                ? turno.color === 'amber' ? "border-amber-500 bg-amber-50 text-amber-700" :
-                                  turno.color === 'orange' ? "border-orange-500 bg-orange-50 text-orange-700" :
+                                ? turno.color === 'amber' ? "border-[#FDA803] bg-yellow-50 text-yellow-700" :
+                                  turno.color === 'orange' ? "border-[#FDA803] bg-yellow-50 text-yellow-700" :
                                   turno.color === 'indigo' ? "border-indigo-500 bg-indigo-50 text-indigo-700" :
                                   "border-emerald-500 bg-emerald-50 text-emerald-700"
                                 : "border-slate-200 hover:border-slate-300 text-slate-600"
@@ -627,8 +627,8 @@ export function TeacherProfileModal({
                     <div className="flex flex-wrap gap-2">
                       {turnosArray.length > 0 ? turnosArray.map(t => (
                         <Badge key={t} className={cn("px-2 py-0.5 border text-xs",
-                          t === 'manha' ? "bg-amber-100 text-amber-800 border-amber-200" :
-                          t === 'tarde' ? "bg-orange-100 text-orange-800 border-orange-200" :
+                          t === 'manha' ? "bg-yellow-100 text-yellow-800 border-yellow-200" :
+                          t === 'tarde' ? "bg-yellow-100 text-yellow-800 border-yellow-200" :
                           t === 'noite' ? "bg-indigo-100 text-indigo-800 border-indigo-200" :
                           "bg-emerald-100 text-emerald-800 border-emerald-200"
                         )}>
@@ -655,7 +655,7 @@ export function TeacherProfileModal({
         <Card className={PROFILE_MODAL_STYLES.card.orange}>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-[#F5821F] text-sm">
+              <div className="flex items-center gap-2 text-[#8A5E00] text-sm">
                 <Users className="h-4 w-4" />
                 Turmas Atribuídas ({teacherClasses.length})
               </div>
@@ -663,7 +663,7 @@ export function TeacherProfileModal({
                 variant="outline"
                 size="sm"
                 onClick={() => setShowAssignClasses(!showAssignClasses)}
-                className="border border-[#F5821F] text-[#F5821F] hover:bg-[#F5821F] hover:text-white text-xs h-8"
+                className="border border-[#FDA803] text-[#8A5E00] hover:bg-[#FDA803] hover:text-[#0B2B60] text-xs h-8"
               >
                 {showAssignClasses ? 'Fechar' : '+ Atribuir'}
               </Button>
@@ -819,6 +819,65 @@ export function TeacherProfileModal({
   // ============================================================
   // USAR O COMPONENTE BASE
   // ============================================================
+  // Resumo do perfil (coluna lateral do modal)
+  const statusLabel =
+    formData.status === 'active' ? 'Activo' : formData.status === 'suspended' ? 'Suspenso' : 'Inactivo';
+  const statusClasses =
+    formData.status === 'active'
+      ? 'bg-emerald-500 text-white'
+      : formData.status === 'suspended'
+        ? 'bg-[#FDA803] text-[#0B2B60]'
+        : 'bg-slate-400 text-white';
+
+  const profileSidebar = (
+    <div className="space-y-3">
+      {/* Avatar + identidade */}
+      <div className="flex flex-col items-center text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#004B87] ring-4 ring-[#004B87]/10">
+          <User className="h-8 w-8 text-white" />
+        </div>
+        <h3 className="mt-3 text-sm font-bold leading-tight text-slate-800">
+          {formData.name || 'Docente'}
+        </h3>
+        <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-400">
+          Docente
+        </p>
+        <Badge className={cn("mt-1.5 border-0 px-2 py-0.5 text-[10px]", statusClasses)}>{statusLabel}</Badge>
+      </div>
+
+      {/* Dados de contacto */}
+      <div className="space-y-1.5">
+        {[
+          { icon: Mail, label: 'Email', value: formData.email || '—' },
+          { icon: Phone, label: 'Telefone', value: formData.phone || '—' },
+          { icon: GraduationCap, label: 'Especialização', value: formData.specialization || '—' },
+          { icon: Clock, label: 'Turnos', value: formData.turnos || '—' },
+        ].map(({ icon: Icon, label, value }) => (
+          <div key={label} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5">
+            <p className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">{label}</p>
+            <div className="mt-0.5 flex items-center gap-1.5">
+              <Icon className="h-3.5 w-3.5 flex-shrink-0 text-[#004B87]" />
+              <span className="truncate text-[11px] font-medium text-slate-600">{value}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Cartão informativo */}
+      <div className="rounded-xl border border-[#004B87]/10 bg-[#004B87]/5 p-2.5">
+        <div className="flex items-center gap-2">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#004B87] text-white">
+            <Users className="h-3.5 w-3.5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold leading-none text-[#004B87]">Perfil do Docente</p>
+            <p className="mt-1 text-[10px] leading-none text-slate-500">Dados profissionais e turmas</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <ProfileModalBase
       isOpen={isOpen}
@@ -834,6 +893,8 @@ export function TeacherProfileModal({
       activeTab={activeTab}
       onTabChange={(tab) => setActiveTab(tab as 'perfil' | 'turmas' | 'historico')}
       showEditButton={!!onSave}
+      maxWidth="4xl"
+      sidebar={profileSidebar}
     />
   );
 }

@@ -97,10 +97,10 @@ const STATUS_CONFIG: Record<PaymentStatus, {
   pending: {
     label: 'Pendente',
     Icon: Clock,
-    iconColor: 'text-amber-600',
-    bgColor: 'bg-amber-50',
-    textColor: 'text-amber-700',
-    badgeBg: 'bg-amber-100',
+    iconColor: 'text-yellow-600',
+    bgColor: 'bg-yellow-50',
+    textColor: 'text-yellow-700',
+    badgeBg: 'bg-yellow-100',
   },
   overdue: {
     label: 'Atrasado',
@@ -113,10 +113,10 @@ const STATUS_CONFIG: Record<PaymentStatus, {
   partial: {
     label: 'Parcial',
     Icon: Clock,
-    iconColor: 'text-orange-600',
-    bgColor: 'bg-orange-50',
-    textColor: 'text-orange-700',
-    badgeBg: 'bg-orange-100',
+    iconColor: 'text-yellow-600',
+    bgColor: 'bg-yellow-50',
+    textColor: 'text-yellow-700',
+    badgeBg: 'bg-yellow-100',
   },
   advance: {
     label: 'Antecipado',
@@ -189,7 +189,7 @@ export function StudentFinanceModal({
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="h-11 w-11 bg-white/15 rounded-xl flex items-center justify-center flex-shrink-0">
-                <DollarSign className="h-5 w-5 text-[#FF9933]" />
+                <DollarSign className="h-5 w-5 text-[#8A5E00]" />
               </div>
               <div>
                 <h2 className="text-lg font-bold text-white leading-tight">Situação Financeira</h2>
@@ -207,7 +207,7 @@ export function StudentFinanceModal({
             </button>
           </div>
           {/* Orange line */}
-          <div className="mt-4 h-0.5 bg-gradient-to-r from-[#F5821F] via-[#FF9933] to-[#F5821F] rounded-full" />
+          <div className="mt-4 h-0.5 bg-gradient-to-r from-[#FDA803] via-[#FFC24D] to-[#FDA803] rounded-full" />
         </div>
 
         {/* ── Scrollable body ──────────────────────────────────────────────── */}
@@ -258,10 +258,10 @@ export function StudentFinanceModal({
                 </p>
                 <div className="flex items-center gap-3">
                   <div className={`h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                    nextPayment.status === 'overdue' ? 'bg-red-50' : 'bg-amber-50'
+                    nextPayment.status === 'overdue' ? 'bg-red-50' : 'bg-yellow-50'
                   }`}>
                     <Calendar className={`h-5 w-5 ${
-                      nextPayment.status === 'overdue' ? 'text-red-600' : 'text-amber-600'
+                      nextPayment.status === 'overdue' ? 'text-red-600' : 'text-yellow-600'
                     }`} />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -285,7 +285,7 @@ export function StudentFinanceModal({
                   <div className="text-right flex-shrink-0">
                     <p className="text-sm font-bold text-slate-800">{fmt(nextPayment.amount)}</p>
                     <p className={`text-[10px] font-semibold mt-0.5 ${
-                      nextPayment.status === 'overdue' ? 'text-red-600' : 'text-amber-600'
+                      nextPayment.status === 'overdue' ? 'text-red-600' : 'text-yellow-600'
                     }`}>
                       {nextPayment.status === 'overdue' ? 'Atrasado' : 'Pendente'}
                     </p>
@@ -439,9 +439,9 @@ export function StudentFinanceModal({
                 ))}
               </div>
 
-              <div className="mt-3 p-3 bg-amber-50 rounded-xl border border-amber-100">
-                <p className="text-[10px] font-bold text-[#F5821F] uppercase mb-1">Importante</p>
-                <p className="text-xs text-amber-800">
+              <div className="mt-3 p-3 bg-yellow-50 rounded-xl border border-yellow-100">
+                <p className="text-[10px] font-bold text-[#8A5E00] uppercase mb-1">Importante</p>
+                <p className="text-xs text-yellow-800">
                   Após pagar, envie o comprovativo via WhatsApp para confirmarmos rapidamente.
                 </p>
               </div>

@@ -109,7 +109,7 @@ function PaymentHistoryContent({
       case 'overdue':
         return <Badge variant="destructive" className="gap-1"><AlertTriangle className="h-3 w-3" /> Em Atraso</Badge>;
       case 'partial':
-        return <Badge className="gap-1 bg-yellow-600"><Clock className="h-3 w-3" /> Parcial</Badge>;
+        return <Badge className="gap-1 bg-[#E89A00]"><Clock className="h-3 w-3" /> Parcial</Badge>;
       default:
         return <Badge variant="secondary" className="gap-1"><Clock className="h-3 w-3" /> Pendente</Badge>;
     }
@@ -193,13 +193,13 @@ function PaymentHistoryContent({
           </CardContent>
         </Card>
 
-        <Card className="border-orange-200 bg-orange-50">
+        <Card className="border-yellow-200 bg-yellow-50">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-1">
-              <TrendingUp className="h-4 w-4 text-orange-600" />
-              <span className="text-xs font-medium text-orange-700">Multas</span>
+              <TrendingUp className="h-4 w-4 text-yellow-600" />
+              <span className="text-xs font-medium text-yellow-700">Multas</span>
             </div>
-            <p className="text-xl font-bold text-orange-700">{formatCurrency(summary.totalPenalties)}</p>
+            <p className="text-xl font-bold text-yellow-700">{formatCurrency(summary.totalPenalties)}</p>
           </CardContent>
         </Card>
       </div>

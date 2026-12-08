@@ -285,7 +285,7 @@ export function StudentListModal({ isOpen, onClose, className, classId }: Studen
                               variant="outline"
                               size="sm"
                               onClick={() => setSettingsModal({ isOpen: true, student })}
-                              className="border-[#F5821F] text-[#F5821F] hover:bg-[#F5821F] hover:text-white"
+                              className="border-[#FDA803] text-[#8A5E00] hover:bg-[#FDA803] hover:text-[#0B2B60]"
                               title="Configurações da Matrícula"
                             >
                               <Settings className="h-4 w-4" />

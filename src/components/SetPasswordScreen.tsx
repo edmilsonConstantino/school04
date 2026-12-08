@@ -90,17 +90,17 @@ export function SetPasswordScreen() {
         {isAdminReset ? (
           <div className="bg-gradient-to-r from-[#7C2D12] to-[#C2410C] px-8 py-8 text-white text-center">
             <div className="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <ShieldAlert className="h-8 w-8 text-orange-300" />
+              <ShieldAlert className="h-8 w-8 text-yellow-300" />
             </div>
             <h1 className="text-2xl font-black mb-1">Redefinição de Senha</h1>
-            <p className="text-orange-200 text-sm">
+            <p className="text-yellow-200 text-sm">
               Olá, <span className="font-bold text-white">{user?.nome || username}</span>
             </p>
           </div>
         ) : (
           <div className="bg-gradient-to-r from-[#004B87] to-[#0066B3] px-8 py-8 text-white text-center">
             <div className="w-16 h-16 bg-white/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <ShieldCheck className="h-8 w-8 text-[#F5821F]" />
+              <ShieldCheck className="h-8 w-8 text-[#8A5E00]" />
             </div>
             <h1 className="text-2xl font-black mb-1">Primeiro Acesso</h1>
             <p className="text-blue-200 text-sm">
@@ -122,8 +122,8 @@ export function SetPasswordScreen() {
               </div>
             </div>
           ) : (
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6">
-              <p className="text-[13px] text-amber-800 leading-relaxed">
+            <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6">
+              <p className="text-[13px] text-yellow-800 leading-relaxed">
                 Detectámos que este é o seu <strong>primeiro acesso</strong> ao sistema.
                 Por segurança, defina agora a sua senha pessoal.
               </p>
@@ -212,7 +212,7 @@ export function SetPasswordScreen() {
             <Button
               type="submit"
               disabled={!allOk || isLoading}
-              className="w-full h-12 bg-[#F5821F] hover:bg-[#E07318] text-white rounded-xl font-bold text-base disabled:opacity-50 shadow-lg shadow-orange-500/20"
+              className="w-full h-12 bg-[#FDA803] hover:bg-[#E89A00] text-[#0B2B60] rounded-xl font-bold text-base disabled:opacity-50 shadow-lg shadow-yellow-500/20"
             >
               {isLoading ? "A guardar..." : isAdminReset ? "Definir Nova Senha" : "Definir Senha e Entrar"}
             </Button>

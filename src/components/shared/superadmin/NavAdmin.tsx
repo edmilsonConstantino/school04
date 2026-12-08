@@ -5,7 +5,7 @@ import { useState } from 'react';
 export default function NavbarEstilizada() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [activeView, setActiveView] = useState('cursos');
-  const displayName = "Admin ISAC";
+  const displayName = "Admin Bright Minds";
 
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: Home },
@@ -30,15 +30,15 @@ export default function NavbarEstilizada() {
             <div className={`flex items-center gap-3 ${!isSidebarOpen && 'justify-center'}`}>
               <div className="relative group">
                 {/* Efeito de brilho no logo */}
-                <div className="absolute inset-0 bg-gradient-to-r from-[#F5821F] to-[#FF9933] rounded-xl blur-md opacity-75 group-hover:opacity-100 transition-opacity"></div>
-                <div className="relative h-12 w-12 bg-white rounded-xl flex items-center justify-center shadow-lg p-1.5 group-hover:scale-105 transition-transform">
-                  <img src="/image.png" alt="ISAC" className="h-full w-full object-contain" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] rounded-xl blur-md opacity-75 group-hover:opacity-100 transition-opacity"></div>
+                <div className="relative h-12 w-12 bg-white rounded-xl flex items-center justify-center overflow-hidden shadow-lg group-hover:scale-105 transition-transform">
+                  <img src="/logo-mark.png" alt="Bright Minds" className="h-full w-full object-contain" />
                 </div>
               </div>
               {isSidebarOpen && (
                 <div>
-                  <h1 className="text-xl font-bold bg-gradient-to-r from-[#F5821F] to-[#FF9933] bg-clip-text text-transparent">
-                    ISAC
+                  <h1 className="text-xl font-bold bg-gradient-to-r from-[#FDA803] to-[#FFC24D] bg-clip-text text-transparent">
+                    Bright Minds
                   </h1>
                   <p className="text-xs text-slate-300">Portal Administrativo</p>
                 </div>
@@ -52,8 +52,8 @@ export default function NavbarEstilizada() {
           <div className={`flex items-center gap-3 ${!isSidebarOpen && 'justify-center'}`}>
             <div className="relative group">
               {/* Avatar com efeito hover */}
-              <div className="absolute inset-0 bg-gradient-to-br from-[#F5821F] to-[#FF9933] rounded-full blur-sm opacity-0 group-hover:opacity-75 transition-opacity"></div>
-              <div className="relative h-11 w-11 bg-gradient-to-br from-[#F5821F] to-[#FF9933] rounded-full flex items-center justify-center font-bold text-white shadow-md flex-shrink-0 group-hover:scale-105 transition-transform">
+              <div className="absolute inset-0 bg-gradient-to-br from-[#FDA803] to-[#FFC24D] rounded-full blur-sm opacity-0 group-hover:opacity-75 transition-opacity"></div>
+              <div className="relative h-11 w-11 bg-gradient-to-br from-[#FDA803] to-[#FFC24D] rounded-full flex items-center justify-center font-bold text-[#0B2B60] shadow-md flex-shrink-0 group-hover:scale-105 transition-transform">
                 {displayName.charAt(0)}
               </div>
             </div>
@@ -61,7 +61,7 @@ export default function NavbarEstilizada() {
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-sm truncate">{displayName}</p>
                 <div className="flex items-center gap-1.5 text-xs">
-                  <Shield className="h-3 w-3 text-[#F5821F]" />
+                  <Shield className="h-3 w-3 text-[#FDA803]" />
                   <span className="text-slate-300">Super Admin</span>
                 </div>
               </div>
@@ -82,7 +82,7 @@ export default function NavbarEstilizada() {
                   onClick={() => setActiveView(item.id)}
                   className={`w-full group relative flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-200 ${
                     isActive
-                      ? 'bg-gradient-to-r from-[#F5821F] to-[#FF9933] text-white shadow-lg shadow-orange-500/20 scale-[1.02]'
+                      ? 'bg-gradient-to-r from-[#FDA803] to-[#FFC24D] text-[#0B2B60] shadow-lg shadow-yellow-500/20 scale-[1.02]'
                       : 'text-slate-200 hover:bg-white/10 hover:translate-x-1'
                   } ${!isSidebarOpen && 'justify-center'}`}
                 >
@@ -138,7 +138,7 @@ export default function NavbarEstilizada() {
         {/* Toggle Button - MELHORADO */}
         <button
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="absolute -right-3 top-24 bg-gradient-to-r from-[#F5821F] to-[#FF9933] text-white rounded-full p-2 shadow-lg shadow-orange-500/30 hover:shadow-xl hover:scale-110 transition-all duration-200 ring-2 ring-white/20 hover:ring-white/40"
+          className="absolute -right-3 top-24 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] text-[#0B2B60] rounded-full p-2 shadow-lg shadow-yellow-500/30 hover:shadow-xl hover:scale-110 transition-all duration-200 ring-2 ring-white/20 hover:ring-white/40"
         >
           {isSidebarOpen ? (
             <ChevronLeft className="h-4 w-4" />
@@ -167,8 +167,8 @@ export default function NavbarEstilizada() {
                 </div>
               </div>
               
-              <div className="flex items-start gap-3 p-4 bg-orange-50 rounded-lg border border-orange-200">
-                <div className="h-2 w-2 bg-orange-500 rounded-full mt-1.5"></div>
+              <div className="flex items-start gap-3 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                <div className="h-2 w-2 bg-[#FDA803] rounded-full mt-1.5"></div>
                 <div>
                   <strong>Item ativo destacado:</strong> Gradiente laranja com sombra e escala aumentada
                 </div>
@@ -189,7 +189,7 @@ export default function NavbarEstilizada() {
               </div>
               
               <div className="flex items-start gap-3 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
-                <div className="h-2 w-2 bg-yellow-500 rounded-full mt-1.5"></div>
+                <div className="h-2 w-2 bg-[#FDA803] rounded-full mt-1.5"></div>
                 <div>
                   <strong>Scrollbar customizada:</strong> Scrollbar fina e translúcida no menu
                 </div>

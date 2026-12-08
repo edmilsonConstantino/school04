@@ -1,7 +1,7 @@
 // src/hooks/usePaymentPlans.ts
 import { useState, useEffect, useCallback } from 'react';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost/api-login/api';
+const API_URL = import.meta.env.VITE_API_URL || '/api-login/api';
 
 // Helper para obter token do localStorage
 const getAuthToken = () => {

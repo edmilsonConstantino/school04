@@ -299,7 +299,7 @@ export default function CreateCourseModal({
           {/* SIDEBAR DE NAVEGAÇÃO */}
           <div className="w-72 bg-[#004B87] p-8 flex flex-col text-white">
             <div className="flex items-center gap-3 mb-12">
-              <BookOpen className="h-6 w-6 text-[#F5821F]" />
+              <BookOpen className="h-6 w-6 text-[#8A5E00]" />
               <div>
                 <h2 className="font-bold text-lg leading-none">Course Manager</h2>
                 <span className="text-[10px] text-blue-200 uppercase tracking-widest">Gestão de Cursos</span>
@@ -318,13 +318,13 @@ export default function CreateCourseModal({
                   className={cn(
                     "w-full flex items-start gap-4 p-4 rounded-2xl transition-all duration-300 text-left group",
                     activeTab === tab.id 
-                      ? "bg-white/10 text-white ring-1 ring-[#F5821F]/30 shadow-xl" 
+                      ? "bg-white/10 text-white ring-1 ring-[#FDA803]/30 shadow-xl" 
                       : "text-blue-200/60 hover:text-white hover:bg-white/5"
                   )}
                 >
                   <div className={cn(
                     "p-2 rounded-lg transition-colors",
-                    activeTab === tab.id ? "bg-[#F5821F] text-white" : "bg-[#003A6B] text-blue-300 group-hover:bg-[#003A6B]/80"
+                    activeTab === tab.id ? "bg-[#FDA803] text-[#0B2B60]" : "bg-[#003A6B] text-blue-300 group-hover:bg-[#003A6B]/80"
                   )}>
                     <tab.icon className="h-5 w-5" />
                   </div>
@@ -336,8 +336,8 @@ export default function CreateCourseModal({
               ))}
             </nav>
 
-            <div className="mt-auto p-4 bg-[#F5821F]/10 border border-[#F5821F]/20 rounded-2xl">
-              <div className="flex items-center gap-2 mb-2 text-[#F5821F]">
+            <div className="mt-auto p-4 bg-[#FDA803]/10 border border-[#FDA803]/20 rounded-2xl">
+              <div className="flex items-center gap-2 mb-2 text-[#8A5E00]">
                 <Sparkles className="h-4 w-4" />
                 <span className="text-xs font-bold uppercase">Dica</span>
               </div>
@@ -357,7 +357,7 @@ export default function CreateCourseModal({
                 <div className="flex items-center gap-2 text-slate-400 text-sm mt-1">
                   <span>Gestão Acadêmica</span>
                   <ChevronRight className="h-3 w-3" />
-                  <span className="text-[#F5821F] font-medium">
+                  <span className="text-[#8A5E00] font-medium">
                     {viewMode ? formData.nome || 'CURSO' : activeTab.toUpperCase()}
                   </span>
                 </div>
@@ -487,7 +487,7 @@ export default function CreateCourseModal({
                   {activeTab !== 'controle' ? (
                     <Button
                       onClick={validateAndNext}
-                      className="bg-[#F5821F] text-white hover:bg-[#E07318] px-8 h-12 rounded-xl flex gap-2 font-bold transition-all active:scale-95 shadow-lg shadow-orange-200"
+                      className="bg-[#FDA803] text-[#0B2B60] hover:bg-[#E89A00] px-8 h-12 rounded-xl flex gap-2 font-bold transition-all active:scale-95 shadow-lg shadow-yellow-200"
                     >
                       Próximo Passo <ChevronRight className="h-4 w-4" />
                     </Button>
@@ -495,7 +495,7 @@ export default function CreateCourseModal({
                     <Button
                       onClick={handleSubmit}
                       disabled={isLoading}
-                      className="bg-[#F5821F] text-white hover:bg-[#E07318] px-10 h-12 rounded-xl flex gap-2 font-bold transition-all active:scale-95 shadow-xl shadow-orange-500/30"
+                      className="bg-[#FDA803] text-[#0B2B60] hover:bg-[#E89A00] px-10 h-12 rounded-xl flex gap-2 font-bold transition-all active:scale-95 shadow-xl shadow-yellow-500/30"
                     >
                       {isLoading ? (
                         <>

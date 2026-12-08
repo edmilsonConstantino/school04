@@ -302,7 +302,7 @@ export function CreateUserModal({
               <select
                 value={formData.status}
                 onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                className="w-full h-11 px-3 border-2 border-slate-200 rounded-lg focus:border-[#F5821F] focus:outline-none"
+                className="w-full h-11 px-3 border-2 border-slate-200 rounded-lg focus:border-[#FDA803] focus:outline-none"
               >
                 <option value="active">Ativo</option>
                 <option value="inactive">Inativo</option>
@@ -321,7 +321,7 @@ export function CreateUserModal({
                   variant="ghost"
                   size="sm"
                   onClick={generatePassword}
-                  className="text-xs text-[#F5821F] hover:text-[#004B87] flex items-center gap-1"
+                  className="text-xs text-[#8A5E00] hover:text-[#004B87] flex items-center gap-1"
                 >
                   <Sparkles className="h-3 w-3" />
                   Gerar Senha
@@ -404,7 +404,7 @@ export function CreateUserModal({
                           formData.password.length < 6
                             ? "w-1/3 bg-red-500"
                             : formData.password.length < 10
-                            ? "w-2/3 bg-yellow-500"
+                            ? "w-2/3 bg-[#FDA803]"
                             : "w-full bg-green-500"
                         }`}
                       ></div>
@@ -433,7 +433,7 @@ export function CreateUserModal({
           </Button>
           <Button
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820] text-white"
+            className="bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60]"
           >
             {isEditing ? "Atualizar Usuário" : "Criar Usuário"}
           </Button>

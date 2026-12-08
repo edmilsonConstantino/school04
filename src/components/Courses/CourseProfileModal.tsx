@@ -132,11 +132,11 @@ export default function CourseProfileModal({
                   <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider mb-1">Nome do Curso</p>
                   <p className="text-sm font-bold text-slate-800">{course.nome}</p>
                 </div>
-                <div className="p-3 bg-orange-50 rounded-lg border border-[#F5821F]/20">
+                <div className="p-3 bg-yellow-50 rounded-lg border border-[#FDA803]/20">
                   <p className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider mb-1">Código</p>
                   <div className="flex items-center gap-2">
-                    <Hash className="h-4 w-4 text-[#F5821F]" />
-                    <p className="text-sm font-bold font-mono text-[#F5821F]">{course.codigo}</p>
+                    <Hash className="h-4 w-4 text-[#8A5E00]" />
+                    <p className="text-sm font-bold font-mono text-[#8A5E00]">{course.codigo}</p>
                   </div>
                 </div>
               </div>
@@ -248,12 +248,12 @@ export default function CourseProfileModal({
 
               {/* Taxa de Matrícula */}
               <div className="grid grid-cols-2 gap-3">
-                <div className="p-3 bg-orange-50 border-2 border-[#F5821F]/20 rounded-lg">
+                <div className="p-3 bg-yellow-50 border-2 border-[#FDA803]/20 rounded-lg">
                   <p className="text-[10px] text-slate-600 font-semibold uppercase tracking-wider mb-1">Taxa de Matrícula</p>
                   {course.isento_matricula ? (
-                    <Badge className="bg-amber-500 text-xs">Isento</Badge>
+                    <Badge className="bg-[#FDA803] text-xs">Isento</Badge>
                   ) : (
-                    <p className="text-lg font-bold text-[#F5821F]">{formatCurrency(course.taxa_matricula)}</p>
+                    <p className="text-lg font-bold text-[#8A5E00]">{formatCurrency(course.taxa_matricula)}</p>
                   )}
                 </div>
                 <div className="p-3 bg-slate-50 border-2 border-slate-200 rounded-lg">

@@ -63,7 +63,7 @@ export function UploadMaterialModal({
     { value: 'video', label: 'Vídeo', icon: Video, color: 'text-red-600', accept: '.mp4,.avi,.mov,.wmv' },
     { value: 'audio', label: 'Áudio', icon: Music, color: 'text-green-600', accept: '.mp3,.wav,.aac,.m4a' },
     { value: 'image', label: 'Imagem', icon: Image, color: 'text-purple-600', accept: '.jpg,.jpeg,.png,.gif' },
-    { value: 'link', label: 'Link/URL', icon: Link, color: 'text-orange-600', accept: '' },
+    { value: 'link', label: 'Link/URL', icon: Link, color: 'text-yellow-600', accept: '' },
     { value: 'pdf', label: 'PDF', icon: File, color: 'text-indigo-600', accept: '.pdf' }
   ];
 

@@ -175,7 +175,7 @@ export const usePaymentData = () => {
         whatsapp: '+258 84 000 0000',
         email: 'financeiro@m007oxford.com',
         hours: 'Segunda a Sexta, 8h às 17h',
-        address: 'M007 Oxford - Recepção, Maputo'
+        address: 'Bright Minds Business School - Recepção, Maputo'
       },
       // Formas de pagamento disponíveis
       paymentMethods: [

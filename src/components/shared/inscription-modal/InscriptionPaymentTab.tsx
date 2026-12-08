@@ -56,7 +56,7 @@ export function InscriptionPaymentTab({
   return (
     <div className="space-y-6">
       {/* Taxa de Inscrição - Valor a Pagar */}
-      <section className="bg-gradient-to-br from-[#004B87]/5 to-[#F5821F]/5 rounded-2xl border-2 border-[#004B87]/20 p-6">
+      <section className="bg-gradient-to-br from-[#004B87]/5 to-[#FDA803]/5 rounded-2xl border-2 border-[#004B87]/20 p-6">
         <div className="flex items-center gap-3 mb-4">
           <div className="h-10 w-10 bg-[#004B87] rounded-xl flex items-center justify-center">
             <DollarSign className="h-5 w-5 text-white" />
@@ -100,7 +100,7 @@ export function InscriptionPaymentTab({
                     className={cn(
                       "p-4 rounded-xl border-2 transition-all flex flex-col items-center gap-2",
                       isSelected
-                        ? "border-[#F5821F] bg-orange-50 text-[#F5821F]"
+                        ? "border-[#FDA803] bg-yellow-50 text-[#8A5E00]"
                         : "border-slate-200 hover:border-slate-300 text-slate-600 hover:bg-slate-50",
                       (isCompleted || isMarkingPaid) && "opacity-60 cursor-not-allowed"
                     )}
@@ -141,7 +141,7 @@ export function InscriptionPaymentTab({
                     ? "bg-green-100 text-green-700 border-2 border-green-200 cursor-default"
                     : isMarkingPaid
                     ? "bg-slate-200 text-slate-500 cursor-wait"
-                    : "bg-[#F5821F] text-white hover:bg-[#E07318] active:scale-95"
+                    : "bg-[#FDA803] text-[#0B2B60] hover:bg-[#E89A00] active:scale-95"
                 )}
               >
                 {isMarkingPaid ? (
@@ -180,7 +180,7 @@ export function InscriptionPaymentTab({
                     : "Ex: Número do cheque"
                 }
                 className={cn(
-                  "h-12 border-2 focus:border-[#F5821F]",
+                  "h-12 border-2 focus:border-[#FDA803]",
                   (isCompleted || isMarkingPaid) && "opacity-60 cursor-not-allowed bg-slate-50"
                 )}
               />
@@ -198,19 +198,19 @@ export function InscriptionPaymentTab({
           "p-4 rounded-xl border flex items-start gap-3",
           isCompleted
             ? "bg-green-50 border-green-200"
-            : "bg-amber-50 border-amber-200"
+            : "bg-yellow-50 border-yellow-200"
         )}
       >
         {isCompleted ? (
           <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5" />
         ) : (
-          <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5" />
+          <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5" />
         )}
         <div>
           <p
             className={cn(
               "font-medium",
-              isCompleted ? "text-green-800" : "text-amber-800"
+              isCompleted ? "text-green-800" : "text-yellow-800"
             )}
           >
             {isExempt
@@ -222,7 +222,7 @@ export function InscriptionPaymentTab({
           <p
             className={cn(
               "text-sm",
-              isCompleted ? "text-green-600" : "text-amber-600"
+              isCompleted ? "text-green-600" : "text-yellow-600"
             )}
           >
             {isExempt

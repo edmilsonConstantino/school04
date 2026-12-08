@@ -75,7 +75,7 @@ export function ClassSettingsModal({
   const [currentStatus, setCurrentStatus] = useState<string>('ativo');
 
   const isAdmin = currentUserRole === 'admin';
-  const API_URL = 'http://localhost/API-LOGIN/api';
+  const API_URL = '/api-login/api';
 
   // ============ DATA LOADING ============
 
@@ -340,8 +340,8 @@ export function ClassSettingsModal({
 
   const getTurnoInfo = (turno: string) => {
     const map: Record<string, { label: string; icon: any; color: string }> = {
-      manha: { label: 'Manhã', icon: Sun, color: 'text-amber-500' },
-      tarde: { label: 'Tarde', icon: Sunset, color: 'text-orange-500' },
+      manha: { label: 'Manhã', icon: Sun, color: 'text-yellow-500' },
+      tarde: { label: 'Tarde', icon: Sunset, color: 'text-yellow-500' },
       noite: { label: 'Noite', icon: Moon, color: 'text-indigo-500' }
     };
     return map[turno] || map.manha;
@@ -475,14 +475,14 @@ export function ClassSettingsModal({
                     className={cn(
                       "w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left",
                       isActive
-                        ? "bg-[#F5821F] text-white shadow-lg shadow-orange-900/30"
+                        ? "bg-[#FDA803] text-[#0B2B60] shadow-lg shadow-yellow-900/30"
                         : "text-blue-100 hover:bg-white/10"
                     )}
                   >
                     <Icon className="h-5 w-5 flex-shrink-0" />
                     <div>
                       <p className="text-sm font-bold">{tab.label}</p>
-                      <p className={cn("text-[10px]", isActive ? "text-orange-100" : "text-blue-300")}>
+                      <p className={cn("text-[10px]", isActive ? "text-yellow-100" : "text-blue-300")}>
                         {tab.sub}
                       </p>
                     </div>
@@ -497,7 +497,7 @@ export function ClassSettingsModal({
                 "rounded-lg px-3 py-2 text-center text-[10px] font-bold uppercase tracking-wider",
                 isAdmin
                   ? "bg-green-500/20 text-green-200 border border-green-400/30"
-                  : "bg-yellow-500/20 text-yellow-200 border border-yellow-400/30"
+                  : "bg-[#FDA803]/20 text-yellow-200 border border-yellow-400/30"
               )}>
                 {isAdmin ? 'Super Admin' : 'Admin Académico'}
               </div>
@@ -864,7 +864,7 @@ export function ClassSettingsModal({
                                     type="date"
                                     value={period?.start_date || ''}
                                     onChange={e => updatePeriod(num, 'start_date', e.target.value)}
-                                    className="w-full h-10 px-3 border-2 border-slate-200 rounded-lg text-sm focus:border-[#F5821F] focus:outline-none focus:ring-2 focus:ring-[#F5821F]/20"
+                                    className="w-full h-10 px-3 border-2 border-slate-200 rounded-lg text-sm focus:border-[#FDA803] focus:outline-none focus:ring-2 focus:ring-[#FDA803]/20"
                                   />
                                 </div>
                                 <div>
@@ -875,7 +875,7 @@ export function ClassSettingsModal({
                                     type="date"
                                     value={period?.end_date || ''}
                                     onChange={e => updatePeriod(num, 'end_date', e.target.value)}
-                                    className="w-full h-10 px-3 border-2 border-slate-200 rounded-lg text-sm focus:border-[#F5821F] focus:outline-none focus:ring-2 focus:ring-[#F5821F]/20"
+                                    className="w-full h-10 px-3 border-2 border-slate-200 rounded-lg text-sm focus:border-[#FDA803] focus:outline-none focus:ring-2 focus:ring-[#FDA803]/20"
                                   />
                                 </div>
                               </div>
@@ -926,7 +926,7 @@ export function ClassSettingsModal({
                     <Button
                       onClick={handleSaveGradePeriods}
                       disabled={isSaving}
-                      className="w-full h-12 bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820] text-white font-bold rounded-xl shadow-lg"
+                      className="w-full h-12 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] font-bold rounded-xl shadow-lg"
                     >
                       {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
                       Guardar Períodos de Avaliação
@@ -974,7 +974,7 @@ export function ClassSettingsModal({
           <div className={cn(
             "px-6 py-5 text-white",
             statusConfirmModal.color === 'green' && "bg-gradient-to-r from-green-500 to-green-600",
-            statusConfirmModal.color === 'yellow' && "bg-gradient-to-r from-yellow-500 to-yellow-600",
+            statusConfirmModal.color === 'yellow' && "bg-gradient-to-r from-[#FDA803] to-[#E89A00]",
             statusConfirmModal.color === 'blue' && "bg-gradient-to-r from-blue-500 to-blue-600",
             statusConfirmModal.color === 'red' && "bg-gradient-to-r from-red-500 to-red-600"
           )}>
@@ -1027,7 +1027,7 @@ export function ClassSettingsModal({
                 className={cn(
                   "flex-1 h-12 text-white font-bold rounded-lg flex items-center justify-center transition-colors",
                   statusConfirmModal.color === 'green' && "bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700",
-                  statusConfirmModal.color === 'yellow' && "bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700",
+                  statusConfirmModal.color === 'yellow' && "bg-gradient-to-r from-[#FDA803] to-[#E89A00] hover:from-[#E89A00] hover:to-yellow-700",
                   statusConfirmModal.color === 'blue' && "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700",
                   statusConfirmModal.color === 'red' && "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700"
                 )}

@@ -69,7 +69,7 @@ export function RegistrationSettingsModal({
     reason: string;
   }>({ isOpen: false, action: null, reason: '' });
 
-  const API_URL = 'http://localhost/API-LOGIN/api';
+  const API_URL = '/api-login/api';
 
   // Sync currentStatus with student data when modal opens
   useEffect(() => {
@@ -365,7 +365,7 @@ export function RegistrationSettingsModal({
             <div className={cn(
               "px-6 py-5 text-white",
               confirmModal.action.color === 'green' && "bg-gradient-to-r from-green-500 to-green-600",
-              confirmModal.action.color === 'yellow' && "bg-gradient-to-r from-yellow-500 to-yellow-600",
+              confirmModal.action.color === 'yellow' && "bg-gradient-to-r from-[#FDA803] to-[#E89A00]",
               confirmModal.action.color === 'blue' && "bg-gradient-to-r from-blue-500 to-blue-600",
               confirmModal.action.color === 'red' && "bg-gradient-to-r from-red-500 to-red-600"
             )}>
@@ -403,7 +403,7 @@ export function RegistrationSettingsModal({
                     value={confirmModal.reason}
                     onChange={(e) => setConfirmModal(prev => ({ ...prev, reason: e.target.value }))}
                     placeholder="Informe o motivo desta alteração..."
-                    className="w-full h-24 px-4 py-3 border-2 border-slate-200 rounded-xl text-sm resize-none focus:border-[#F5821F] focus:outline-none focus:ring-2 focus:ring-[#F5821F]/20"
+                    className="w-full h-24 px-4 py-3 border-2 border-slate-200 rounded-xl text-sm resize-none focus:border-[#FDA803] focus:outline-none focus:ring-2 focus:ring-[#FDA803]/20"
                   />
                 </div>
               )}
@@ -426,7 +426,7 @@ export function RegistrationSettingsModal({
                     "flex-1 h-12 text-white font-bold rounded-lg flex items-center justify-center transition-colors",
                     "disabled:opacity-50 disabled:cursor-not-allowed",
                     confirmModal.action.color === 'green' && "bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700",
-                    confirmModal.action.color === 'yellow' && "bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700",
+                    confirmModal.action.color === 'yellow' && "bg-gradient-to-r from-[#FDA803] to-[#E89A00] hover:from-[#E89A00] hover:to-yellow-700",
                     confirmModal.action.color === 'blue' && "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700",
                     confirmModal.action.color === 'red' && "bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700"
                   )}

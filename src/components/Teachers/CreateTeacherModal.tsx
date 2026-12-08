@@ -250,7 +250,7 @@ export function CreateTeacherModal({
           {/* SIDEBAR */}
           <div className="w-72 bg-[#004B87] p-8 flex flex-col text-white">
             <div className="flex items-center gap-3 mb-12">
-              <div className="h-10 w-10 bg-[#F5821F] rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/30">
+              <div className="h-10 w-10 bg-[#FDA803] rounded-xl flex items-center justify-center shadow-lg shadow-yellow-500/30">
                 <UserPlus className="text-white h-6 w-6" />
               </div>
               <div>
@@ -275,13 +275,13 @@ export function CreateTeacherModal({
                   className={cn(
                     "w-full flex items-start gap-4 p-4 rounded-2xl transition-all duration-300 text-left group",
                     activeTab === tab.id
-                      ? "bg-white/10 text-white ring-1 ring-[#F5821F]/30 shadow-xl"
+                      ? "bg-white/10 text-white ring-1 ring-[#FDA803]/30 shadow-xl"
                       : "text-blue-200/60 hover:text-white hover:bg-white/5"
                   )}
                 >
                   <div className={cn(
                     "p-2 rounded-lg transition-colors",
-                    activeTab === tab.id ? "bg-[#F5821F] text-white" : "bg-[#003A6B] text-blue-300 group-hover:bg-[#003A6B]/80"
+                    activeTab === tab.id ? "bg-[#FDA803] text-[#0B2B60]" : "bg-[#003A6B] text-blue-300 group-hover:bg-[#003A6B]/80"
                   )}>
                     <tab.icon className="h-5 w-5" />
                   </div>
@@ -308,8 +308,8 @@ export function CreateTeacherModal({
                 )}
               </div>
               {/* Dica primeiro acesso */}
-              <div className="p-3 bg-[#F5821F]/10 border border-[#F5821F]/20 rounded-2xl">
-                <div className="flex items-center gap-2 mb-1 text-[#F5821F]">
+              <div className="p-3 bg-[#FDA803]/10 border border-[#FDA803]/20 rounded-2xl">
+                <div className="flex items-center gap-2 mb-1 text-[#8A5E00]">
                   <Sparkles className="h-3.5 w-3.5" />
                   <span className="text-[10px] font-bold uppercase">1º Acesso</span>
                 </div>
@@ -329,7 +329,7 @@ export function CreateTeacherModal({
               <div className="flex items-center gap-2 text-slate-400 text-sm mt-1">
                 <span>Gestão de Professores</span>
                 <ChevronRight className="h-3 w-3" />
-                <span className="text-[#F5821F] font-medium">{activeTab.toUpperCase()}</span>
+                <span className="text-[#8A5E00] font-medium">{activeTab.toUpperCase()}</span>
               </div>
             </header>
 
@@ -340,7 +340,7 @@ export function CreateTeacherModal({
                 <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-400">
                   <section className="p-6 bg-white rounded-3xl border border-slate-100 shadow-sm space-y-4">
                     <div className="flex items-center gap-3 mb-2">
-                      <div className="p-2 bg-[#F5821F]/10 text-[#F5821F] rounded-lg">
+                      <div className="p-2 bg-[#FDA803]/10 text-[#8A5E00] rounded-lg">
                         <User className="h-5 w-5" />
                       </div>
                       <Label className="font-bold text-slate-700 leading-none">Identificação</Label>
@@ -447,7 +447,7 @@ export function CreateTeacherModal({
                               onChange={(e) => handleInputChange('birth_date', e.target.value)}
                               className={cn(
                                 "w-full h-12 pl-11 pr-4 border-2 rounded-xl outline-none font-semibold text-slate-800",
-                                "focus:ring-2 focus:ring-[#F5821F]/20 focus:border-[#F5821F] transition-all",
+                                "focus:ring-2 focus:ring-[#FDA803]/20 focus:border-[#FDA803] transition-all",
                                 errors.birth_date ? "border-red-500 bg-red-50" : "border-slate-200 bg-white"
                               )}
                             />
@@ -614,7 +614,7 @@ export function CreateTeacherModal({
                         <select
                           value={formData.contractType}
                           onChange={(e) => handleInputChange('contractType', e.target.value)}
-                          className="w-full h-12 px-4 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#F5821F]/20 outline-none"
+                          className="w-full h-12 px-4 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FDA803]/20 outline-none"
                         >
                           <option value="full-time">Tempo Integral</option>
                           <option value="part-time">Meio Período</option>
@@ -716,8 +716,8 @@ export function CreateTeacherModal({
                                 className={cn(
                                   "h-11 rounded-xl border-2 font-semibold transition-all flex items-center justify-center gap-2 text-sm",
                                   isSelected
-                                    ? turno.color === 'amber' ? "border-amber-500 bg-amber-50 text-amber-700" :
-                                      turno.color === 'orange' ? "border-orange-500 bg-orange-50 text-orange-700" :
+                                    ? turno.color === 'amber' ? "border-[#FDA803] bg-yellow-50 text-yellow-700" :
+                                      turno.color === 'orange' ? "border-[#FDA803] bg-yellow-50 text-yellow-700" :
                                       turno.color === 'indigo' ? "border-indigo-500 bg-indigo-50 text-indigo-700" :
                                       "border-green-500 bg-green-50 text-green-700"
                                     : "border-slate-200 hover:border-slate-300 text-slate-600"
@@ -737,9 +737,9 @@ export function CreateTeacherModal({
                   </section>
 
                   {/* Resumo */}
-                  <div className="bg-gradient-to-br from-[#004B87]/5 to-[#F5821F]/5 border-2 border-[#004B87]/20 rounded-2xl p-6">
+                  <div className="bg-gradient-to-br from-[#004B87]/5 to-[#FDA803]/5 border-2 border-[#004B87]/20 rounded-2xl p-6">
                     <h3 className="text-sm font-bold text-[#004B87] mb-4 flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-[#F5821F]" />
+                      <Sparkles className="h-4 w-4 text-[#8A5E00]" />
                       Resumo do Cadastro
                     </h3>
                     <div className="space-y-3">
@@ -773,7 +773,7 @@ export function CreateTeacherModal({
                       </div>
                       <div className="flex justify-between">
                         <span className="text-sm text-slate-600">Turnos:</span>
-                        <span className="text-sm font-semibold text-amber-600">
+                        <span className="text-sm font-semibold text-yellow-600">
                           {formData.turnos.length > 0
                             ? formData.turnos.map(t =>
                               t === 'manha' ? 'Manhã' :
@@ -802,12 +802,12 @@ export function CreateTeacherModal({
 
                     {/* Aviso se curso ou turno não selecionados */}
                     {(formData.cursos.length === 0 || formData.turnos.length === 0) && (
-                      <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                      <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-xl">
                         <div className="flex items-start gap-3">
-                          <AlertCircle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                          <AlertCircle className="h-5 w-5 text-yellow-600 flex-shrink-0 mt-0.5" />
                           <div>
-                            <p className="text-sm font-semibold text-amber-800">Seleccione o curso e turno primeiro</p>
-                            <p className="text-xs text-amber-600 mt-1">
+                            <p className="text-sm font-semibold text-yellow-800">Seleccione o curso e turno primeiro</p>
+                            <p className="text-xs text-yellow-600 mt-1">
                               Volte à aba "Contratual" e seleccione o curso e os turnos em que o docente vai leccionar.
                               As turmas disponíveis serão filtradas automaticamente.
                             </p>
@@ -915,9 +915,9 @@ export function CreateTeacherModal({
                   </div>
 
                   {/* Credenciais de acesso */}
-                  <div className="bg-gradient-to-r from-orange-50 to-amber-50 border-2 border-[#F5821F]/30 rounded-2xl p-6 shadow-sm space-y-4">
-                    <div className="flex items-center gap-2 pb-3 border-b border-[#F5821F]/30">
-                      <Shield className="h-5 w-5 text-[#F5821F]" />
+                  <div className="bg-gradient-to-r from-yellow-50 to-yellow-50 border-2 border-[#FDA803]/30 rounded-2xl p-6 shadow-sm space-y-4">
+                    <div className="flex items-center gap-2 pb-3 border-b border-[#FDA803]/30">
+                      <Shield className="h-5 w-5 text-[#8A5E00]" />
                       <Label className="font-bold text-[#004B87] leading-none">Credenciais de Acesso</Label>
                     </div>
 
@@ -932,7 +932,7 @@ export function CreateTeacherModal({
                         </span>
                       </div>
                       {!formData.name.trim() ? (
-                        <p className="text-[10px] text-amber-600 mt-2 flex items-center gap-1">
+                        <p className="text-[10px] text-yellow-600 mt-2 flex items-center gap-1">
                           <AlertCircle className="h-3 w-3" />
                           Preencha o nome na aba "Dados Pessoais" para ver o username final
                         </p>
@@ -944,19 +944,19 @@ export function CreateTeacherModal({
                     </div>
 
                     {/* Aviso de primeiro acesso */}
-                    <div className="bg-amber-50 border border-amber-300 rounded-xl p-4">
+                    <div className="bg-yellow-50 border border-yellow-300 rounded-xl p-4">
                       <div className="flex items-start gap-3">
-                        <Shield className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                        <Shield className="h-5 w-5 text-yellow-600 flex-shrink-0 mt-0.5" />
                         <div>
-                          <p className="text-sm font-bold text-amber-800 mb-1">Senha do Primeiro Acesso</p>
-                          <p className="text-xs text-amber-700 leading-relaxed">
+                          <p className="text-sm font-bold text-yellow-800 mb-1">Senha do Primeiro Acesso</p>
+                          <p className="text-xs text-yellow-700 leading-relaxed">
                             No <strong>primeiro login</strong>, o docente deverá usar o seu{' '}
                             <strong>username como senha</strong>. O sistema irá solicitar automaticamente
                             a definição de uma senha pessoal antes de aceder ao painel.
                           </p>
-                          <div className="mt-3 bg-white border border-amber-200 rounded-lg px-3 py-2 flex items-center gap-2">
-                            <Key className="h-3.5 w-3.5 text-amber-500 flex-shrink-0" />
-                            <p className="text-[11px] text-amber-800 font-mono">
+                          <div className="mt-3 bg-white border border-yellow-200 rounded-lg px-3 py-2 flex items-center gap-2">
+                            <Key className="h-3.5 w-3.5 text-yellow-500 flex-shrink-0" />
+                            <p className="text-[11px] text-yellow-800 font-mono">
                               Senha inicial = <strong>{getUsernamePreview()}</strong>
                             </p>
                           </div>
@@ -982,14 +982,14 @@ export function CreateTeacherModal({
                 {activeTab !== 'credentials' ? (
                 <Button
   onClick={validateAndNext}
-  className="bg-[#F5821F] text-white hover:bg-[#E07318] px-8 h-12 rounded-xl flex gap-2 font-bold transition-all active:scale-95 shadow-lg shadow-orange-200"
+  className="bg-[#FDA803] text-[#0B2B60] hover:bg-[#E89A00] px-8 h-12 rounded-xl flex gap-2 font-bold transition-all active:scale-95 shadow-lg shadow-yellow-200"
 >
   Próximo Passo <ChevronRight className="h-4 w-4" />
 </Button>
                 ) : (
                   <Button
                     onClick={handleSave}
-                    className="bg-[#F5821F] text-white hover:bg-[#E07318] px-10 h-12 rounded-xl flex gap-2 font-bold transition-all active:scale-95 shadow-xl shadow-orange-500/30"
+                    className="bg-[#FDA803] text-[#0B2B60] hover:bg-[#E89A00] px-10 h-12 rounded-xl flex gap-2 font-bold transition-all active:scale-95 shadow-xl shadow-yellow-500/30"
                   >
                     <CheckCircle2 className="h-4 w-4" />
                     Cadastrar Docente

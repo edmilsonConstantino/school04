@@ -66,19 +66,19 @@ export function LoginForm() {
       
       {/* ========== MOBILE: Hero Section ========== */}
       <div className="md:hidden min-h-screen relative bg-gradient-to-br from-[#0066B3] via-[#004B87] to-[#003868] flex items-center justify-center overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-[#F5821F]/20 rounded-full blur-3xl"></div>
+        <div className="absolute top-0 right-0 w-64 h-64 bg-[#FDA803]/20 rounded-full blur-3xl"></div>
         <div className="absolute bottom-0 left-0 w-64 h-64 bg-white/5 rounded-full blur-3xl"></div>
         
         <div className="relative z-10 text-center space-y-6 px-6 max-w-sm">
           <div className="flex justify-center">
             <div className="relative group">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#F5821F] to-[#FF9933] rounded-3xl blur-xl opacity-40"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] rounded-3xl blur-xl opacity-40"></div>
               
-              <div className="relative h-40 w-40 bg-white rounded-3xl flex items-center justify-center shadow-2xl p-6">
+              <div className="relative bg-white rounded-3xl flex items-center justify-center shadow-2xl px-6 py-5">
                 <img 
-                  src="/image.png" 
-                  alt="ISAC Logo" 
-                  className="h-full w-full object-contain"
+                  src="/logo-bright-minds.png" 
+                  alt="Bright Minds Logo" 
+                  className="w-52 sm:w-56 h-auto object-contain"
                 />
               </div>
             </div>
@@ -86,22 +86,22 @@ export function LoginForm() {
 
           <div className="space-y-4">
             <h1 className="text-6xl font-bold text-white tracking-tight">
-              ISAC
+              Bright Minds
             </h1>
             <div className="space-y-2">
-              <p className="text-[#F5821F] font-bold text-xl tracking-wide uppercase">
+              <p className="text-[#FDA803] font-bold text-xl tracking-wide uppercase">
                 O Futuro é Agora
               </p>
               <p className="text-white/90 text-base font-light">
-                Instituto Superior de Artes e Cultura
+                Business School
               </p>
             </div>
           </div>
 
           <div className="flex items-center justify-center gap-3 pt-2">
-            <div className="h-px w-16 bg-[#F5821F]/50"></div>
-            <div className="h-2 w-2 rounded-full bg-[#F5821F]"></div>
-            <div className="h-px w-16 bg-[#F5821F]/50"></div>
+            <div className="h-px w-16 bg-[#FDA803]/50"></div>
+            <div className="h-2 w-2 rounded-full bg-[#FDA803]"></div>
+            <div className="h-px w-16 bg-[#FDA803]/50"></div>
           </div>
 
           <p className="text-white/80 text-sm leading-relaxed px-4">
@@ -111,7 +111,7 @@ export function LoginForm() {
           {/* Botão Acessar */}
           <button
             onClick={scrollToLogin}
-            className="mt-8 w-full max-w-xs mx-auto bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820] text-white font-bold py-4 px-8 rounded-xl shadow-2xl transform hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center gap-3 group"
+            className="mt-8 w-full max-w-xs mx-auto bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] font-bold py-4 px-8 rounded-xl shadow-2xl transform hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center gap-3 group"
           >
             <span className="text-lg tracking-wide">Acessar</span>
             <ArrowRight className="h-6 w-6 group-hover:translate-x-1 transition-transform duration-300" />
@@ -153,7 +153,7 @@ export function LoginForm() {
               </Label>
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
-                  <User className="h-5 w-5 text-slate-400 group-focus-within:text-[#F5821F] transition-colors duration-300" />
+                  <User className="h-5 w-5 text-slate-400 group-focus-within:text-[#8A5E00] transition-colors duration-300" />
                 </div>
                 <Input
                   id="email-mobile"
@@ -162,7 +162,7 @@ export function LoginForm() {
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   required
-                  className="h-14 pl-12 pr-4 text-base bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-[#F5821F] focus:ring-4 focus:ring-[#F5821F]/10 transition-all duration-300 placeholder:text-slate-400"
+                  className="h-14 pl-12 pr-4 text-base bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-[#FDA803] focus:ring-4 focus:ring-[#FDA803]/10 transition-all duration-300 placeholder:text-slate-400"
                   disabled={isLoading}
                   autoComplete="username"
                 />
@@ -176,7 +176,7 @@ export function LoginForm() {
               </Label>
               <div className="relative group">
                 <div className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
-                  <Lock className="h-5 w-5 text-slate-400 group-focus-within:text-[#F5821F] transition-colors duration-300" />
+                  <Lock className="h-5 w-5 text-slate-400 group-focus-within:text-[#8A5E00] transition-colors duration-300" />
                 </div>
                 <Input
                   id="senha-mobile"
@@ -185,7 +185,7 @@ export function LoginForm() {
                   value={senha}
                   onChange={(e) => setSenha(e.target.value)}
                   required
-                  className="h-14 pl-12 pr-14 text-base bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-[#F5821F] focus:ring-4 focus:ring-[#F5821F]/10 transition-all duration-300"
+                  className="h-14 pl-12 pr-14 text-base bg-slate-50 border-2 border-slate-200 rounded-xl focus:bg-white focus:border-[#FDA803] focus:ring-4 focus:ring-[#FDA803]/10 transition-all duration-300"
                   disabled={isLoading}
                   autoComplete="current-password"
                   minLength={5}
@@ -193,7 +193,7 @@ export function LoginForm() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400 hover:text-[#F5821F] transition-colors duration-300"
+                  className="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400 hover:text-[#8A5E00] transition-colors duration-300"
                 >
                   {showPassword ? (
                     <EyeOff className="h-5 w-5" />
@@ -208,7 +208,7 @@ export function LoginForm() {
               <button
                 type="button"
                 onClick={() => navigate('/forgot-password')}
-                className="text-sm text-[#F5821F] hover:text-[#E07318] font-semibold transition-colors duration-300"
+                className="text-sm text-[#8A5E00] hover:text-[#6E4A00] font-semibold transition-colors duration-300"
               >
                 Esqueceu a senha?
               </button>
@@ -217,7 +217,7 @@ export function LoginForm() {
             {/* Botão de Login - Mobile */}
             <Button 
               type="submit" 
-              className="w-full h-14 text-base font-bold bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820] text-white rounded-xl shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 group mt-2" 
+              className="w-full h-14 text-base font-bold bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] rounded-xl shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 group mt-2" 
               disabled={isLoading}
             >
               {isLoading ? (
@@ -247,18 +247,18 @@ export function LoginForm() {
             </div>
             
             <p className="text-xs text-center text-slate-500 leading-relaxed px-2">
-              Sistema exclusivo para membros da instituição ISAC
+              Sistema exclusivo para membros da instituição Bright Minds
             </p>
           </div>
 
           {/* Card de Teste - Mobile */}
           <div className="mt-4 p-4 bg-gradient-to-br from-slate-50 to-slate-100/50 border-2 border-dashed border-slate-200 rounded-xl">
             <div className="flex items-center justify-center gap-2 mb-3">
-              <div className="h-1.5 w-1.5 rounded-full bg-[#F5821F]"></div>
+              <div className="h-1.5 w-1.5 rounded-full bg-[#FDA803]"></div>
               <p className="text-xs text-center text-slate-600 font-bold tracking-wide">
                 CREDENCIAIS DE TESTE
               </p>
-              <div className="h-1.5 w-1.5 rounded-full bg-[#F5821F]"></div>
+              <div className="h-1.5 w-1.5 rounded-full bg-[#FDA803]"></div>
             </div>
             
             {/* Super Admin */}
@@ -303,19 +303,19 @@ export function LoginForm() {
             
             {/* DESKTOP: LADO ESQUERDO - LOGO */}
             <div className="relative bg-gradient-to-br from-[#0066B3] via-[#004B87] to-[#003868] p-8 flex items-center justify-center overflow-hidden min-h-[420px]">
-              <div className="absolute top-0 right-0 w-52 h-52 bg-[#F5821F]/20 rounded-full blur-3xl"></div>
+              <div className="absolute top-0 right-0 w-52 h-52 bg-[#FDA803]/20 rounded-full blur-3xl"></div>
               <div className="absolute bottom-0 left-0 w-52 h-52 bg-white/5 rounded-full blur-3xl"></div>
               
               <div className="relative z-10 text-center space-y-5 max-w-sm">
                 <div className="flex justify-center">
                   <div className="relative group">
-                    <div className="absolute inset-0 bg-gradient-to-r from-[#F5821F] to-[#FF9933] rounded-3xl blur-xl opacity-40 group-hover:opacity-60 transition-opacity duration-500"></div>
+                    <div className="absolute inset-0 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] rounded-3xl blur-xl opacity-40 group-hover:opacity-60 transition-opacity duration-500"></div>
                     
-                    <div className="relative h-36 w-36 bg-white rounded-3xl flex items-center justify-center shadow-2xl transform group-hover:scale-105 transition-all duration-300 p-5">
+                    <div className="relative bg-white rounded-3xl flex items-center justify-center shadow-2xl transform group-hover:scale-105 transition-all duration-300 px-6 py-5">
                       <img 
-                        src="/image.png" 
-                        alt="ISAC Logo" 
-                        className="h-full w-full object-contain"
+                        src="/logo-bright-minds.png" 
+                        alt="Bright Minds Logo" 
+                        className="w-52 sm:w-56 h-auto object-contain"
                       />
                     </div>
                   </div>
@@ -323,22 +323,22 @@ export function LoginForm() {
 
                 <div className="space-y-3">
                   <h1 className="text-5xl font-bold text-white tracking-tight">
-                    ISAC
+                    Bright Minds
                   </h1>
                   <div className="space-y-1.5">
-                    <p className="text-[#F5821F] font-bold text-lg tracking-wide uppercase">
+                    <p className="text-[#FDA803] font-bold text-lg tracking-wide uppercase">
                       O Futuro é Agora
                     </p>
                     <p className="text-white/90 text-sm font-light">
-                      Instituto Superior de Artes e Cultura
+                      Business School
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-center gap-2.5 pt-2">
-                  <div className="h-px w-12 bg-[#F5821F]/50"></div>
-                  <div className="h-1.5 w-1.5 rounded-full bg-[#F5821F]"></div>
-                  <div className="h-px w-12 bg-[#F5821F]/50"></div>
+                  <div className="h-px w-12 bg-[#FDA803]/50"></div>
+                  <div className="h-1.5 w-1.5 rounded-full bg-[#FDA803]"></div>
+                  <div className="h-px w-12 bg-[#FDA803]/50"></div>
                 </div>
 
                 <p className="text-white/80 text-xs leading-relaxed px-3">
@@ -379,7 +379,7 @@ export function LoginForm() {
                       Nome de Utilizador
                     </Label>
                     <div className="relative group">
-                      <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-[#F5821F] transition-colors" />
+                      <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-[#8A5E00] transition-colors" />
                       <Input
                         id="email"
                         type="text"
@@ -387,7 +387,7 @@ export function LoginForm() {
                         value={identifier}
                         onChange={(e) => setIdentifier(e.target.value)}
                         required
-                        className="h-10 pl-10 pr-3 text-sm border-2 border-slate-200 rounded-lg focus:border-[#F5821F] focus:ring-2 focus:ring-[#F5821F]/20 transition-all duration-300"
+                        className="h-10 pl-10 pr-3 text-sm border-2 border-slate-200 rounded-lg focus:border-[#FDA803] focus:ring-2 focus:ring-[#FDA803]/20 transition-all duration-300"
                         disabled={isLoading}
                         autoComplete="username"
                       />
@@ -400,7 +400,7 @@ export function LoginForm() {
                       Senha
                     </Label>
                     <div className="relative group">
-                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-[#F5821F] transition-colors" />
+                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-[#8A5E00] transition-colors" />
                       <Input
                         id="senha"
                         type={showPassword ? "text" : "password"}
@@ -408,7 +408,7 @@ export function LoginForm() {
                         value={senha}
                         onChange={(e) => setSenha(e.target.value)}
                         required
-                        className="h-10 pl-10 pr-10 text-sm border-2 border-slate-200 rounded-lg focus:border-[#F5821F] focus:ring-2 focus:ring-[#F5821F]/20 transition-all duration-300"
+                        className="h-10 pl-10 pr-10 text-sm border-2 border-slate-200 rounded-lg focus:border-[#FDA803] focus:ring-2 focus:ring-[#FDA803]/20 transition-all duration-300"
                         disabled={isLoading}
                         autoComplete="current-password"
                         minLength={5}
@@ -431,7 +431,7 @@ export function LoginForm() {
                     <button
                       type="button"
                       onClick={() => navigate('/forgot-password')}
-                      className="text-xs text-[#F5821F] hover:text-[#004B87] font-medium transition-colors"
+                      className="text-xs text-[#8A5E00] hover:text-[#004B87] font-medium transition-colors"
                     >
                       Esqueceu a senha?
                     </button>
@@ -440,7 +440,7 @@ export function LoginForm() {
                   {/* Botão de Login - Desktop */}
                   <Button 
                     type="submit" 
-                    className="w-full h-10 text-sm bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820] text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 group" 
+                    className="w-full h-10 text-sm bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] font-semibold rounded-lg shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 group" 
                     disabled={isLoading}
                   >
                     {isLoading ? (
@@ -470,7 +470,7 @@ export function LoginForm() {
                   </div>
                   
                   <p className="text-[10px] text-center text-slate-500 leading-tight">
-                    Sistema exclusivo para membros da instituição ISAC
+                    Sistema exclusivo para membros da instituição Bright Minds
                   </p>
                 </div>
 

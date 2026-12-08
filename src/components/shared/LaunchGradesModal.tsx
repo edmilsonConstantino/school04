@@ -205,7 +205,7 @@ export function LaunchGradesModal({
                 <span className="text-white font-bold text-sm">{stats.excellent}</span>
               </div>
               <div className="flex items-center gap-1.5 bg-white/10 rounded-lg px-2 py-1">
-                <TrendingUp className="h-3.5 w-3.5 text-orange-300" />
+                <TrendingUp className="h-3.5 w-3.5 text-yellow-300" />
                 <span className="text-white font-bold text-sm">{stats.averageGrade}</span>
               </div>
             </div>
@@ -225,9 +225,9 @@ export function LaunchGradesModal({
           </div>
 
           {isEditMode && (
-            <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-orange-50 rounded-lg border border-orange-200">
-              <Edit3 className="h-3 w-3 text-orange-500" />
-              <span className="text-[11px] font-semibold text-orange-600">Editando</span>
+            <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-yellow-50 rounded-lg border border-yellow-200">
+              <Edit3 className="h-3 w-3 text-yellow-500" />
+              <span className="text-[11px] font-semibold text-yellow-600">Editando</span>
             </div>
           )}
 
@@ -236,7 +236,7 @@ export function LaunchGradesModal({
               {!readOnly && (
                 <Button
                   onClick={() => setIsEditMode(true)}
-                  className="bg-[#F5821F] hover:bg-[#E07318] text-white h-9 px-4 text-sm"
+                  className="bg-[#FDA803] hover:bg-[#E89A00] text-[#0B2B60] h-9 px-4 text-sm"
                 >
                   <Edit3 className="h-3.5 w-3.5 mr-1.5" />
                   Lançar Notas
@@ -348,7 +348,7 @@ export function LaunchGradesModal({
                               placeholder="—"
                               value={student[field]}
                               onChange={(e) => handleGradeChange(student.id, field, e.target.value)}
-                              className={`text-center h-10 w-16 mx-auto text-base font-semibold border-2 rounded-lg focus:border-[#F5821F] focus:ring-1 focus:ring-[#F5821F]/20 ${getGradeColor(student[field])} [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`}
+                              className={`text-center h-10 w-16 mx-auto text-base font-semibold border-2 rounded-lg focus:border-[#FDA803] focus:ring-1 focus:ring-[#FDA803]/20 ${getGradeColor(student[field])} [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`}
                             />
                           ) : (
                             <span className={`text-base font-bold ${getGradeColor(student[field])}`}>
@@ -374,7 +374,7 @@ export function LaunchGradesModal({
                             placeholder="—"
                             value={student.finalResult}
                             onChange={(e) => handleGradeChange(student.id, "finalResult", e.target.value)}
-                            className={`text-center h-10 w-16 mx-auto text-base font-bold border-2 rounded-lg focus:border-[#F5821F] focus:ring-1 focus:ring-[#F5821F]/20 ${getGradeColor(student.finalResult)} [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`}
+                            className={`text-center h-10 w-16 mx-auto text-base font-bold border-2 rounded-lg focus:border-[#FDA803] focus:ring-1 focus:ring-[#FDA803]/20 ${getGradeColor(student.finalResult)} [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`}
                           />
                         ) : (
                           <span className={`text-lg font-bold ${getGradeColor(student.finalResult)}`}>
@@ -405,14 +405,14 @@ export function LaunchGradesModal({
               {searchTerm && (
                 <button
                   onClick={() => setSearchTerm("")}
-                  className="ml-2 text-[#F5821F] hover:text-[#E07318] font-medium"
+                  className="ml-2 text-[#8A5E00] hover:text-[#6E4A00] font-medium"
                 >
                   Limpar
                 </button>
               )}
             </p>
             {hasUnsavedChanges && (
-              <div className="flex items-center gap-1.5 text-xs text-amber-600 bg-amber-50 px-2 py-1 rounded-md border border-amber-200">
+              <div className="flex items-center gap-1.5 text-xs text-yellow-600 bg-yellow-50 px-2 py-1 rounded-md border border-yellow-200">
                 <AlertCircle className="h-3 w-3" />
                 <span className="font-medium">Não salvo</span>
               </div>

@@ -101,14 +101,14 @@ export function StudentPaymentManagementModal({
           .info-row { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; }
           .label { font-weight: bold; color: #004B87; }
           .value { color: #333; }
-          .total { background: #F5821F; color: white; padding: 15px; margin-top: 20px; font-size: 20px; text-align: center; }
+          .total { background: #FDA803; color: #0B2B60; padding: 15px; margin-top: 20px; font-size: 20px; text-align: center; }
           .footer { text-align: center; margin-top: 40px; color: #666; }
         </style>
       </head>
       <body>
         <div class="header">
           <h1>RECIBO DE PAGAMENTO</h1>
-          <p>Sistema Acadêmico ISAC</p>
+          <p>Sistema Acadêmico Bright Minds</p>
         </div>
         <div class="info">
           <div class="info-row">
@@ -260,12 +260,12 @@ export function StudentPaymentManagementModal({
                   </div>
 
                   {/* Multas */}
-                  <div className="bg-gradient-to-br from-orange-50 to-orange-100 border-2 border-orange-200 rounded-xl p-4 hover:shadow-lg transition-all">
+                  <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 border-2 border-yellow-200 rounded-xl p-4 hover:shadow-lg transition-all">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-orange-700">Multas</span>
-                      <AlertCircle className="h-5 w-5 text-orange-600" />
+                      <span className="text-sm font-medium text-yellow-700">Multas</span>
+                      <AlertCircle className="h-5 w-5 text-yellow-600" />
                     </div>
-                    <p className="text-2xl font-bold text-orange-900">
+                    <p className="text-2xl font-bold text-yellow-900">
                       {studentData.totalFines.toLocaleString('pt-AO', { style: 'currency', currency: 'AOA' })}
                     </p>
                   </div>
@@ -323,8 +323,8 @@ export function StudentPaymentManagementModal({
                         </div>
                         {payment.fine && payment.fine > 0 && (
                           <div className="flex justify-between text-sm">
-                            <span className="text-orange-600">Multa:</span>
-                            <span className="font-semibold text-orange-700">
+                            <span className="text-yellow-600">Multa:</span>
+                            <span className="font-semibold text-yellow-700">
                               {payment.fine.toLocaleString('pt-AO', { style: 'currency', currency: 'AOA' })}
                             </span>
                           </div>
@@ -340,7 +340,7 @@ export function StudentPaymentManagementModal({
                       {payment.status !== "paid" && (
                         <Button
                           onClick={() => handlePayment(index)}
-                          className="w-full bg-[#F5821F] hover:bg-[#E07318] text-white h-9 text-sm"
+                          className="w-full bg-[#FDA803] hover:bg-[#E89A00] text-[#0B2B60] h-9 text-sm"
                         >
                           <CreditCard className="h-3 w-3 mr-2" />
                           Pagar Agora
@@ -402,7 +402,7 @@ export function StudentPaymentManagementModal({
                       </Button>
                       <Button
                         onClick={handleSavePayment}
-                        className="flex-1 h-12 bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820] text-white font-bold"
+                        className="flex-1 h-12 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] font-bold"
                       >
                         <Printer className="h-4 w-4 mr-2" />
                         Confirmar e Imprimir

@@ -18,7 +18,7 @@ function EntityCard({ children, className, onClick }: EntityCardProps) {
       )}
       onClick={onClick}
     >
-      <div className="h-1 bg-gradient-to-r from-[#004B87] via-[#F5821F] to-[#FF9933]" />
+      <div className="h-1 bg-gradient-to-r from-[#004B87] via-[#FDA803] to-[#FFC24D]" />
       <CardContent className="p-4">
         {children}
       </CardContent>

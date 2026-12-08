@@ -82,8 +82,8 @@ interface CourseTabProps {
 
 // Opções de turno
 const TURNO_OPTIONS: { value: Turno; label: string; icon: typeof Sun; color: string }[] = [
-  { value: "manha", label: "Manhã", icon: Sun, color: "from-yellow-400 to-orange-400" },
-  { value: "tarde", label: "Tarde", icon: Sunset, color: "from-orange-400 to-red-400" },
+  { value: "manha", label: "Manhã", icon: Sun, color: "from-yellow-400 to-yellow-400" },
+  { value: "tarde", label: "Tarde", icon: Sunset, color: "from-yellow-400 to-red-400" },
   { value: "noite", label: "Noite", icon: Moon, color: "from-indigo-500 to-purple-600" },
 ];
 
@@ -259,15 +259,15 @@ export function CourseTab({
                   className={cn(
                     "flex items-center p-4 rounded-2xl border-2 transition-all text-left",
                     formData.courseId === course.codigo
-                      ? "border-[#F5821F] bg-orange-50 shadow-md ring-4 ring-[#F5821F]/10"
-                      : "border-white bg-white hover:border-[#F5821F]/50 shadow-sm"
+                      ? "border-[#FDA803] bg-yellow-50 shadow-md ring-4 ring-[#FDA803]/10"
+                      : "border-white bg-white hover:border-[#FDA803]/50 shadow-sm"
                   )}
                 >
                   <div
                     className={cn(
                       "h-12 w-12 rounded-xl flex items-center justify-center mr-4",
                       formData.courseId === course.codigo
-                        ? "bg-[#F5821F] text-white"
+                        ? "bg-[#FDA803] text-[#0B2B60]"
                         : "bg-slate-100 text-slate-400"
                     )}
                   >
@@ -498,7 +498,7 @@ export function CourseTab({
                               isFull
                                 ? "bg-red-100 text-red-600"
                                 : isAlmostFull
-                                ? "bg-amber-100 text-amber-700"
+                                ? "bg-yellow-100 text-yellow-700"
                                 : "bg-emerald-100 text-emerald-700"
                             )}>
                               {isFull ? "Sem vagas" : `${available} vaga${available !== 1 ? 's' : ''}`}
@@ -517,7 +517,7 @@ export function CourseTab({
                               <div
                                 className={cn(
                                   "h-full rounded-full transition-all",
-                                  isFull ? "bg-red-500" : isAlmostFull ? "bg-amber-400" : "bg-emerald-500"
+                                  isFull ? "bg-red-500" : isAlmostFull ? "bg-yellow-400" : "bg-emerald-500"
                                 )}
                                 style={{ width: `${fillPct}%` }}
                               />

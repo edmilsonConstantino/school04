@@ -140,7 +140,7 @@ export function CourseFeesModal({ isOpen, onClose }: CourseFeesModalProps) {
                   key={course.curso_id}
                   className={`border-2 transition-all ${
                     editingCourse === course.curso_id
-                      ? 'border-[#F5821F] shadow-lg'
+                      ? 'border-[#FDA803] shadow-lg'
                       : course.configured
                       ? 'border-green-200'
                       : 'border-slate-200'
@@ -225,7 +225,7 @@ export function CourseFeesModal({ isOpen, onClose }: CourseFeesModalProps) {
                           <Button
                             onClick={() => handleSave(course.curso_id)}
                             disabled={isSaving}
-                            className="bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820]"
+                            className="bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A]"
                           >
                             {isSaving ? (
                               <>
@@ -283,7 +283,7 @@ export function CourseFeesModal({ isOpen, onClose }: CourseFeesModalProps) {
                           </div>
                           <div className="text-right">
                             <p className="text-xs text-slate-500">Mensalidade</p>
-                            <p className="font-bold text-[#F5821F]">
+                            <p className="font-bold text-[#8A5E00]">
                               {formatCurrency(course.mensalidade_valor)}
                             </p>
                           </div>

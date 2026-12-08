@@ -75,8 +75,8 @@ interface StudentSettingsModalProps {
 const LEVEL_STATUS: Record<string, { label: string; color: string; icon: typeof CheckCircle2 }> = {
   in_progress:          { label: 'Em Curso',             color: 'bg-blue-100 text-blue-700 border-blue-200',     icon: TrendingUp     },
   awaiting_transition:  { label: 'Aguardando Promoção',  color: 'bg-cyan-100 text-cyan-700 border-cyan-200',     icon: Award          },
-  awaiting_renewal:     { label: 'Aguardando Renovação', color: 'bg-amber-100 text-amber-700 border-amber-200',  icon: Clock          },
-  recovery:             { label: 'Recuperação',           color: 'bg-orange-100 text-orange-700 border-orange-200', icon: AlertCircle  },
+  awaiting_renewal:     { label: 'Aguardando Renovação', color: 'bg-yellow-100 text-yellow-700 border-yellow-200',  icon: Clock          },
+  recovery:             { label: 'Recuperação',           color: 'bg-yellow-100 text-yellow-700 border-yellow-200', icon: AlertCircle  },
   passed:               { label: 'Aprovado',              color: 'bg-emerald-100 text-emerald-700 border-emerald-200', icon: CheckCircle2 },
   failed:               { label: 'Reprovado',             color: 'bg-red-100 text-red-700 border-red-200',       icon: AlertCircle    },
   withdrawn:            { label: 'Desistido',             color: 'bg-slate-100 text-slate-600 border-slate-200', icon: X              },
@@ -385,9 +385,9 @@ export function StudentSettingsModal({ isOpen, onClose, initialTab = "perfil" }:
                 </div>
 
                 {/* Info */}
-                <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-3">
-                  <Shield className="h-4 w-4 text-amber-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-xs text-amber-700">
+                <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-xl flex items-start gap-3">
+                  <Shield className="h-4 w-4 text-yellow-600 flex-shrink-0 mt-0.5" />
+                  <p className="text-xs text-yellow-700">
                     A sua senha deve ter pelo menos <strong>6 caracteres</strong>.
                     Use uma combinação de letras, números e símbolos para maior segurança.
                   </p>
@@ -445,7 +445,7 @@ export function StudentSettingsModal({ isOpen, onClose, initialTab = "perfil" }:
                           {[1, 2, 3, 4].map(i => (
                             <div key={i} className={`h-1 flex-1 rounded-full transition-colors ${
                               newPwd.length >= i * 3
-                                ? i <= 1 ? 'bg-red-400' : i <= 2 ? 'bg-amber-400' : i <= 3 ? 'bg-blue-400' : 'bg-emerald-500'
+                                ? i <= 1 ? 'bg-red-400' : i <= 2 ? 'bg-yellow-400' : i <= 3 ? 'bg-blue-400' : 'bg-emerald-500'
                                 : 'bg-slate-100'
                             }`} />
                           ))}

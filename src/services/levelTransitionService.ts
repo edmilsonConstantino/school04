@@ -283,9 +283,9 @@ class LevelTransitionService {
   getStatusBadge(status: LevelProgressStatus): string {
     const map: Record<LevelProgressStatus, string> = {
       in_progress:         'bg-blue-100 text-blue-700 border border-blue-200',
-      awaiting_transition: 'bg-amber-100 text-amber-700 border border-amber-200',
+      awaiting_transition: 'bg-yellow-100 text-yellow-700 border border-yellow-200',
       awaiting_renewal:    'bg-emerald-100 text-emerald-700 border border-emerald-200',
-      recovery:            'bg-orange-100 text-orange-700 border border-orange-200',
+      recovery:            'bg-yellow-100 text-yellow-700 border border-yellow-200',
       passed:              'bg-emerald-100 text-emerald-700 border border-emerald-200',
       failed:              'bg-red-100 text-red-700 border border-red-200',
       withdrawn:           'bg-slate-100 text-slate-600 border border-slate-200',

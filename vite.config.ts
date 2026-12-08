@@ -8,6 +8,14 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
+    proxy: {
+      // O front chama /api-login/... ; em produção a Vercel faz o mesmo rewrite.
+      "/api-login": {
+        target: "http://127.0.0.1:3001",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api-login/, ""),
+      },
+    },
   },
   plugins: [
     react(),

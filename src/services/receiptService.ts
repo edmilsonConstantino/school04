@@ -204,7 +204,7 @@ class ReceiptService {
           .header h1 { color: #004B87; margin: 0; font-size: 28px; }
           .header p { color: #666; margin: 5px 0; }
           .header .receipt-number {
-            background: #F5821F;
+            background: #FDA803;
             color: white;
             padding: 8px 20px;
             border-radius: 20px;
@@ -218,7 +218,7 @@ class ReceiptService {
             color: #004B87;
             font-size: 16px;
             margin-bottom: 15px;
-            border-bottom: 2px solid #F5821F;
+            border-bottom: 2px solid #FDA803;
             padding-bottom: 5px;
           }
 
@@ -268,7 +268,7 @@ class ReceiptService {
       </head>
       <body>
         <div class="header">
-          <h1>ISAC - Instituto Superior de Artes e Cultura</h1>
+          <h1>Bright Minds Business School</h1>
           <p>Recibo de Pagamento</p>
           <div class="receipt-number">${receipt.receipt_number}</div>
         </div>

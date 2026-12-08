@@ -40,6 +40,7 @@ import {
   Key,
   Eye,
   EyeOff,
+  CalendarDays,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Student } from "../../types";
@@ -241,18 +242,20 @@ export function StudentProfileModal({
       color: PROFILE_MODAL_STYLES.tabs.blue,
       content: (
         <div className="space-y-4">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
             {/* Informações Pessoais */}
-            <Card className="border-2 border-[#004B87]/20">
+            <Card className="rounded-2xl border border-slate-200 bg-white shadow-sm">
               <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-[#004B87] text-sm">
-                  <User className="h-4 w-4" />
+                <CardTitle className="flex items-center gap-2.5 text-sm text-[#004B87]">
+                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#004B87]/10">
+                    <User className="h-4 w-4" />
+                  </span>
                   Informações Pessoais
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="space-y-1">
-                  <Label htmlFor="name" className="text-xs text-slate-700 font-medium">
+                  <Label htmlFor="name" className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                     Nome Completo <span className="text-red-500">*</span>
                   </Label>
                   <Input
@@ -263,14 +266,14 @@ export function StudentProfileModal({
                     disabled={!isEditing}
                     className={cn(
                       "h-9 text-sm",
-                      !isEditing ? "bg-slate-50" : "border-[#F5821F] focus:border-[#F5821F]"
+                      !isEditing ? "bg-slate-50" : "border-[#FDA803] focus:border-[#FDA803]"
                     )}
                   />
                   {errors.name && <p className="text-xs text-red-500 flex items-center gap-1"><AlertCircle className="h-3 w-3" />{errors.name}</p>}
                 </div>
 
                 <div className="space-y-1">
-                  <Label htmlFor="email" className="text-xs text-slate-700 font-medium">
+                  <Label htmlFor="email" className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                     Email <span className="text-red-500">*</span>
                   </Label>
                   <div className="relative">
@@ -284,7 +287,7 @@ export function StudentProfileModal({
                       disabled={!isEditing}
                       className={cn(
                         "h-9 text-sm pl-10",
-                        !isEditing ? "bg-slate-50" : "border-[#F5821F] focus:border-[#F5821F]"
+                        !isEditing ? "bg-slate-50" : "border-[#FDA803] focus:border-[#FDA803]"
                       )}
                     />
                   </div>
@@ -292,7 +295,7 @@ export function StudentProfileModal({
                 </div>
 
                 <div className="space-y-1">
-                  <Label htmlFor="phone" className="text-xs text-slate-700 font-medium">Telefone</Label>
+                  <Label htmlFor="phone" className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Telefone</Label>
                   <div className="relative">
                     <Phone className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -304,14 +307,14 @@ export function StudentProfileModal({
                       disabled={!isEditing}
                       className={cn(
                         "h-9 text-sm pl-10",
-                        !isEditing ? "bg-slate-50" : "border-[#F5821F] focus:border-[#F5821F]"
+                        !isEditing ? "bg-slate-50" : "border-[#FDA803] focus:border-[#FDA803]"
                       )}
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <Label htmlFor="birthDate" className="text-xs text-slate-700 font-medium">Data de Nascimento</Label>
+                  <Label htmlFor="birthDate" className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Data de Nascimento</Label>
                   <Input
                     id="birthDate"
                     name="birthDate"
@@ -321,13 +324,13 @@ export function StudentProfileModal({
                     disabled={!isEditing}
                     className={cn(
                       "h-9 text-sm",
-                      !isEditing ? "bg-slate-50" : "border-[#F5821F] focus:border-[#F5821F]"
+                      !isEditing ? "bg-slate-50" : "border-[#FDA803] focus:border-[#FDA803]"
                     )}
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <Label htmlFor="address" className="text-xs text-slate-700 font-medium">Endereço</Label>
+                  <Label htmlFor="address" className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Endereço</Label>
                   <div className="relative">
                     <MapPin className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -338,14 +341,14 @@ export function StudentProfileModal({
                       disabled={!isEditing}
                       className={cn(
                         "h-9 text-sm pl-10",
-                        !isEditing ? "bg-slate-50" : "border-[#F5821F] focus:border-[#F5821F]"
+                        !isEditing ? "bg-slate-50" : "border-[#FDA803] focus:border-[#FDA803]"
                       )}
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2 pt-1">
-                  <Label className="text-xs text-slate-700 font-medium">Status</Label>
+                  <Label className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Status</Label>
                   <div className="grid grid-cols-3 gap-1">
                     <Button
                       type="button"
@@ -372,7 +375,7 @@ export function StudentProfileModal({
                       className={cn(
                         "h-8 text-xs",
                         formData.status === "suspended"
-                          ? "bg-amber-500 hover:bg-amber-600"
+                          ? "bg-[#FDA803] hover:bg-[#E89A00]"
                           : "border border-slate-200"
                       )}
                     >
@@ -400,16 +403,18 @@ export function StudentProfileModal({
             </Card>
 
             {/* Contatos de Emergência */}
-            <Card className="border-2 border-red-200">
+            <Card className="rounded-2xl border border-red-200 bg-white shadow-sm">
               <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-red-600 text-sm">
-                  <AlertCircle className="h-4 w-4" />
+                <CardTitle className="flex items-center gap-2.5 text-sm text-red-600">
+                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-red-50">
+                    <AlertCircle className="h-4 w-4" />
+                  </span>
                   Contatos de Emergência
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="space-y-1">
-                  <Label htmlFor="parentName" className="text-xs text-slate-700 font-medium">Nome do Responsável</Label>
+                  <Label htmlFor="parentName" className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Nome do Responsável</Label>
                   <Input
                     id="parentName"
                     name="parentName"
@@ -424,7 +429,7 @@ export function StudentProfileModal({
                 </div>
 
                 <div className="space-y-1">
-                  <Label htmlFor="parentPhone" className="text-xs text-slate-700 font-medium">Telefone do Responsável</Label>
+                  <Label htmlFor="parentPhone" className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Telefone do Responsável</Label>
                   <div className="relative">
                     <Phone className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -442,7 +447,7 @@ export function StudentProfileModal({
                 </div>
 
                 <div className="space-y-1">
-                  <Label htmlFor="emergencyContact" className="text-xs text-slate-700 font-medium">Contato de Emergência</Label>
+                  <Label htmlFor="emergencyContact" className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Contato de Emergência</Label>
                   <Input
                     id="emergencyContact"
                     name="emergencyContact"
@@ -457,7 +462,7 @@ export function StudentProfileModal({
                 </div>
 
                 <div className="space-y-1">
-                  <Label htmlFor="emergencyPhone" className="text-xs text-slate-700 font-medium">Telefone de Emergência</Label>
+                  <Label htmlFor="emergencyPhone" className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Telefone de Emergência</Label>
                   <div className="relative">
                     <Phone className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -477,17 +482,19 @@ export function StudentProfileModal({
             </Card>
 
             {/* Dados de Acesso */}
-            <Card className="border-2 border-[#F5821F]/20 lg:col-span-2">
+            <Card className="rounded-2xl border border-[#FDA803]/30 bg-white shadow-sm md:col-span-2">
               <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-[#F5821F] text-sm">
-                  <Lock className="h-4 w-4" />
+                <CardTitle className="flex items-center gap-2.5 text-sm text-[#8A5E00]">
+                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#FDA803]/15">
+                    <Lock className="h-4 w-4" />
+                  </span>
                   Dados de Acesso
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="flex items-center justify-between p-3 bg-gradient-to-r from-orange-50 to-white border-2 border-[#F5821F]/20 rounded-lg">
+                <div className="flex items-center justify-between p-3 bg-gradient-to-r from-yellow-50 to-white border-2 border-[#FDA803]/20 rounded-lg">
                   <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 bg-gradient-to-br from-[#F5821F] to-[#FF9933] rounded-lg flex items-center justify-center">
+                    <div className="h-10 w-10 bg-gradient-to-br from-[#FDA803] to-[#FFC24D] rounded-lg flex items-center justify-center">
                       <Key className="h-5 w-5 text-white" />
                     </div>
                     <div>
@@ -499,7 +506,7 @@ export function StudentProfileModal({
                     onClick={() => setShowPasswordReset(true)}
                     variant="outline"
                     size="sm"
-                    className="border-2 border-[#F5821F] text-[#F5821F] hover:bg-[#F5821F] hover:text-white h-8 text-xs"
+                    className="border-2 border-[#FDA803] text-[#8A5E00] hover:bg-[#FDA803] hover:text-[#0B2B60] h-8 text-xs"
                   >
                     <Lock className="h-3 w-3 mr-1" />
                     Resetar Senha
@@ -518,9 +525,9 @@ export function StudentProfileModal({
       color: PROFILE_MODAL_STYLES.tabs.orange,
       content: (
         <div className="space-y-4">
-          <Card className="border-2 border-[#F5821F]/20">
+          <Card className="border-2 border-[#FDA803]/20">
             <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-[#F5821F] text-sm">
+              <CardTitle className="flex items-center gap-2 text-[#8A5E00] text-sm">
                 <GraduationCap className="h-4 w-4" />
                 Informações Acadêmicas
               </CardTitle>
@@ -528,7 +535,7 @@ export function StudentProfileModal({
             <CardContent className="space-y-3">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <Label htmlFor="level" className="text-xs text-slate-700 font-medium">Nível</Label>
+                  <Label htmlFor="level" className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Nível</Label>
                   <Select
                     value={formData.level}
                     onValueChange={(value) => handleSelectChange('level', value)}
@@ -552,7 +559,7 @@ export function StudentProfileModal({
                 </div>
 
                 <div className="space-y-1">
-                  <Label htmlFor="enrollmentDate" className="text-xs text-slate-700 font-medium">Data de Matrícula</Label>
+                  <Label htmlFor="enrollmentDate" className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Data de Matrícula</Label>
                   <Input
                     id="enrollmentDate"
                     name="enrollmentDate"
@@ -569,7 +576,7 @@ export function StudentProfileModal({
               </div>
 
               <div className="space-y-1">
-                <Label htmlFor="notes" className="text-xs text-slate-700 font-medium">Observações</Label>
+                <Label htmlFor="notes" className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Observações</Label>
                 <Textarea
                   id="notes"
                   name="notes"
@@ -646,7 +653,7 @@ export function StudentProfileModal({
               {onViewPaymentDetails && (
                 <Button
                   onClick={() => onViewPaymentDetails(student)}
-                  className="w-full bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820] text-white h-9 text-sm"
+                  className="w-full bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] h-9 text-sm"
                 >
                   <DollarSign className="h-4 w-4 mr-2" />
                   Ver Histórico Completo
@@ -701,6 +708,70 @@ export function StudentProfileModal({
     }
   ];
 
+  // Resumo do perfil (coluna lateral do modal)
+  const statusLabel =
+    formData.status === 'active' ? 'Activo' : formData.status === 'suspended' ? 'Suspenso' : 'Inactivo';
+  const statusClasses =
+    formData.status === 'active'
+      ? 'bg-emerald-500 text-white'
+      : formData.status === 'suspended'
+        ? 'bg-[#FDA803] text-[#0B2B60]'
+        : 'bg-slate-400 text-white';
+
+  const formatDate = (value?: string) => {
+    if (!value) return '—';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('pt-PT');
+  };
+
+  const profileSidebar = (
+    <div className="space-y-3">
+      {/* Avatar + identidade */}
+      <div className="flex flex-col items-center text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#004B87] ring-4 ring-[#004B87]/10">
+          <User className="h-8 w-8 text-white" />
+        </div>
+        <h3 className="mt-3 text-sm font-bold leading-tight text-slate-800">
+          {formData.name || 'Estudante'}
+        </h3>
+        <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-400">
+          Estudante
+        </p>
+        <Badge className={cn("mt-1.5 border-0 px-2 py-0.5 text-[10px]", statusClasses)}>{statusLabel}</Badge>
+      </div>
+
+      {/* Dados de contacto */}
+      <div className="space-y-1.5">
+        {[
+          { icon: Mail, label: 'Email', value: formData.email || '—' },
+          { icon: Phone, label: 'Telefone', value: formData.phone || '—' },
+          { icon: CalendarDays, label: 'Data de Nascimento', value: formatDate(formData.birthDate) },
+        ].map(({ icon: Icon, label, value }) => (
+          <div key={label} className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5">
+            <p className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">{label}</p>
+            <div className="mt-0.5 flex items-center gap-1.5">
+              <Icon className="h-3.5 w-3.5 flex-shrink-0 text-[#004B87]" />
+              <span className="truncate text-[11px] font-medium text-slate-600">{value}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Cartão informativo */}
+      <div className="rounded-xl border border-[#004B87]/10 bg-[#004B87]/5 p-2.5">
+        <div className="flex items-center gap-2">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#004B87] text-white">
+            <GraduationCap className="h-3.5 w-3.5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold leading-none text-[#004B87]">Perfil do Estudante</p>
+            <p className="mt-1 text-[10px] leading-none text-slate-500">Dados académicos e contatos</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <>
       <ProfileModalBase
@@ -717,6 +788,8 @@ export function StudentProfileModal({
         activeTab={activeTab}
         onTabChange={(tab) => setActiveTab(tab)}
         showEditButton={true}
+        maxWidth="4xl"
+        sidebar={profileSidebar}
       />
 
       {/* Password Reset Dialog */}
@@ -724,7 +797,7 @@ export function StudentProfileModal({
         <AlertDialogContent className="max-w-md">
           <AlertDialogHeader>
             <div className="flex items-center gap-3 mb-2">
-              <div className="h-12 w-12 bg-gradient-to-br from-[#F5821F] to-[#FF9933] rounded-xl flex items-center justify-center">
+              <div className="h-12 w-12 bg-gradient-to-br from-[#FDA803] to-[#FFC24D] rounded-xl flex items-center justify-center">
                 <Lock className="h-6 w-6 text-white" />
               </div>
               <div>
@@ -790,9 +863,9 @@ export function StudentProfileModal({
               </div>
             )}
 
-            <div className="p-3 bg-amber-50 border-2 border-amber-200 rounded-lg space-y-1">
-              <p className="text-xs text-amber-800 font-semibold">O que acontece após o reset:</p>
-              <p className="text-xs text-amber-700 leading-relaxed">
+            <div className="p-3 bg-yellow-50 border-2 border-yellow-200 rounded-lg space-y-1">
+              <p className="text-xs text-yellow-800 font-semibold">O que acontece após o reset:</p>
+              <p className="text-xs text-yellow-700 leading-relaxed">
                 O estudante fará login com a senha temporária definida aqui e será obrigado a criar uma nova senha pessoal antes de aceder ao sistema.
               </p>
             </div>
@@ -810,7 +883,7 @@ export function StudentProfileModal({
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handlePasswordReset}
-              className="bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820] text-white text-xs h-9"
+              className="bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] text-xs h-9"
             >
               <Key className="h-3 w-3 mr-1" />
               Confirmar

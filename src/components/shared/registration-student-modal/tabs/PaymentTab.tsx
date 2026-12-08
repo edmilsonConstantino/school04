@@ -33,7 +33,7 @@ export function PaymentTab({
       <div className="grid grid-cols-2 gap-6">
         <div className="p-6 bg-white rounded-3xl border border-slate-100 shadow-sm space-y-4">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-orange-100 text-[#F5821F] rounded-lg">
+            <div className="p-2 bg-yellow-100 text-[#8A5E00] rounded-lg">
               <CreditCard className="h-5 w-5" />
             </div>
             <Label className="font-bold text-slate-700 leading-none">
@@ -42,13 +42,13 @@ export function PaymentTab({
           </div>
 
           {formData.enrollmentFeeIsento ? (
-            <div className="h-12 rounded-xl bg-amber-50 border border-amber-200 flex items-center px-4">
-              <span className="text-amber-700 font-bold">Isento</span>
+            <div className="h-12 rounded-xl bg-yellow-50 border border-yellow-200 flex items-center px-4">
+              <span className="text-yellow-700 font-bold">Isento</span>
             </div>
           ) : (
             <>
-              <div className="h-12 rounded-xl bg-orange-50 border border-orange-200 flex items-center px-4">
-                <span className="text-lg font-bold text-[#F5821F]">
+              <div className="h-12 rounded-xl bg-yellow-50 border border-yellow-200 flex items-center px-4">
+                <span className="text-lg font-bold text-[#8A5E00]">
                   {formatCurrency(enrollmentFee)}
                 </span>
               </div>
@@ -90,7 +90,7 @@ export function PaymentTab({
             onChange={(e) =>
               onChangeField("status", e.target.value as RegistrationStatus)
             }
-            className="w-full h-12 px-4 rounded-xl border border-slate-200 focus:ring-2 focus:ring-[#F5821F] focus:border-[#F5821F] outline-none"
+            className="w-full h-12 px-4 rounded-xl border border-slate-200 focus:ring-2 focus:ring-[#FDA803] focus:border-[#FDA803] outline-none"
           >
             <option value="active">✅ Matriculado (Ativo)</option>
             <option value="suspended">⏸ Trancado</option>
@@ -107,7 +107,7 @@ export function PaymentTab({
             onChange={(e) =>
               onChangeField("paymentStatus", e.target.value as PaymentStatus)
             }
-            className="w-full h-12 px-4 rounded-xl border border-slate-200 focus:ring-2 focus:ring-[#F5821F] focus:border-[#F5821F] outline-none"
+            className="w-full h-12 px-4 rounded-xl border border-slate-200 focus:ring-2 focus:ring-[#FDA803] focus:border-[#FDA803] outline-none"
           >
             <option value="paid">💰 Pago</option>
             <option value="pending">⏳ Pendente</option>
@@ -130,9 +130,9 @@ export function PaymentTab({
       </div>
 
       {/* Resumo */}
-      <div className="bg-gradient-to-br from-[#004B87]/5 to-[#F5821F]/5 border-2 border-[#004B87]/20 rounded-2xl p-6">
+      <div className="bg-gradient-to-br from-[#004B87]/5 to-[#FDA803]/5 border-2 border-[#004B87]/20 rounded-2xl p-6">
         <h3 className="text-sm font-bold text-[#004B87] mb-4 flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-[#F5821F]" />
+          <Sparkles className="h-4 w-4 text-[#8A5E00]" />
           Resumo da Matrícula
         </h3>
 
@@ -162,14 +162,14 @@ export function PaymentTab({
 
           <div className="flex justify-between">
             <span className="text-sm text-slate-600">Período:</span>
-            <span className="text-sm font-semibold text-[#F5821F]">
+            <span className="text-sm font-semibold text-[#8A5E00]">
               {formData.period || "-"}
             </span>
           </div>
 
           <div className="flex justify-between">
             <span className="text-sm text-slate-600">Taxa de Matrícula:</span>
-            <span className={`text-sm font-semibold ${formData.enrollmentFeeIsento ? 'text-amber-600' : 'text-orange-600'}`}>
+            <span className={`text-sm font-semibold ${formData.enrollmentFeeIsento ? 'text-yellow-600' : 'text-yellow-600'}`}>
               {formData.enrollmentFeeIsento ? 'Isento' : formatCurrency(enrollmentFee)}
             </span>
           </div>

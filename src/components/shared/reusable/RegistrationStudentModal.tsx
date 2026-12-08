@@ -477,16 +477,16 @@ export function RegistrationStudentModal({
           .header h1 { color: #004B87; margin: 0; font-size: 28px; }
           .header p { color: #666; margin: 5px 0; }
           .section { margin: 30px 0; }
-          .section h2 { color: #004B87; font-size: 18px; margin-bottom: 15px; border-bottom: 2px solid #F5821F; padding-bottom: 5px; }
+          .section h2 { color: #004B87; font-size: 18px; margin-bottom: 15px; border-bottom: 2px solid #FDA803; padding-bottom: 5px; }
           .info-row { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; }
           .info-row strong { color: #333; }
-          .total { background: #f8f9fa; padding: 15px; margin-top: 20px; border-left: 4px solid #F5821F; }
+          .total { background: #f8f9fa; padding: 15px; margin-top: 20px; border-left: 4px solid #FDA803; }
           .footer { margin-top: 50px; text-align: center; color: #666; font-size: 12px; }
         </style>
       </head>
       <body>
         <div class="header">
-          <h1>ISAC - Instituto Superior de Artes e Cultura</h1>
+          <h1>Bright Minds Business School</h1>
           <p>Recibo de Matrícula</p>
           <p>Data: ${new Date().toLocaleDateString('pt-PT')}</p>
         </div>
@@ -542,11 +542,11 @@ export function RegistrationStudentModal({
         preventOutsideClose={true}
         hideCloseButton={true}
       >
-        <div className="flex h-[650px]">
+        <div className="flex h-[620px] max-h-[calc(100dvh-2rem)]">
           {/* SIDEBAR (por enquanto no pai) */}
           <div className="w-72 bg-[#004B87] p-8 flex flex-col text-white">
             <div className="flex items-center gap-3 mb-12">
-              <div className="h-10 w-10 bg-[#F5821F] rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/30">
+              <div className="h-10 w-10 bg-[#FDA803] rounded-xl flex items-center justify-center shadow-lg shadow-yellow-500/30">
                 <FileText className="text-white h-6 w-6" />
               </div>
               <div>
@@ -565,7 +565,7 @@ export function RegistrationStudentModal({
                   className={cn(
                     "w-full flex items-start gap-4 p-4 rounded-2xl transition-all duration-300 text-left group",
                     activeTab === tab.id
-                      ? "bg-white/10 text-white ring-1 ring-[#F5821F]/30 shadow-xl"
+                      ? "bg-white/10 text-white ring-1 ring-[#FDA803]/30 shadow-xl"
                       : "text-blue-200/60 hover:text-white hover:bg-white/5"
                   )}
                 >
@@ -573,7 +573,7 @@ export function RegistrationStudentModal({
                     className={cn(
                       "p-2 rounded-lg transition-colors",
                       activeTab === tab.id
-                        ? "bg-[#F5821F] text-white"
+                        ? "bg-[#FDA803] text-[#0B2B60]"
                         : "bg-[#003A6B] text-blue-300 group-hover:bg-[#003A6B]/80"
                     )}
                   >
@@ -587,8 +587,8 @@ export function RegistrationStudentModal({
               ))}
             </nav>
 
-            <div className="mt-auto p-4 bg-[#F5821F]/10 border border-[#F5821F]/20 rounded-2xl">
-              <div className="flex items-center gap-2 mb-2 text-[#F5821F]">
+            <div className="mt-auto p-4 bg-[#FDA803]/10 border border-[#FDA803]/20 rounded-2xl">
+              <div className="flex items-center gap-2 mb-2 text-[#8A5E00]">
                 <Sparkles className="h-4 w-4" />
                 <span className="text-xs font-bold uppercase">Importante</span>
               </div>
@@ -607,7 +607,7 @@ export function RegistrationStudentModal({
               <div className="flex items-center gap-2 text-slate-400 text-sm mt-1">
                 <span>Gestão de Matrículas</span>
                 <ChevronRight className="h-3 w-3" />
-                <span className="text-[#F5821F] font-medium">{activeTab.toUpperCase()}</span>
+                <span className="text-[#8A5E00] font-medium">{activeTab.toUpperCase()}</span>
               </div>
             </header>
 
@@ -696,7 +696,7 @@ export function RegistrationStudentModal({
                 {activeTab !== "confirmation" ? (
                   <Button
                     onClick={validateAndNext}
-                    className="bg-[#F5821F] text-white hover:bg-[#E07318] px-8 h-12 rounded-xl flex gap-2 font-bold transition-all active:scale-95 shadow-lg shadow-orange-200"
+                    className="bg-[#FDA803] text-[#0B2B60] hover:bg-[#E89A00] px-8 h-12 rounded-xl flex gap-2 font-bold transition-all active:scale-95 shadow-lg shadow-yellow-200"
                   >
                     Próximo Passo <ChevronRight className="h-4 w-4" />
                   </Button>
@@ -738,7 +738,7 @@ export function RegistrationStudentModal({
             {/* FLOATING CHAT BUTTON */}
             <button
               onClick={() => setShowChatPrompt(true)}
-              className="fixed bottom-6 right-6 h-14 w-14 bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820] text-white rounded-full shadow-2xl flex items-center justify-center transition-all hover:scale-110 active:scale-95 z-50"
+              className="fixed bottom-6 right-6 h-14 w-14 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] rounded-full shadow-2xl flex items-center justify-center transition-all hover:scale-110 active:scale-95 z-50"
               title="Enviar mensagem"
             >
               <MessageCircle className="h-6 w-6" />
@@ -768,7 +768,7 @@ export function RegistrationStudentModal({
                         <div>
                           <h4 className="font-bold text-slate-800">{formData.studentName}</h4>
                           <p className="text-sm text-slate-500">{formData.courseName}</p>
-                          <p className="text-xs text-[#F5821F] font-mono">{formData.studentCode}</p>
+                          <p className="text-xs text-[#8A5E00] font-mono">{formData.studentCode}</p>
                         </div>
                       </div>
                     </div>
@@ -816,9 +816,9 @@ export function RegistrationStudentModal({
                   </p>
 
                   <textarea
-                    className="w-full h-32 p-3 border-2 border-slate-200 rounded-xl focus:border-[#F5821F] focus:outline-none resize-none mb-4"
+                    className="w-full h-32 p-3 border-2 border-slate-200 rounded-xl focus:border-[#FDA803] focus:outline-none resize-none mb-4"
                     placeholder="Digite sua mensagem aqui..."
-                    defaultValue={`Olá ${formData.studentName},\n\nSeja bem-vindo(a) ao ISAC!\n\nSua matrícula foi realizada com sucesso no curso ${formData.courseName}.\n\nEstamos muito felizes em tê-lo(a) conosco!`}
+                    defaultValue={`Olá ${formData.studentName},\n\nSeja bem-vindo(a) ao Bright Minds!\n\nSua matrícula foi realizada com sucesso no curso ${formData.courseName}.\n\nEstamos muito felizes em tê-lo(a) conosco!`}
                   />
 
                   <div className="flex gap-3">
@@ -834,7 +834,7 @@ export function RegistrationStudentModal({
                         toast.success("Mensagem enviada com sucesso!");
                         setShowChatPrompt(false);
                       }}
-                      className="flex-1 bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820] text-white"
+                      className="flex-1 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60]"
                     >
                       Enviar
                     </Button>
@@ -848,14 +848,14 @@ export function RegistrationStudentModal({
               <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[70] flex items-center justify-center p-4">
                 <div className="bg-white rounded-2xl shadow-2xl overflow-hidden max-w-md w-full animate-in zoom-in-95 duration-200">
                   {/* Header com ícone de alerta */}
-                  <div className="bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-5 text-white">
+                  <div className="bg-gradient-to-r from-[#FDA803] to-[#FFC24D] px-6 py-5 text-[#0B2B60]">
                     <div className="flex items-center gap-3">
                       <div className="h-12 w-12 bg-white/20 rounded-full flex items-center justify-center">
                         <AlertTriangle className="h-7 w-7 text-white" />
                       </div>
                       <div>
                         <h3 className="text-xl font-bold">Cancelar Matrícula</h3>
-                        <p className="text-amber-100 text-sm">Os dados não salvos serão perdidos</p>
+                        <p className="text-yellow-100 text-sm">Os dados não salvos serão perdidos</p>
                       </div>
                     </div>
                   </div>

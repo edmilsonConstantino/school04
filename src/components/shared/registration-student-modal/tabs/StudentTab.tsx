@@ -91,7 +91,7 @@ export function StudentTab({
                 placeholder="Digite o nome, email ou código do estudante..."
                 value={studentSearch}
                 onChange={(e) => onStudentSearchChange(e.target.value)}
-                className="pl-12 h-12 border-2 border-slate-200 rounded-xl focus:border-[#F5821F]"
+                className="pl-12 h-12 border-2 border-slate-200 rounded-xl focus:border-[#FDA803]"
               />
             </div>
 
@@ -105,7 +105,7 @@ export function StudentTab({
             {/* Lista */}
             {isLoadingStudents ? (
               <div className="text-center py-8">
-                <div className="animate-spin h-8 w-8 border-4 border-[#F5821F] border-t-transparent rounded-full mx-auto mb-3"></div>
+                <div className="animate-spin h-8 w-8 border-4 border-[#FDA803] border-t-transparent rounded-full mx-auto mb-3"></div>
                 <p className="text-slate-500">Carregando estudantes...</p>
               </div>
             ) : filteredStudents.length > 0 ? (
@@ -117,7 +117,7 @@ export function StudentTab({
                     className="w-full group"
                     type="button"
                   >
-                    <div className="flex items-center gap-4 p-4 rounded-xl border-2 border-slate-100 bg-white hover:border-[#F5821F] hover:bg-gradient-to-r hover:from-orange-50 hover:to-amber-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                    <div className="flex items-center gap-4 p-4 rounded-xl border-2 border-slate-100 bg-white hover:border-[#FDA803] hover:bg-gradient-to-r hover:from-yellow-50 hover:to-yellow-50 transition-all duration-200 shadow-sm hover:shadow-md">
                       {/* Avatar */}
                       <div className="relative flex-shrink-0">
                         <div className="h-14 w-14 bg-gradient-to-br from-[#004B87] to-[#0066B3] rounded-full flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow">
@@ -152,8 +152,8 @@ export function StudentTab({
 
                       {/* Icon */}
                       <div className="flex-shrink-0">
-                        <div className="h-10 w-10 bg-orange-100 rounded-lg flex items-center justify-center group-hover:bg-[#F5821F] transition-colors">
-                          <GraduationCap className="h-5 w-5 text-[#F5821F] group-hover:text-white transition-colors" />
+                        <div className="h-10 w-10 bg-yellow-100 rounded-lg flex items-center justify-center group-hover:bg-[#FDA803] transition-colors">
+                          <GraduationCap className="h-5 w-5 text-[#8A5E00] group-hover:text-[#0B2B60] transition-colors" />
                         </div>
                       </div>
                     </div>

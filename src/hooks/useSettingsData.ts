@@ -72,12 +72,12 @@ const SETTINGS_CHANGE_EVENT = 'oxford_settings_changed';
 
 const defaultSettings: GeneralSettings = {
   // Informações da Instituição
-  institutionName: "  ISAC",
+  institutionName: "Bright Minds Business School",
   institutionAddress: "Maputo, Moçambique",
   institutionPhone: "+258 84 000 0000",
   institutionEmail: "info@m007oxford.com",
   institutionWebsite: "www.m007oxford.com",
-  institutionDescription: "Instituto de Ensino de Inglês de excelência em Moçambique",
+  institutionDescription: "Formando mentes brilhantes para negócios de sucesso",
   
   // Configurações Acadêmicas
   academicYear: "2025",

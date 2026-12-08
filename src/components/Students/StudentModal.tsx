@@ -345,7 +345,7 @@ export function StudentModal({
             {hasFilters && (
               <button
                 onClick={() => { setSearchTerm(""); setStatusFilter("all"); }}
-                className="ml-2 text-[#F5821F] hover:text-[#E07318] font-medium"
+                className="ml-2 text-[#8A5E00] hover:text-[#6E4A00] font-medium"
               >
                 Limpar filtros
               </button>

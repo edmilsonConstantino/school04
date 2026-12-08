@@ -382,7 +382,7 @@ export function UsersList({
                           </Badge>
                         )}
                       </div>
-                      <p className="text-xs text-[#F5821F] font-medium truncate">{user.username || user.email}</p>
+                      <p className="text-xs text-[#8A5E00] font-medium truncate">{user.username || user.email}</p>
                     </div>
                   </div>
 
@@ -447,7 +447,7 @@ export function UsersList({
 
                     <button
                       onClick={() => handleViewCredentials(user)}
-                      className="group flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-orange-50 text-[#F5821F] hover:bg-orange-100 border border-orange-200 hover:border-orange-300 transition-all text-xs font-medium"
+                      className="group flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-yellow-50 text-[#8A5E00] hover:bg-yellow-100 border border-yellow-200 hover:border-yellow-300 transition-all text-xs font-medium"
                       title="Credenciais / Resetar Senha"
                     >
                       <Key className="h-3.5 w-3.5" />

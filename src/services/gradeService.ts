@@ -155,7 +155,7 @@ class GradeService {
   getStatusColor(status: StudentGrade['status']): string {
     const map: Record<string, string> = {
       passed: 'text-emerald-600',
-      recovery: 'text-amber-600',
+      recovery: 'text-yellow-600',
       failed: 'text-red-600',
     };
     return status ? (map[status] ?? 'text-slate-500') : 'text-slate-400';
@@ -167,7 +167,7 @@ class GradeService {
   getStatusBadge(status: StudentGrade['status']): string {
     const map: Record<string, string> = {
       passed:   'bg-emerald-100 text-emerald-700 border border-emerald-200',
-      recovery: 'bg-amber-100 text-amber-700 border border-amber-200',
+      recovery: 'bg-yellow-100 text-yellow-700 border border-yellow-200',
       failed:   'bg-red-100 text-red-700 border border-red-200',
     };
     return status ? (map[status] ?? 'bg-slate-100 text-slate-600 border border-slate-200') : '';

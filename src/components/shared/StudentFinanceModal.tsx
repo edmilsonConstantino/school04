@@ -144,7 +144,7 @@ export function StudentFinanceModal({
       case 'overdue':
         return <Badge variant="destructive"><AlertTriangle className="h-3 w-3 mr-1" /> Atraso</Badge>;
       case 'partial':
-        return <Badge className="bg-yellow-600"><Clock className="h-3 w-3 mr-1" /> Parcial</Badge>;
+        return <Badge className="bg-[#E89A00]"><Clock className="h-3 w-3 mr-1" /> Parcial</Badge>;
       default:
         return <Badge variant="secondary"><Clock className="h-3 w-3 mr-1" /> Pendente</Badge>;
     }
@@ -182,7 +182,7 @@ export function StudentFinanceModal({
                     </div>
                     <div className="text-right">
                       <p className="text-sm text-slate-500">Mensalidade</p>
-                      <p className="font-bold text-[#F5821F]">{formatCurrency(data.course.monthly_fee)}</p>
+                      <p className="font-bold text-[#8A5E00]">{formatCurrency(data.course.monthly_fee)}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-sm text-slate-500">Duração</p>
@@ -230,21 +230,21 @@ export function StudentFinanceModal({
                         <p className="font-bold text-red-700">{formatCurrency(data.summary.total_overdue)}</p>
                       </CardContent>
                     </Card>
-                    <Card className="border-orange-200">
+                    <Card className="border-yellow-200">
                       <CardContent className="p-3 text-center">
-                        <TrendingUp className="h-5 w-5 mx-auto text-orange-600 mb-1" />
+                        <TrendingUp className="h-5 w-5 mx-auto text-yellow-600 mb-1" />
                         <p className="text-xs text-slate-500">Multas</p>
-                        <p className="font-bold text-orange-700">{formatCurrency(data.summary.total_penalties)}</p>
+                        <p className="font-bold text-yellow-700">{formatCurrency(data.summary.total_penalties)}</p>
                       </CardContent>
                     </Card>
                   </div>
 
                   {/* Info de multas */}
                   {data.penalty_config?.enabled && (
-                    <Card className="border-orange-200 bg-orange-50">
+                    <Card className="border-yellow-200 bg-yellow-50">
                       <CardContent className="p-3">
-                        <p className="text-sm font-medium text-orange-800">Política de Multas</p>
-                        <ul className="text-xs text-orange-700 mt-1">
+                        <p className="text-sm font-medium text-yellow-800">Política de Multas</p>
+                        <ul className="text-xs text-yellow-700 mt-1">
                           <li>• Após dia {data.penalty_config.step1_day}: +{data.penalty_config.step1_percent}%</li>
                           <li>• Após dia {data.penalty_config.step2_day}: +{data.penalty_config.step2_percent}% adicional</li>
                         </ul>
@@ -308,7 +308,7 @@ export function StudentFinanceModal({
                                 <Button
                                   size="sm"
                                   onClick={() => openPaymentModal(plan)}
-                                  className="bg-[#F5821F] hover:bg-[#E07318] h-8"
+                                  className="bg-[#FDA803] hover:bg-[#E89A00] h-8"
                                 >
                                   <Receipt className="h-3 w-3 mr-1" />
                                   Pagar
@@ -389,7 +389,7 @@ export function StudentFinanceModal({
                   </div>
                   <div className="text-right">
                     <p className="text-sm text-slate-500">Restante</p>
-                    <p className="font-bold text-lg text-[#F5821F]">{formatCurrency(selectedPlan.remaining)}</p>
+                    <p className="font-bold text-lg text-[#8A5E00]">{formatCurrency(selectedPlan.remaining)}</p>
                   </div>
                 </div>
                 {selectedPlan.penalty_amount > 0 && (
@@ -482,7 +482,7 @@ export function StudentFinanceModal({
                   Cancelar
                 </Button>
                 <Button
-                  className="flex-1 bg-[#F5821F] hover:bg-[#E07318]"
+                  className="flex-1 bg-[#FDA803] hover:bg-[#E89A00]"
                   onClick={handleRecordPayment}
                   disabled={submitting || paymentForm.amount <= 0}
                 >

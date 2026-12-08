@@ -84,7 +84,7 @@ export default function CourseControlTab({
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-400">
       <div className="p-6 bg-white rounded-3xl border border-slate-100 shadow-sm space-y-4">
         <div className="flex items-center gap-3 mb-2">
-          <div className="p-2 bg-orange-100 text-orange-700 rounded-lg">
+          <div className="p-2 bg-yellow-100 text-yellow-700 rounded-lg">
             <Settings className="h-5 w-5" />
           </div>
           <Label className="font-bold text-slate-700 leading-none">Estado e Controle</Label>
@@ -144,9 +144,9 @@ export default function CourseControlTab({
       </div>
 
       {/* Resumo */}
-      <div className="bg-gradient-to-br from-[#004B87]/5 to-[#F5821F]/5 border-2 border-[#004B87]/20 rounded-2xl p-6">
+      <div className="bg-gradient-to-br from-[#004B87]/5 to-[#FDA803]/5 border-2 border-[#004B87]/20 rounded-2xl p-6">
         <h3 className="text-sm font-bold text-[#004B87] mb-4 flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-[#F5821F]" />
+          <Sparkles className="h-4 w-4 text-[#8A5E00]" />
           Resumo do Curso
         </h3>
         <div className="space-y-3">
@@ -156,7 +156,7 @@ export default function CourseControlTab({
           </div>
           <div className="flex justify-between">
             <span className="text-sm text-slate-600">Código:</span>
-            <span className="text-sm font-mono font-semibold text-[#F5821F]">{formData.codigo || '-'}</span>
+            <span className="text-sm font-mono font-semibold text-[#8A5E00]">{formData.codigo || '-'}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-sm text-slate-600">Categoria:</span>

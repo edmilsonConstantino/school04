@@ -177,10 +177,10 @@ export function GradesList({ grades: providedGrades }: GradesListProps) {
       },
       below: {
         label: 'Abaixo',
-        color: 'bg-orange-100 text-orange-700 border-orange-200',
+        color: 'bg-yellow-100 text-yellow-700 border-yellow-200',
         icon: AlertCircle,
         trend: TrendingDown,
-        trendColor: 'text-orange-600'
+        trendColor: 'text-yellow-600'
       },
       failed: {
         label: 'Reprovado',
@@ -198,7 +198,7 @@ export function GradesList({ grades: providedGrades }: GradesListProps) {
     if (percentage >= 90) return 'text-purple-600';
     if (percentage >= 75) return 'text-green-600';
     if (percentage >= 60) return 'text-yellow-600';
-    if (percentage >= 50) return 'text-orange-600';
+    if (percentage >= 50) return 'text-yellow-600';
     return 'text-red-600';
   };
 
@@ -234,9 +234,9 @@ export function GradesList({ grades: providedGrades }: GradesListProps) {
           </div>
 
           <PageHeaderActions>
-            <div className="bg-white rounded-xl px-6 py-3 border-2 border-[#F5821F]/20">
+            <div className="bg-white rounded-xl px-6 py-3 border-2 border-[#FDA803]/20">
               <div className="flex items-center gap-2">
-                <Trophy className="h-5 w-5 text-[#F5821F]" />
+                <Trophy className="h-5 w-5 text-[#8A5E00]" />
                 <div>
                   <p className="text-xs text-slate-500">Média Geral</p>
                   <p className="text-2xl font-bold text-[#004B87]">
@@ -281,12 +281,12 @@ export function GradesList({ grades: providedGrades }: GradesListProps) {
             <p className="text-2xl font-bold text-yellow-700">{stats.average}</p>
           </div>
 
-          <div className="bg-orange-50 rounded-xl p-4 border-2 border-orange-200">
+          <div className="bg-yellow-50 rounded-xl p-4 border-2 border-yellow-200">
             <div className="flex items-center gap-2 mb-2">
-              <AlertCircle className="h-4 w-4 text-orange-600" />
-              <span className="text-xs text-orange-700 font-medium">Abaixo</span>
+              <AlertCircle className="h-4 w-4 text-yellow-600" />
+              <span className="text-xs text-yellow-700 font-medium">Abaixo</span>
             </div>
-            <p className="text-2xl font-bold text-orange-700">{stats.below}</p>
+            <p className="text-2xl font-bold text-yellow-700">{stats.below}</p>
           </div>
 
           <div className="bg-red-50 rounded-xl p-4 border-2 border-red-200">
@@ -335,8 +335,8 @@ export function GradesList({ grades: providedGrades }: GradesListProps) {
                 <div className={`h-1.5 bg-gradient-to-r ${
                   grade.status === 'excellent' ? 'from-purple-500 to-purple-600' :
                   grade.status === 'good' ? 'from-green-500 to-green-600' :
-                  grade.status === 'average' ? 'from-yellow-500 to-yellow-600' :
-                  grade.status === 'below' ? 'from-orange-500 to-orange-600' :
+                  grade.status === 'average' ? 'from-[#FDA803] to-[#E89A00]' :
+                  grade.status === 'below' ? 'from-[#FDA803] to-[#E89A00]' :
                   'from-red-500 to-red-600'
                 }`}></div>
 
@@ -400,8 +400,8 @@ export function GradesList({ grades: providedGrades }: GradesListProps) {
                         className={`h-full transition-all duration-500 ${
                           grade.status === 'excellent' ? 'bg-gradient-to-r from-purple-500 to-purple-600' :
                           grade.status === 'good' ? 'bg-gradient-to-r from-green-500 to-green-600' :
-                          grade.status === 'average' ? 'bg-gradient-to-r from-yellow-500 to-yellow-600' :
-                          grade.status === 'below' ? 'bg-gradient-to-r from-orange-500 to-orange-600' :
+                          grade.status === 'average' ? 'bg-gradient-to-r from-[#FDA803] to-[#E89A00]' :
+                          grade.status === 'below' ? 'bg-gradient-to-r from-[#FDA803] to-[#E89A00]' :
                           'bg-gradient-to-r from-red-500 to-red-600'
                         }`}
                         style={{ width: `${percentage}%` }}

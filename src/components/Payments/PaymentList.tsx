@@ -206,16 +206,16 @@ export function PaymentList({
           </div>
 
           <div
-            className={`bg-orange-50 rounded-xl p-4 border-2 cursor-pointer transition-all hover:shadow-lg ${
-              statusFilter === 'debt' ? 'border-[#F5821F] shadow-lg' : 'border-orange-200'
+            className={`bg-yellow-50 rounded-xl p-4 border-2 cursor-pointer transition-all hover:shadow-lg ${
+              statusFilter === 'debt' ? 'border-[#FDA803] shadow-lg' : 'border-yellow-200'
             }`}
             onClick={() => setStatusFilter('debt')}
           >
             <div className="flex items-center gap-2 mb-2">
-              <DollarSign className="h-4 w-4 text-[#F5821F]" />
-              <span className="text-xs text-[#F5821F] font-medium">Com Dívida</span>
+              <DollarSign className="h-4 w-4 text-[#8A5E00]" />
+              <span className="text-xs text-[#8A5E00] font-medium">Com Dívida</span>
             </div>
-            <p className="text-2xl font-bold text-[#F5821F]">{stats.withDebt}</p>
+            <p className="text-2xl font-bold text-[#8A5E00]">{stats.withDebt}</p>
           </div>
 
           <div
@@ -293,7 +293,7 @@ export function PaymentList({
                           paymentInfo.overduePayments.length > 0
                             ? "bg-red-500"
                             : paymentInfo.currentBalance < 0
-                            ? "bg-orange-500"
+                            ? "bg-[#FDA803]"
                             : paymentInfo.currentBalance > 0
                             ? "bg-blue-500"
                             : "bg-green-500"
@@ -318,7 +318,7 @@ export function PaymentList({
                         <Receipt className="h-3 w-3" />
                         Mensalidade
                       </span>
-                      <span className="font-bold text-[#F5821F]">
+                      <span className="font-bold text-[#8A5E00]">
                         {formatCurrency(paymentInfo.monthlyFee)}
                       </span>
                     </div>
@@ -361,7 +361,7 @@ export function PaymentList({
 
                   <Button
                     onClick={() => onOpenPaymentModal(student.id)}
-                    className="w-full bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820] text-white shadow-md h-9 text-xs font-semibold"
+                    className="w-full bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] shadow-md h-9 text-xs font-semibold"
                   >
                     <Receipt className="h-4 w-4 mr-1.5" />
                     Gerenciar Pagamentos
@@ -424,7 +424,7 @@ export function PaymentList({
                     </div>
 
                     <div className="col-span-2 text-center">
-                      <p className="font-bold text-sm text-[#F5821F]">
+                      <p className="font-bold text-sm text-[#8A5E00]">
                         {formatCurrency(paymentInfo.monthlyFee)}
                       </p>
                     </div>
@@ -452,7 +452,7 @@ export function PaymentList({
                       <Button
                         onClick={() => onOpenPaymentModal(student.id)}
                         size="sm"
-                        className="bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820] text-white shadow-md h-9 w-9 p-0"
+                        className="bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] shadow-md h-9 w-9 p-0"
                         title="Gerenciar pagamentos"
                       >
                         <Receipt className="h-4 w-4" />

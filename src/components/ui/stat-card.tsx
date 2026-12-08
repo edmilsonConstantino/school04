@@ -10,12 +10,12 @@ const colorMap: Record<StatCardColor, { bg: string; border: string; icon: string
   gray:   { bg: "bg-gray-50",     border: "border-gray-200",    icon: "text-gray-600",   text: "text-gray-700" },
   blue:   { bg: "bg-blue-50",     border: "border-blue-200",    icon: "text-blue-600",   text: "text-blue-700" },
   red:    { bg: "bg-red-50",      border: "border-red-200",     icon: "text-red-600",    text: "text-red-700" },
-  orange: { bg: "bg-orange-50",   border: "border-orange-200",  icon: "text-orange-600", text: "text-orange-700" },
+  orange: { bg: "bg-yellow-50",   border: "border-yellow-200",  icon: "text-yellow-600", text: "text-yellow-700" },
   purple: { bg: "bg-purple-50",   border: "border-purple-200",  icon: "text-purple-600", text: "text-purple-700" },
   cyan:   { bg: "bg-cyan-50",     border: "border-cyan-200",    icon: "text-cyan-600",   text: "text-cyan-700" },
   pink:   { bg: "bg-pink-50",     border: "border-pink-200",    icon: "text-pink-600",   text: "text-pink-700" },
   indigo: { bg: "bg-indigo-50",   border: "border-indigo-200",  icon: "text-indigo-600", text: "text-indigo-700" },
-  brand:  { bg: "bg-gradient-to-br from-[#004B87]/10 to-[#F5821F]/10", border: "border-[#004B87]/20", icon: "text-[#004B87]", text: "" },
+  brand:  { bg: "bg-gradient-to-br from-[#004B87]/10 to-[#FDA803]/10", border: "border-[#004B87]/20", icon: "text-[#004B87]", text: "" },
 };
 
 interface StatCardProps {
@@ -44,7 +44,7 @@ function StatCard({ icon: Icon, label, value, color = "slate", className, gradie
       <p className={cn(
         "text-2xl font-bold",
         gradientText
-          ? "bg-gradient-to-r from-[#004B87] to-[#F5821F] bg-clip-text text-transparent"
+          ? "bg-gradient-to-r from-[#004B87] to-[#FDA803] bg-clip-text text-transparent"
           : colors.text
       )}>
         {value}
@@ -59,7 +59,7 @@ type AccentCardColor = "blue" | "green" | "orange" | "purple" | "cyan" | "red" |
 const accentColorMap: Record<AccentCardColor, { border: string; icon: string; value: string }> = {
   blue:   { border: "border-l-blue-500",   icon: "text-blue-500",   value: "text-blue-600" },
   green:  { border: "border-l-green-500",  icon: "text-green-500",  value: "text-green-600" },
-  orange: { border: "border-l-orange-500", icon: "text-orange-500", value: "text-orange-600" },
+  orange: { border: "border-l-yellow-500", icon: "text-yellow-500", value: "text-yellow-600" },
   purple: { border: "border-l-purple-500", icon: "text-purple-500", value: "text-purple-600" },
   cyan:   { border: "border-l-cyan-500",   icon: "text-cyan-500",   value: "text-cyan-600" },
   red:    { border: "border-l-red-500",    icon: "text-red-500",    value: "text-red-600" },

@@ -57,7 +57,7 @@ export default function ResetPasswordPage() {
             </p>
             <Button
               onClick={() => navigate('/forgot-password')}
-              className="w-full h-10 bg-gradient-to-r from-[#F5821F] to-[#FF9933] text-white font-semibold rounded-lg"
+              className="w-full h-10 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] text-[#0B2B60] font-semibold rounded-lg"
             >
               Solicitar novo link
             </Button>
@@ -74,10 +74,10 @@ export default function ResetPasswordPage() {
           {/* Header */}
           <div className="space-y-2">
             <div className="flex items-center gap-3 mb-4">
-              <div className="h-10 w-10 bg-gradient-to-br from-[#0066B3] to-[#004B87] rounded-xl flex items-center justify-center">
-                <img src="/image.png" alt="ISAC" className="h-6 w-6 object-contain" />
+              <div className="h-10 w-10 bg-white rounded-xl flex items-center justify-center overflow-hidden">
+                <img src="/logo-mark.png" alt="Bright Minds" className="h-full w-full object-contain" />
               </div>
-              <span className="text-lg font-bold text-[#004B87]">ISAC</span>
+              <span className="text-lg font-bold text-[#004B87]">Bright Minds</span>
             </div>
             <h2 className="text-2xl font-bold text-[#004B87]">
               Redefinir senha
@@ -106,7 +106,7 @@ export default function ResetPasswordPage() {
 
               <Button
                 onClick={() => navigate('/login')}
-                className="w-full h-10 bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820] text-white font-semibold rounded-lg"
+                className="w-full h-10 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] font-semibold rounded-lg"
               >
                 Ir para o login
               </Button>
@@ -127,7 +127,7 @@ export default function ResetPasswordPage() {
                     Nova senha
                   </Label>
                   <div className="relative group">
-                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-[#F5821F] transition-colors" />
+                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-[#8A5E00] transition-colors" />
                     <Input
                       id="password"
                       type={showPassword ? "text" : "password"}
@@ -135,7 +135,7 @@ export default function ResetPasswordPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
-                      className="h-10 pl-10 pr-10 text-sm border-2 border-slate-200 rounded-lg focus:border-[#F5821F] focus:ring-2 focus:ring-[#F5821F]/20 transition-all duration-300"
+                      className="h-10 pl-10 pr-10 text-sm border-2 border-slate-200 rounded-lg focus:border-[#FDA803] focus:ring-2 focus:ring-[#FDA803]/20 transition-all duration-300"
                       disabled={isLoading}
                       autoComplete="new-password"
                       autoFocus
@@ -156,7 +156,7 @@ export default function ResetPasswordPage() {
                     Confirmar senha
                   </Label>
                   <div className="relative group">
-                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-[#F5821F] transition-colors" />
+                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-[#8A5E00] transition-colors" />
                     <Input
                       id="confirmPassword"
                       type={showPassword ? "text" : "password"}
@@ -164,7 +164,7 @@ export default function ResetPasswordPage() {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       required
-                      className="h-10 pl-10 pr-3 text-sm border-2 border-slate-200 rounded-lg focus:border-[#F5821F] focus:ring-2 focus:ring-[#F5821F]/20 transition-all duration-300"
+                      className="h-10 pl-10 pr-3 text-sm border-2 border-slate-200 rounded-lg focus:border-[#FDA803] focus:ring-2 focus:ring-[#FDA803]/20 transition-all duration-300"
                       disabled={isLoading}
                       autoComplete="new-password"
                     />
@@ -206,7 +206,7 @@ export default function ResetPasswordPage() {
 
                 <Button
                   type="submit"
-                  className="w-full h-10 text-sm bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820] text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
+                  className="w-full h-10 text-sm bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
                   disabled={isLoading || !isValid}
                 >
                   {isLoading ? (

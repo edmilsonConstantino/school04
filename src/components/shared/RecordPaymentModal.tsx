@@ -338,7 +338,7 @@ export function RecordPaymentModal({
               </Button>
               <Button
                 onClick={handleSubmit}
-                className="flex-1 bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820]"
+                className="flex-1 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A]"
                 disabled={isLoading || formData.amountPaid <= 0}
               >
                 {isLoading ? (

@@ -204,7 +204,7 @@ export function GerenciarTurmas() {
   const getOccupancyColor = (current: number, max: number) => {
     const percentage = (current / max) * 100;
     if (percentage >= 90) return "text-red-600";
-    if (percentage >= 70) return "text-orange-600";
+    if (percentage >= 70) return "text-yellow-600";
     return "text-green-600";
   };
 

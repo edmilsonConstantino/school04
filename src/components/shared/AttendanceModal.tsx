@@ -91,7 +91,7 @@ export function AttendanceModal({
     switch (status) {
       case 'present': return 'bg-green-500';
       case 'absent': return 'bg-red-500';
-      case 'late': return 'bg-yellow-500';
+      case 'late': return 'bg-[#FDA803]';
       default: return 'bg-gray-500';
     }
   };

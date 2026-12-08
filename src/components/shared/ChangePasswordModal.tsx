@@ -97,7 +97,7 @@ export function ChangePasswordModal({ isOpen, onClose }: ChangePasswordModalProp
     const len = formData.newPassword.length;
     if (len === 0) return null;
     if (len < 6) return { label: "Fraca", color: "bg-red-500", width: "w-1/3", text: "text-red-600" };
-    if (len < 10) return { label: "Média", color: "bg-yellow-500", width: "w-2/3", text: "text-yellow-600" };
+    if (len < 10) return { label: "Média", color: "bg-[#FDA803]", width: "w-2/3", text: "text-yellow-600" };
     return { label: "Forte", color: "bg-green-500", width: "w-full", text: "text-green-600" };
   };
 

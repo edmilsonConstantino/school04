@@ -48,7 +48,7 @@ import {
   PAYMENT_METHOD_LABELS
 } from "@/types/finance";
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost/api-login/api';
+const API_URL = import.meta.env.VITE_API_URL || '/api-login/api';
 
 interface StudentListItem {
   id: number;
@@ -198,7 +198,7 @@ export function PaymentsDashboard() {
       case 'overdue':
         return <Badge variant="destructive"><AlertTriangle className="h-3 w-3 mr-1" /> Atraso</Badge>;
       case 'partial':
-        return <Badge className="bg-yellow-600"><Clock className="h-3 w-3 mr-1" /> Parcial</Badge>;
+        return <Badge className="bg-[#E89A00]"><Clock className="h-3 w-3 mr-1" /> Parcial</Badge>;
       default:
         return <Badge variant="secondary"><Clock className="h-3 w-3 mr-1" /> Pendente</Badge>;
     }
@@ -260,7 +260,7 @@ export function PaymentsDashboard() {
                       onClick={() => setSelectedStudentId(student.id)}
                       className={`p-3 rounded-lg cursor-pointer transition-all border-2 ${
                         selectedStudentId === student.id
-                          ? 'border-[#F5821F] bg-orange-50'
+                          ? 'border-[#FDA803] bg-yellow-50'
                           : 'border-transparent hover:bg-slate-50'
                       }`}
                     >
@@ -385,9 +385,9 @@ export function PaymentsDashboard() {
                       <p className="text-xs text-red-600">Em Atraso</p>
                       <p className="font-bold text-red-700 text-sm">{formatCurrency(summary.total_overdue)}</p>
                     </div>
-                    <div className="text-center p-2 bg-orange-50 rounded-lg">
-                      <p className="text-xs text-orange-600">Multas</p>
-                      <p className="font-bold text-orange-700 text-sm">{formatCurrency(summary.total_penalties)}</p>
+                    <div className="text-center p-2 bg-yellow-50 rounded-lg">
+                      <p className="text-xs text-yellow-600">Multas</p>
+                      <p className="font-bold text-yellow-700 text-sm">{formatCurrency(summary.total_penalties)}</p>
                     </div>
                   </div>
                 )}
@@ -457,7 +457,7 @@ export function PaymentsDashboard() {
                                 <Button
                                   size="sm"
                                   onClick={() => openPaymentModal(plan)}
-                                  className="bg-[#F5821F] hover:bg-[#E07318] h-8"
+                                  className="bg-[#FDA803] hover:bg-[#E89A00] h-8"
                                 >
                                   <CreditCard className="h-3 w-3 mr-1" />
                                   Pagar
@@ -563,7 +563,7 @@ export function PaymentsDashboard() {
                     </div>
                     <div className="text-right">
                       <p className="text-xs text-slate-500">Valor a Pagar</p>
-                      <p className="font-bold text-lg text-[#F5821F]">{formatCurrency(paymentModal.plan.remaining)}</p>
+                      <p className="font-bold text-lg text-[#8A5E00]">{formatCurrency(paymentModal.plan.remaining)}</p>
                     </div>
                   </div>
                 )}
@@ -660,7 +660,7 @@ export function PaymentsDashboard() {
                   Cancelar
                 </Button>
                 <Button
-                  className={`flex-1 ${paymentModal.isAdvance ? 'bg-blue-600 hover:bg-blue-700' : 'bg-[#F5821F] hover:bg-[#E07318]'}`}
+                  className={`flex-1 ${paymentModal.isAdvance ? 'bg-blue-600 hover:bg-blue-700' : 'bg-[#FDA803] hover:bg-[#E89A00]'}`}
                   onClick={handlePayment}
                   disabled={submittingPayment || paymentForm.amount <= 0}
                 >

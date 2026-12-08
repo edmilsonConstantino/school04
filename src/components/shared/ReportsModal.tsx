@@ -72,7 +72,7 @@ export function ReportsModal({
       title: 'Performance dos Docentes',
       description: 'Avaliação e estatísticas dos professores',
       icon: Activity,
-      color: 'text-orange-600'
+      color: 'text-yellow-600'
     },
     {
       id: 'attendance',

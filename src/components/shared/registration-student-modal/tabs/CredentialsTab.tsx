@@ -63,9 +63,9 @@ export function CredentialsTab({
       </div>
 
       {/* Card de Credenciais */}
-      <div className="bg-gradient-to-br from-orange-50 to-amber-50 border-2 border-[#F5821F]/30 rounded-2xl p-6">
+      <div className="bg-gradient-to-br from-yellow-50 to-yellow-50 border-2 border-[#FDA803]/30 rounded-2xl p-6">
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-[#F5821F] text-white rounded-lg">
+          <div className="p-2 bg-[#FDA803] text-[#0B2B60] rounded-lg">
             <Shield className="h-5 w-5" />
           </div>
           <Label className="font-bold text-[#004B87] leading-none">
@@ -170,9 +170,9 @@ export function CredentialsTab({
 
         {/* Preview Visual das Credenciais */}
         {formData.username && formData.password && formData.studentCode ? (
-          <div className="mt-6 p-5 bg-white border-2 border-[#F5821F]/30 rounded-xl shadow-md">
+          <div className="mt-6 p-5 bg-white border-2 border-[#FDA803]/30 rounded-xl shadow-md">
             <div className="flex items-center gap-2 mb-3">
-              <Sparkles className="h-4 w-4 text-[#F5821F]" />
+              <Sparkles className="h-4 w-4 text-[#8A5E00]" />
               <p className="text-sm font-bold text-slate-700">
                 Resumo das Credenciais
               </p>
@@ -193,9 +193,9 @@ export function CredentialsTab({
                 </span>
               </div>
 
-              <div className="flex items-center justify-between p-2 bg-orange-50 rounded-lg">
+              <div className="flex items-center justify-between p-2 bg-yellow-50 rounded-lg">
                 <span className="text-xs text-slate-600 font-medium">Senha:</span>
-                <span className="text-sm font-mono font-bold text-[#F5821F]">
+                <span className="text-sm font-mono font-bold text-[#8A5E00]">
                   {showPassword ? formData.password : "••••••••"}
                 </span>
               </div>
@@ -205,9 +205,9 @@ export function CredentialsTab({
       </div>
 
       {/* Resumo COMPLETO da Matrícula */}
-      <div className="bg-gradient-to-br from-[#004B87]/5 to-[#F5821F]/5 border-2 border-[#004B87]/30 rounded-2xl p-6">
+      <div className="bg-gradient-to-br from-[#004B87]/5 to-[#FDA803]/5 border-2 border-[#004B87]/30 rounded-2xl p-6">
         <h3 className="text-base font-bold text-[#004B87] mb-4 flex items-center gap-2">
-          <FileText className="h-5 w-5 text-[#F5821F]" />
+          <FileText className="h-5 w-5 text-[#8A5E00]" />
           Resumo Completo da Matrícula
         </h3>
 
@@ -244,7 +244,7 @@ export function CredentialsTab({
 
           <div className="flex justify-between">
             <span className="text-sm text-slate-600">Período:</span>
-            <span className="text-sm font-semibold text-[#F5821F]">
+            <span className="text-sm font-semibold text-[#8A5E00]">
               {formData.period || "-"}
             </span>
           </div>
@@ -260,7 +260,7 @@ export function CredentialsTab({
 
           <div className="flex justify-between">
             <span className="text-sm text-slate-600">Taxa Matrícula:</span>
-            <span className="text-sm font-semibold text-orange-600">
+            <span className="text-sm font-semibold text-yellow-600">
               {formatCurrency(enrollmentFee)}
             </span>
           </div>

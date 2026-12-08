@@ -59,10 +59,10 @@ export function AdminSidebar({ activeView, setActiveView, isSidebarOpen, setIsSi
         }
         .menu-item { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); color: rgba(255, 255, 255, 0.75); }
         .menu-item:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
-        .menu-item.active { background: #F5821F; color: white; font-weight: 700; }
+        .menu-item.active { background: #FDA803; color: #0B2B60; font-weight: 700; }
         .sub-item { transition: all 0.2s ease; color: rgba(255, 255, 255, 0.5); }
-        .sub-item:hover { color: #F5821F; background: rgba(245, 130, 31, 0.05); }
-        .sub-item.active { color: #F5821F; font-weight: 700; }
+        .sub-item:hover { color: #FDA803; background: rgba(253, 168, 3, 0.05); }
+        .sub-item.active { color: #FDA803; font-weight: 700; }
         .custom-scrollbar::-webkit-scrollbar { width: 4px; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
       `}</style>
@@ -72,14 +72,14 @@ export function AdminSidebar({ activeView, setActiveView, isSidebarOpen, setIsSi
         {/* HEADER (Logo e Título Estilizado) */}
         <div className="p-6">
           <div className={`flex items-center ${!isSidebarOpen ? "justify-center" : "gap-4"}`}>
-            <div className={`h-12 w-12 bg-white rounded-xl flex items-center justify-center p-1.5 shadow-inner shrink-0 transition-transform duration-300 ${!isSidebarOpen ? 'scale-90' : ''}`}>
-              <img src="/image.png" alt="Logo" className="h-full w-full object-contain" />
+            <div className={`h-12 w-12 bg-white rounded-xl flex items-center justify-center overflow-hidden shadow-inner shrink-0 transition-transform duration-300 ${!isSidebarOpen ? 'scale-90' : ''}`}>
+              <img src="/logo-mark.png" alt="Logo" className="h-full w-full object-contain" />
             </div>
             {/* TÍTULO E SUBTÍTULO AGORA SEPARADOS */}
             {isSidebarOpen && (
               <div className="flex flex-col">
-                <h1 className="text-lg font-extrabold text-white tracking-widest uppercase">ISAC ADMIN</h1>
-                <p className="text-xs text-[#F5821F] mt-0.5 font-light italic">Sistema de Gestão Escolar</p>
+                <h1 className="text-lg font-extrabold text-white tracking-widest uppercase">Bright Minds</h1>
+                <p className="text-xs text-[#FFC24D] mt-0.5 font-medium italic">Sistema de Gestão Escolar</p>
               </div>
             )}
           </div>
@@ -93,7 +93,7 @@ export function AdminSidebar({ activeView, setActiveView, isSidebarOpen, setIsSi
         )}
         {!isSidebarOpen && (
              <div className="flex justify-center p-4 mb-4">
-                <UserCircle2 size={36} className="text-[#F5821F]" /> 
+                <UserCircle2 size={36} className="text-[#FDA803]" /> 
              </div>
         )}
 
@@ -153,7 +153,7 @@ export function AdminSidebar({ activeView, setActiveView, isSidebarOpen, setIsSi
             {/* Botão Recolher/Expandir com cor carregada */}
             <button
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-[#F5821F] text-white hover:bg-[#FF9933] transition-all text-sm shadow-md"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-[#FDA803] text-[#0B2B60] hover:bg-[#FFC24D] transition-all text-sm shadow-md"
               title={isSidebarOpen ? "Recolher Sidebar" : "Expandir Sidebar"}
             >
               {isSidebarOpen ? (

@@ -386,7 +386,7 @@ export function ClassList({
                     <Button
                       variant="outline"
                       size="sm"
-                      className="w-full h-9 text-[11px] justify-center border-2 border-[#F5821F] text-[#F5821F] hover:bg-[#F5821F] hover:text-white transition-all font-medium px-2"
+                      className="w-full h-9 text-[11px] justify-center border-2 border-[#FDA803] text-[#8A5E00] hover:bg-[#FDA803] hover:text-[#0B2B60] transition-all font-medium px-2"
                       onClick={() => onLaunchGrades(classItem)}
                       title={currentUserRole === 'academic_admin' ? "Ver notas dos alunos" : "Lançar notas dos alunos"}
                     >

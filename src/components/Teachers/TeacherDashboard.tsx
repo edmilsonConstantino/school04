@@ -263,13 +263,13 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
             {/* Logo e Título */}
             <div className="flex items-center gap-3 lg:gap-4">
               <div className="relative group">
-                <div className="absolute inset-0 bg-gradient-to-r from-[#F5821F] to-[#FF9933] rounded-xl lg:rounded-2xl blur-md opacity-75 group-hover:opacity-100 transition-opacity duration-300"></div>
-                <div className="relative h-10 w-10 lg:h-12 lg:w-12 bg-white rounded-xl lg:rounded-2xl flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform duration-300 p-1">
-                  <img src="/image.png" alt="ISAC Logo" className="h-full w-full object-contain" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] rounded-xl lg:rounded-2xl blur-md opacity-75 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="relative h-10 w-10 lg:h-12 lg:w-12 bg-white rounded-xl lg:rounded-2xl flex items-center justify-center overflow-hidden shadow-lg transform group-hover:scale-110 transition-transform duration-300">
+                  <img src="/logo-mark.png" alt="Bright Minds Logo" className="h-full w-full object-contain" />
                 </div>
               </div>
               <div>
-                <h1 className="text-xl lg:text-2xl font-bold bg-gradient-to-r from-[#F5821F] to-[#FF9933] bg-clip-text text-transparent">ISAC</h1>
+                <h1 className="text-xl lg:text-2xl font-bold bg-gradient-to-r from-[#FDA803] to-[#FFC24D] bg-clip-text text-transparent">Bright Minds</h1>
                 <p className="text-xs lg:text-sm text-slate-300 font-medium tracking-wide">Portal do Docente</p>
               </div>
             </div>
@@ -295,7 +295,7 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
               
               {/* Perfil do Usuário */}
               <div className="flex items-center gap-3 px-3 py-1.5 bg-[#003868] rounded-lg hover:bg-[#002850] transition-colors cursor-pointer">
-                <div className="h-9 w-9 bg-gradient-to-br from-[#F5821F] to-[#FF9933] rounded-full flex items-center justify-center font-bold text-white shadow-md text-sm">
+                <div className="h-9 w-9 bg-gradient-to-br from-[#FDA803] to-[#FFC24D] rounded-full flex items-center justify-center font-bold text-[#0B2B60] shadow-md text-sm">
                   {displayName.charAt(0).toUpperCase()}
                 </div>
                 <div className="text-left">
@@ -336,7 +336,7 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
             </div>
           </div>
         </div>
-        <div className="h-1 bg-gradient-to-r from-[#F5821F] via-[#FF9933] to-[#F5821F]"></div>
+        <div className="h-1 bg-gradient-to-r from-[#FDA803] via-[#FFC24D] to-[#FDA803]"></div>
       </header>
 
 
@@ -361,7 +361,7 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
               Olá, {firstName}!
             </h2>
             <p className="text-white/80 text-xs mt-0.5 flex items-center gap-1.5">
-              <BookOpen className="h-3.5 w-3.5 text-[#FF9933]" />
+              <BookOpen className="h-3.5 w-3.5 text-[#8A5E00]" />
               {dashboardStats.totalClasses} turma(s) · {dashboardStats.totalStudents} estudante(s)
             </p>
           </div>
@@ -416,8 +416,8 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-6">
               {[
                 { icon: BookOpen,  label: "Turmas Ativas",     value: dashboardStats.totalClasses,  sub: "Turmas a leccionar", color: "text-[#004B87]",   bg: "bg-blue-50",    border: "border-l-[#004B87]"  },
-                { icon: Users,     label: "Total Estudantes",  value: dashboardStats.totalStudents, sub: "Matriculados",       color: "text-[#F5821F]",   bg: "bg-orange-50",  border: "border-l-[#F5821F]"  },
-                { icon: FileText,  label: "Trabalhos",         value: assignments.length,           sub: "Criados",            color: "text-amber-600",   bg: "bg-amber-50",   border: "border-l-amber-500"  },
+                { icon: Users,     label: "Total Estudantes",  value: dashboardStats.totalStudents, sub: "Matriculados",       color: "text-[#8A5E00]",   bg: "bg-yellow-50",  border: "border-l-[#FDA803]"  },
+                { icon: FileText,  label: "Trabalhos",         value: assignments.length,           sub: "Criados",            color: "text-yellow-600",   bg: "bg-yellow-50",   border: "border-l-yellow-500"  },
                 { icon: Calendar,  label: "Próxima Aula",      value: dashboardStats.nextClass,     sub: "Turma agendada",     color: "text-emerald-600", bg: "bg-emerald-50", border: "border-l-emerald-500" },
               ].map((stat) => {
                 const Icon = stat.icon;
@@ -452,7 +452,7 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
                     { label: "Aulas ministradas",   value: "12", color: "text-[#004B87]"   },
                     { label: "Trabalhos criados",   value: "8",  color: "text-emerald-600" },
                     { label: "Presença média",       value: "92%",color: "text-[#004B87]"   },
-                    { label: "Materiais enviados",   value: "5",  color: "text-[#F5821F]"   },
+                    { label: "Materiais enviados",   value: "5",  color: "text-[#8A5E00]"   },
                   ].map((row) => (
                     <div key={row.label} className="flex justify-between items-center py-1.5 border-b border-slate-50 last:border-0">
                       <span className="text-sm text-slate-500">{row.label}</span>
@@ -469,7 +469,7 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
                   {[
                     { label: "Criar Trabalho",   Icon: Plus,        color: "text-[#004B87]", bg: "bg-blue-50",    action: () => setCreateAssignmentModal(true) },
                     { label: "Marcar Presença",  Icon: CheckSquare, color: "text-emerald-600",bg: "bg-emerald-50",action: () => setAttendanceModal(true) },
-                    { label: "Criar Aviso",       Icon: Bell,        color: "text-[#F5821F]", bg: "bg-orange-50",  action: () => setAnnouncementModal(true) },
+                    { label: "Criar Aviso",       Icon: Bell,        color: "text-[#8A5E00]", bg: "bg-yellow-50",  action: () => setAnnouncementModal(true) },
                     { label: "Upload Material",  Icon: Upload,      color: "text-purple-600", bg: "bg-purple-50",  action: () => setUploadMaterialModal(true) },
                   ].map((a) => (
                     <button
@@ -554,14 +554,14 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
           <TabsContent value="assignments" className="space-y-4 lg:space-y-6">
 
             {/* Mobile: gradient section header + create button */}
-            <div className="lg:hidden bg-gradient-to-r from-amber-500 to-[#F5821F] rounded-2xl p-5 text-white shadow-lg">
+            <div className="lg:hidden bg-gradient-to-r from-[#FDA803] to-[#FDA803] rounded-2xl p-5 text-[#0B2B60] shadow-lg">
               <div className="flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <FileText className="h-5 w-5" />
                     <h2 className="text-lg font-bold">Trabalhos</h2>
                   </div>
-                  <p className="text-amber-100 text-sm">{assignments.length} trabalho(s) criado(s)</p>
+                  <p className="text-yellow-100 text-sm">{assignments.length} trabalho(s) criado(s)</p>
                 </div>
                 <button
                   onClick={() => setCreateAssignmentModal(true)}
@@ -598,7 +598,7 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
                           <p className="font-semibold text-slate-800 text-sm truncate">{assignment.title}</p>
                           <p className="text-xs text-slate-400 mt-0.5 truncate">{assignment.class}</p>
                         </div>
-                        <span className="flex-shrink-0 text-[10px] font-semibold px-2 py-1 bg-amber-50 text-amber-700 border border-amber-100 rounded-full">
+                        <span className="flex-shrink-0 text-[10px] font-semibold px-2 py-1 bg-yellow-50 text-yellow-700 border border-yellow-100 rounded-full">
                           Prazo: {new Date(assignment.dueDate).toLocaleDateString('pt-BR')}
                         </span>
                       </div>
@@ -615,14 +615,14 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
                           <p className="text-[10px] text-slate-400">Total</p>
                         </div>
                         <div className="text-center">
-                          <p className="text-xl font-bold text-[#F5821F]">{assignment.total - assignment.submissions}</p>
+                          <p className="text-xl font-bold text-[#8A5E00]">{assignment.total - assignment.submissions}</p>
                           <p className="text-[10px] text-slate-400">Pendentes</p>
                         </div>
                         {/* Progress bar */}
                         <div className="flex-1 hidden sm:block">
                           <div className="w-full bg-slate-100 rounded-full h-2">
                             <div
-                              className="bg-gradient-to-r from-[#004B87] to-[#F5821F] h-2 rounded-full transition-all"
+                              className="bg-gradient-to-r from-[#004B87] to-[#FDA803] h-2 rounded-full transition-all"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -690,7 +690,7 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
               {[
                 { label: "Upload de Áudio",      desc: "Arquivos de áudio para as turmas",    icon: Upload, color: "text-purple-600", bg: "bg-purple-50" },
                 { label: "Upload de Vídeo",      desc: "Vídeos educativos",                   icon: Upload, color: "text-[#004B87]",  bg: "bg-blue-50"   },
-                { label: "Upload de Documentos", desc: "PDFs, exercícios e materiais escritos",icon: Upload, color: "text-[#F5821F]",  bg: "bg-orange-50" },
+                { label: "Upload de Documentos", desc: "PDFs, exercícios e materiais escritos",icon: Upload, color: "text-[#8A5E00]",  bg: "bg-yellow-50" },
               ].map((m) => (
                 <button
                   key={m.label}
@@ -763,8 +763,8 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
               {/* Segurança */}
               <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
                 <div className="flex items-center gap-2 mb-4">
-                  <div className="h-7 w-7 bg-amber-50 rounded-lg flex items-center justify-center">
-                    <Lock className="h-3.5 w-3.5 text-[#F5821F]" />
+                  <div className="h-7 w-7 bg-yellow-50 rounded-lg flex items-center justify-center">
+                    <Lock className="h-3.5 w-3.5 text-[#8A5E00]" />
                   </div>
                   <p className="font-semibold text-slate-800 text-sm">Segurança</p>
                 </div>

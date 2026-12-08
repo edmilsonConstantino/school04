@@ -40,7 +40,8 @@ import {
   Save,
   X,
   AlertTriangle,
-  CheckCircle
+  CheckCircle,
+  MessageCircle
 } from "lucide-react";
 
 interface GeneralSettings {
@@ -108,22 +109,24 @@ interface GeneralSettingsModalProps {
   onClose: () => void;
   onSave: (settings: GeneralSettings) => void;
   currentSettings?: GeneralSettings;
+  onSendMessage?: () => void;
 }
 
 export function GeneralSettingsModal({ 
   isOpen, 
   onClose, 
   onSave, 
-  currentSettings 
+  currentSettings,
+  onSendMessage
 }: GeneralSettingsModalProps) {
   const [settings, setSettings] = useState<GeneralSettings>({
     // Valores padrão
-    institutionName: "M007 Oxford",
+    institutionName: "Bright Minds Business School",
     institutionAddress: "Maputo, Moçambique",
     institutionPhone: "+258 84 000 0000",
     institutionEmail: "info@m007oxford.com",
     institutionWebsite: "www.m007oxford.com",
-    institutionDescription: "Instituto de Ensino de Inglês de excelência",
+    institutionDescription: "Formando mentes brilhantes para negócios de sucesso",
     
     academicYear: "2025",
     semesterStart: "2025-02-01",
@@ -277,7 +280,7 @@ export function GeneralSettingsModal({
                           id="institutionName"
                           value={settings.institutionName}
                           onChange={(e) => handleInputChange('institutionName', e.target.value)}
-                          placeholder="M007 Oxford"
+                          placeholder="Bright Minds Business School"
                         />
                       </div>
                       
@@ -591,10 +594,10 @@ export function GeneralSettingsModal({
 
                             {/* Aviso */}
                             {settings.registrationFeeIsento && (
-                              <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                              <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                                 <div className="flex items-start gap-2">
-                                  <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
-                                  <p className="text-xs text-amber-700">
+                                  <AlertTriangle className="h-4 w-4 text-yellow-500 mt-0.5 flex-shrink-0" />
+                                  <p className="text-xs text-yellow-700">
                                     A taxa de matrícula será <strong>isenta/gratuita</strong> para todos os cursos.
                                     Os valores definidos na criação de cada curso serão ignorados.
                                   </p>
@@ -671,7 +674,7 @@ export function GeneralSettingsModal({
                       </div>
 
                       {settings.penaltyEnabled && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-orange-50 border border-orange-200 rounded-lg">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
                           <div className="space-y-2">
                             <Label htmlFor="firstPenaltyPercentage">Primeira Multa % (após dia 10)</Label>
                             <Input
@@ -704,7 +707,7 @@ export function GeneralSettingsModal({
                             </p>
                           </div>
 
-                          <div className="col-span-2 p-3 bg-white rounded border border-orange-300">
+                          <div className="col-span-2 p-3 bg-white rounded border border-yellow-300">
                             <p className="text-sm text-slate-700">
                               <strong>Exemplo:</strong> Para uma mensalidade de {formatCurrency(settings.defaultMonthlyFee)}:
                             </p>
@@ -774,6 +777,28 @@ export function GeneralSettingsModal({
                         />
                       </div>
                     </div>
+
+                    {onSendMessage && (
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-2 border-[#FDA803]/40 bg-[#FDA803]/5 rounded-lg">
+                        <div className="space-y-1">
+                          <Label className="text-base font-medium flex items-center gap-2">
+                            <MessageCircle className="h-4 w-4 text-[#004B87]" />
+                            Mensagem para todos os usuários
+                          </Label>
+                          <p className="text-sm text-muted-foreground">
+                            Envie um comunicado para todos os usuários do sistema
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          onClick={onSendMessage}
+                          className="gap-2 bg-[#023F96] hover:bg-[#001F5E] text-white"
+                        >
+                          <MessageCircle className="h-4 w-4" />
+                          Escrever mensagem
+                        </Button>
+                      </div>
+                    )}
 
                     {settings.autoPaymentReminders && (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
@@ -994,7 +1019,7 @@ export function GeneralSettingsModal({
                       </div>
                       
                       {settings.requirePasswordChange && (
-                        <div className="space-y-2 p-4 bg-orange-50 border border-orange-200 rounded-lg">
+                        <div className="space-y-2 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
                           <Label htmlFor="passwordChangeInterval">Intervalo (dias)</Label>
                           <Input
                             id="passwordChangeInterval"
@@ -1124,7 +1149,7 @@ export function GeneralSettingsModal({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <DollarSign className="h-5 w-5 text-[#F5821F]" />
+            <DollarSign className="h-5 w-5 text-[#8A5E00]" />
             Definir Taxa Global de Matrícula
           </DialogTitle>
           <DialogDescription>
@@ -1153,10 +1178,10 @@ export function GeneralSettingsModal({
             )}
           </div>
 
-          <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+          <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
             <div className="flex items-start gap-2">
-              <AlertTriangle className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
-              <p className="text-xs text-amber-700">
+              <AlertTriangle className="h-4 w-4 text-yellow-500 mt-0.5 flex-shrink-0" />
+              <p className="text-xs text-yellow-700">
                 Este valor será a taxa única de matrícula para <strong>todos os cursos</strong>.
                 Os valores individuais definidos na criação de cada curso serão ignorados enquanto esta opção estiver activa.
               </p>

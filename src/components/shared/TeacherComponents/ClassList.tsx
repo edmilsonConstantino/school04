@@ -77,10 +77,10 @@ const colorConfig = {
     badge: "bg-blue-100 text-blue-700",
   },
   orange: {
-    gradient: "from-[#F5821F] to-[#FF9933]",
-    light: "bg-orange-50",
-    text: "text-[#F5821F]",
-    badge: "bg-orange-100 text-orange-700",
+    gradient: "from-[#FDA803] to-[#FFC24D]",
+    light: "bg-yellow-50",
+    text: "text-[#8A5E00]",
+    badge: "bg-yellow-100 text-yellow-700",
   },
   green: {
     gradient: "from-emerald-600 to-emerald-500",
@@ -102,7 +102,7 @@ export function ClassList({ classes = defaultClasses, onViewStudents, onViewDeta
           <div className="flex items-start justify-between mb-6">
             <div>
               <h3 className="text-2xl font-bold text-[#004B87] flex items-center gap-2 mb-1">
-                <BookOpen className="h-6 w-6 text-[#F5821F]" />
+                <BookOpen className="h-6 w-6 text-[#8A5E00]" />
                 Meus Módulos
               </h3>
               <p className="text-sm text-slate-600 flex items-center gap-1">
@@ -124,13 +124,13 @@ export function ClassList({ classes = defaultClasses, onViewStudents, onViewDeta
               </div>
             </div>
 
-            <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-lg border border-orange-100 shadow-sm">
-              <div className="h-10 w-10 bg-gradient-to-br from-[#F5821F] to-[#FF9933] rounded-lg flex items-center justify-center">
+            <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-lg border border-yellow-100 shadow-sm">
+              <div className="h-10 w-10 bg-gradient-to-br from-[#FDA803] to-[#FFC24D] rounded-lg flex items-center justify-center">
                 <Users className="h-5 w-5 text-white" />
               </div>
               <div>
                 <p className="text-xs text-slate-600 font-medium">Estudantes</p>
-                <p className="text-xl font-bold text-[#F5821F]">{totalStudents}</p>
+                <p className="text-xl font-bold text-[#8A5E00]">{totalStudents}</p>
               </div>
             </div>
           </div>
@@ -142,12 +142,12 @@ export function ClassList({ classes = defaultClasses, onViewStudents, onViewDeta
               <input
                 type="text"
                 placeholder="Buscar módulo..."
-                className="w-full pl-11 pr-4 py-3 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#F5821F] focus:border-transparent transition-all"
+                className="w-full pl-11 pr-4 py-3 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#FDA803] focus:border-transparent transition-all"
               />
             </div>
             <Button 
               variant="outline" 
-              className="px-6 rounded-xl border-[#F5821F] text-[#F5821F] hover:bg-[#F5821F] hover:text-white transition-all"
+              className="px-6 rounded-xl border-[#FDA803] text-[#8A5E00] hover:bg-[#FDA803] hover:text-[#0B2B60] transition-all"
             >
               <Filter className="h-4 w-4 mr-2" />
               Mais Filtros

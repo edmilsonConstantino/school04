@@ -183,8 +183,8 @@ export function UserCredentialsModal({
           {/* Password — criptografada, não visualizável */}
           <div className="bg-white rounded-xl border-2 border-slate-200 p-4 shadow-sm">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-2">
-              <div className="h-7 w-7 bg-orange-100 rounded-lg flex items-center justify-center">
-                <Lock className="h-3.5 w-3.5 text-[#F5821F]" />
+              <div className="h-7 w-7 bg-yellow-100 rounded-lg flex items-center justify-center">
+                <Lock className="h-3.5 w-3.5 text-[#8A5E00]" />
               </div>
               Senha
             </div>
@@ -309,7 +309,7 @@ export function UserCredentialsModal({
               <Button
                 onClick={() => setConfirmReset(true)}
                 disabled={isResetting || confirmReset}
-                className="flex-1 h-11 bg-gradient-to-r from-[#F5821F] to-[#FF9933] hover:from-[#E07318] hover:to-[#F58820] text-white font-medium shadow-md hover:shadow-lg transition-all disabled:opacity-60"
+                className="flex-1 h-11 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] font-medium shadow-md hover:shadow-lg transition-all disabled:opacity-60"
               >
                 <RefreshCw className="h-4 w-4 mr-2" />
                 Resetar Senha

@@ -146,7 +146,7 @@ export function InscriptionSettingsModal({
               <div
                 className={`p-2 rounded-lg transition-all ${
                   isPaid 
-                    ? "bg-[#F5821F] text-white"
+                    ? "bg-[#FDA803] text-[#0B2B60]"
                     : "bg-green-100 text-green-600" 
                 }`}
               >
@@ -176,7 +176,7 @@ export function InscriptionSettingsModal({
             <Switch
               checked={isPaid}
               onCheckedChange={setIsPaid}
-              className="data-[state=checked]:bg-[#F5821F]"
+              className="data-[state=checked]:bg-[#FDA803]"
             />
           </div>
 
@@ -184,10 +184,10 @@ export function InscriptionSettingsModal({
           {/* CAMPO DE TAXA (só aparece quando É PAGA) */}
           {/* ================================================================== */}
           {isPaid && (
-            <div className="space-y-3 p-4 bg-orange-50 border border-orange-200 rounded-xl animate-in slide-in-from-top-2">
+            <div className="space-y-3 p-4 bg-yellow-50 border border-yellow-200 rounded-xl animate-in slide-in-from-top-2">
               {/* Label do campo */}
               <Label className="font-bold text-slate-700 flex items-center gap-2">
-                <DollarSign className="h-4 w-4 text-[#F5821F]" />
+                <DollarSign className="h-4 w-4 text-[#8A5E00]" />
                 Taxa de Inscrição
               </Label>
 
@@ -205,12 +205,12 @@ export function InscriptionSettingsModal({
                   placeholder="0"
                   className={`text-lg font-bold pl-16 pr-4 h-14 border-2 transition-all [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${
                     fee > 0
-                      ? "border-[#F5821F] bg-white"
-                      : "border-orange-200 focus:border-[#F5821F]"
+                      ? "border-[#FDA803] bg-white"
+                      : "border-yellow-200 focus:border-[#FDA803]"
                   }`}
                 />
                 {/* Prefixo "MZN" fixo à esquerda */}
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#F5821F] font-bold text-base">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8A5E00] font-bold text-base">
                   MZN
                 </span>
                 {/* Ícone de check quando valor é válido */}
@@ -237,9 +237,9 @@ export function InscriptionSettingsModal({
                 </div>
               ) : (
                 // Card ÂMBAR - Campo vazio (alerta)
-                <div className="flex items-center gap-2 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                  <AlertCircle className="h-4 w-4 text-amber-600 flex-shrink-0" />
-                  <p className="text-xs text-amber-700">
+                <div className="flex items-center gap-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                  <AlertCircle className="h-4 w-4 text-yellow-600 flex-shrink-0" />
+                  <p className="text-xs text-yellow-700">
                     Digite um valor para a taxa de inscrição
                   </p>
                 </div>
@@ -253,20 +253,20 @@ export function InscriptionSettingsModal({
           <div
             className={`p-4 rounded-xl border ${
               isPaid
-                ? "bg-amber-50 border-amber-200"
+                ? "bg-yellow-50 border-yellow-200"
                 : "bg-green-50 border-green-200"
             }`}
           >
             <div className="flex items-start gap-3">
               {isPaid ? (
-                <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5" />
+                <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5" />
               ) : (
                 <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5" />
               )}
               <div>
                 <p
                   className={`text-sm font-medium ${
-                    isPaid ? "text-amber-800" : "text-green-800"
+                    isPaid ? "text-yellow-800" : "text-green-800"
                   }`}
                 >
                   {isPaid
@@ -275,7 +275,7 @@ export function InscriptionSettingsModal({
                 </p>
                 <p
                   className={`text-xs mt-1 ${
-                    isPaid ? "text-amber-600" : "text-green-600"
+                    isPaid ? "text-yellow-600" : "text-green-600"
                   }`}
                 >
                   {isPaid
@@ -290,7 +290,7 @@ export function InscriptionSettingsModal({
           {/* INDICADOR DE MUDANÇAS NÃO SALVAS */}
           {/* ================================================================== */}
           {hasChanges && (
-            <div className="flex items-center gap-2 text-sm text-amber-600 bg-amber-50 px-3 py-2 rounded-lg">
+            <div className="flex items-center gap-2 text-sm text-yellow-600 bg-yellow-50 px-3 py-2 rounded-lg">
               <AlertCircle className="h-4 w-4" />
               <span>Existem alterações não salvas</span>
             </div>

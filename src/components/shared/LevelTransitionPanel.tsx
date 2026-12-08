@@ -203,7 +203,7 @@ export function LevelTransitionPanel() {
   const gradeColor = (g: number | null) => {
     if (g === null) return "text-slate-400";
     if (g >= 7)  return "text-emerald-600";
-    if (g >= 5)  return "text-amber-600";
+    if (g >= 5)  return "text-yellow-600";
     return "text-red-600";
   };
 
@@ -369,9 +369,9 @@ export function LevelTransitionPanel() {
             </div>
           )}
           {recoveryStudents.length > 0 && (
-            <div className="bg-orange-50 border border-orange-200 rounded-lg px-4 py-2 text-sm">
-              <span className="font-bold text-orange-700">{recoveryStudents.length}</span>
-              <span className="text-orange-600 ml-1">in recovery</span>
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg px-4 py-2 text-sm">
+              <span className="font-bold text-yellow-700">{recoveryStudents.length}</span>
+              <span className="text-yellow-600 ml-1">in recovery</span>
             </div>
           )}
         </div>
@@ -472,7 +472,7 @@ export function LevelTransitionPanel() {
               <SectionHeader
                 label="Recovery"
                 count={recoveryStudents.length}
-                color="text-orange-700"
+                color="text-yellow-700"
               />
               {recoveryStudents.map((s) => (
                 <StudentCard
@@ -492,7 +492,7 @@ export function LevelTransitionPanel() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="text-amber-600 border-amber-300 hover:bg-amber-50"
+                        className="text-yellow-600 border-yellow-300 hover:bg-yellow-50"
                         onClick={() => openAction("repeat", s)}
                       >
                         <RotateCcw className="h-3.5 w-3.5 mr-1" />
@@ -570,7 +570,7 @@ export function LevelTransitionPanel() {
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-700">
+                  <div className="flex items-start gap-2 p-3 rounded-lg bg-yellow-50 border border-yellow-200 text-sm text-yellow-700">
                     <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                     <span>
                       This creates a <strong>pending</strong> registration. You
@@ -756,7 +756,7 @@ export function LevelTransitionPanel() {
                     className={
                       pendingAction.type === "fail"
                         ? "bg-red-600 hover:bg-red-700 text-white"
-                        : "bg-amber-600 hover:bg-amber-700 text-white"
+                        : "bg-[#E89A00] hover:bg-yellow-700 text-white"
                     }
                   >
                     {actionLoading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}

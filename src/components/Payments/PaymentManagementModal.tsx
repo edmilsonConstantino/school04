@@ -78,7 +78,7 @@ export function PaymentManagementModal({
       case "overdue":
         return "bg-red-100 text-red-800";
       case "partial":
-        return "bg-orange-100 text-orange-800";
+        return "bg-yellow-100 text-yellow-800";
       case "advance":
         return "bg-blue-100 text-blue-800";
       default:
@@ -204,7 +204,7 @@ export function PaymentManagementModal({
           {/* Sidebar */}
           <div className="w-80 bg-gradient-to-br from-blue-900 via-blue-800 to-blue-900 p-6 flex flex-col">
             <div className="mb-8">
-              <div className="bg-orange-500 w-14 h-14 rounded-xl flex items-center justify-center mb-3">
+              <div className="bg-[#FDA803] w-14 h-14 rounded-xl flex items-center justify-center mb-3">
                 <DollarSign className="h-8 w-8 text-white" />
               </div>
               <h2 className="text-white text-2xl font-bold">Pagamentos</h2>
@@ -215,7 +215,7 @@ export function PaymentManagementModal({
             {paymentInfo && (
               <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 mb-6">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                  <div className="w-12 h-12 bg-[#FDA803] rounded-full flex items-center justify-center text-[#0B2B60] font-bold text-lg">
                     {paymentInfo.studentName.charAt(0)}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -310,7 +310,7 @@ export function PaymentManagementModal({
                   <div className="flex items-center gap-3 text-sm text-muted-foreground mb-1">
                     <span>Gestão de Pagamentos</span>
                     <span>›</span>
-                    <span className="text-orange-600 font-medium">
+                    <span className="text-yellow-600 font-medium">
                       {currentStep === "overview" && "RESUMO"}
                       {currentStep === "record" && "REGISTRAR"}
                       {currentStep === "history" && "HISTÓRICO"}
@@ -413,17 +413,17 @@ export function PaymentManagementModal({
                           </CardContent>
                         </Card>
 
-                        <Card className="border-2 border-orange-100 bg-gradient-to-br from-orange-50 to-white">
+                        <Card className="border-2 border-yellow-100 bg-gradient-to-br from-yellow-50 to-white">
                           <CardContent className="p-6">
                             <div className="flex items-center justify-between mb-3">
-                              <div className="bg-orange-100 p-2 rounded-lg">
-                                <Clock className="h-5 w-5 text-orange-600" />
+                              <div className="bg-yellow-100 p-2 rounded-lg">
+                                <Clock className="h-5 w-5 text-yellow-600" />
                               </div>
-                              <Badge variant="outline" className="text-xs text-orange-700">
+                              <Badge variant="outline" className="text-xs text-yellow-700">
                                 Pendente
                               </Badge>
                             </div>
-                            <div className="text-3xl font-bold text-orange-600 mb-1">
+                            <div className="text-3xl font-bold text-yellow-600 mb-1">
                               {formatCurrency(paymentInfo.totalDue)}
                             </div>
                             <div className="text-sm text-muted-foreground">Em Aberto</div>
@@ -567,7 +567,7 @@ export function PaymentManagementModal({
                                         ? "bg-green-500"
                                         : payment.status === "overdue"
                                         ? "bg-red-500"
-                                        : "bg-orange-500"
+                                        : "bg-[#FDA803]"
                                     }`}
                                   />
                                   <div>
@@ -837,7 +837,7 @@ export function PaymentManagementModal({
                                         ? "bg-red-500"
                                         : payment.status === "advance"
                                         ? "bg-blue-500"
-                                        : "bg-orange-500"
+                                        : "bg-[#FDA803]"
                                     }`}
                                   />
                                   <div className="flex-1 min-w-0">

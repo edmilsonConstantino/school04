@@ -452,7 +452,7 @@ const validateForm = () => {
             font-weight: bold;
           }
           .header .subtitle {
-            color: #F5821F;
+            color: #FDA803;
             font-size: 18px;
             font-weight: bold;
             margin-bottom: 10px;
@@ -514,7 +514,7 @@ const validateForm = () => {
             margin: 25px 0;
           }
           .credentials-section h2 {
-            color: #F5821F;
+            color: #FDA803;
             margin-bottom: 15px;
             font-size: 14px;
             text-transform: uppercase;
@@ -539,11 +539,11 @@ const validateForm = () => {
             font-weight: bold;
             font-family: 'Courier New', monospace;
             margin-top: 5px;
-            color: #F5821F;
+            color: #FDA803;
           }
           .warning-box {
             background: #FFF3E0;
-            border: 2px dashed #F5821F;
+            border: 2px dashed #FDA803;
             border-radius: 8px;
             padding: 15px;
             text-align: center;
@@ -574,7 +574,7 @@ const validateForm = () => {
           .total-box .value {
             font-size: 24px;
             font-weight: bold;
-            color: #F5821F;
+            color: #FDA803;
           }
           .footer {
             margin-top: 40px;
@@ -610,7 +610,7 @@ const validateForm = () => {
       </head>
       <body>
         <div class="header">
-          <h1>ISAC - Instituto Superior de Artes e Cultura</h1>
+          <h1>Bright Minds Business School</h1>
           <p class="subtitle">RECIBO DE INSCRIÇÃO</p>
           <p class="meta">${currentDate} às ${currentTime}</p>
           <span class="receipt-number">Nº INS-${currentYear}-${savedCredentials.studentId.toString().padStart(5, '0')}</span>
@@ -672,7 +672,7 @@ const validateForm = () => {
             </div>
             <div class="info-item">
               <div class="label">Estado</div>
-              <div class="value" style="color: ${formData.paymentStatus === 'paid' ? '#4CAF50' : '#F5821F'};">
+              <div class="value" style="color: ${formData.paymentStatus === 'paid' ? '#4CAF50' : '#FDA803'};">
                 ${formData.paymentStatus === 'paid' ? '✅ PAGO' : '⏳ Pendente'}
               </div>
             </div>
@@ -703,7 +703,7 @@ const validateForm = () => {
         </div>
 
         <div class="footer">
-          <p><strong>ISAC - Instituto Superior de Artes e Cultura</strong></p>
+          <p><strong>Bright Minds Business School</strong></p>
           <p>Este documento comprova a inscrição do estudante no sistema académico.</p>
           <p>Documento gerado automaticamente em ${new Date().toLocaleString('pt-PT')}</p>
         </div>
@@ -761,7 +761,7 @@ const validateForm = () => {
               </div>
 
               {/* Username + Instrução Primeiro Acesso */}
-              <div className="bg-gradient-to-br from-[#004B87]/5 to-[#F5821F]/5 border border-[#004B87]/20 rounded-xl p-4 mb-6">
+              <div className="bg-gradient-to-br from-[#004B87]/5 to-[#FDA803]/5 border border-[#004B87]/20 rounded-xl p-4 mb-6">
                 <h3 className="text-xs font-bold text-[#004B87] uppercase tracking-wider mb-3 flex items-center gap-2">
                   <Key className="h-3 w-3" />
                   Acesso ao Portal
@@ -782,8 +782,8 @@ const validateForm = () => {
                   </Button>
                 </div>
 
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                  <p className="text-[11px] text-amber-800 font-semibold flex items-start gap-1.5">
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                  <p className="text-[11px] text-yellow-800 font-semibold flex items-start gap-1.5">
                     <Info className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
                     No primeiro acesso, o estudante deverá usar o username como senha. O sistema irá pedir para definir uma nova senha pessoal.
                   </p>
@@ -795,7 +795,7 @@ const validateForm = () => {
             <div className="w-72 bg-gradient-to-br from-[#004B87] to-[#003A6B] p-6 flex flex-col text-white">
               <div className="flex-1">
                 <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center mb-4">
-                  <Sparkles className="h-6 w-6 text-[#F5821F]" />
+                  <Sparkles className="h-6 w-6 text-[#8A5E00]" />
                 </div>
 
                 <h3 className="text-lg font-bold mb-2">Próximo Passo</h3>
@@ -808,7 +808,7 @@ const validateForm = () => {
                   {onProceedToRegistration && (
                     <Button
                       onClick={handleProceedToRegistration}
-                      className="w-full h-12 bg-[#F5821F] hover:bg-[#E07318] text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-orange-500/30"
+                      className="w-full h-12 bg-[#FDA803] hover:bg-[#E89A00] text-[#0B2B60] rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-yellow-500/30"
                     >
                       <BookOpen className="h-4 w-4" />
                       Sim, Fazer Matrícula
@@ -865,12 +865,12 @@ const validateForm = () => {
 
       <Dialog open={isOpen} onOpenChange={handleClose}>
         <DialogContent className="max-w-5xl p-0 overflow-hidden border-none shadow-2xl bg-white">
-          <div className="flex h-[700px]">
+          <div className="flex h-[620px] max-h-[calc(100dvh-2rem)]">
 
             {/* SIDEBAR */}
             <div className="w-72 bg-[#004B87] p-8 flex flex-col text-white">
               <div className="flex items-center gap-3 mb-12">
-                <div className="h-10 w-10 bg-[#F5821F] rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/30">
+                <div className="h-10 w-10 bg-[#FDA803] rounded-xl flex items-center justify-center shadow-lg shadow-yellow-500/30">
                   <UserPlus className="text-white h-6 w-6" />
                 </div>
                 <div>
@@ -881,7 +881,7 @@ const validateForm = () => {
                 </div>
               </div>
 
-              <nav className="space-y-4 flex-1">
+              <nav className="space-y-4 flex-1 min-h-0 overflow-y-auto pr-1">
                 {[
                   { id: 'personal', label: 'Dados Pessoais', icon: User, desc: 'Informações Básicas' },
                   { id: 'contacts', label: 'Contatos', icon: Phone, desc: 'Emergência e Observações' },
@@ -895,13 +895,13 @@ const validateForm = () => {
                     className={cn(
                       "w-full flex items-start gap-4 p-4 rounded-2xl transition-all duration-300 text-left group",
                       activeTab === tab.id
-                        ? "bg-white/10 text-white ring-1 ring-[#F5821F]/30 shadow-xl"
+                        ? "bg-white/10 text-white ring-1 ring-[#FDA803]/30 shadow-xl"
                         : "text-blue-200/60 hover:text-white hover:bg-white/5"
                     )}
                   >
                     <div className={cn(
                       "p-2 rounded-lg transition-colors",
-                      activeTab === tab.id ? "bg-[#F5821F] text-white" : "bg-[#003A6B] text-blue-300 group-hover:bg-[#003A6B]/80"
+                      activeTab === tab.id ? "bg-[#FDA803] text-[#0B2B60]" : "bg-[#003A6B] text-blue-300 group-hover:bg-[#003A6B]/80"
                     )}>
                       <tab.icon className="h-5 w-5" />
                     </div>
@@ -913,8 +913,8 @@ const validateForm = () => {
                 ))}
               </nav>
 
-              <div className="mt-auto p-4 bg-[#F5821F]/10 border border-[#F5821F]/20 rounded-2xl">
-                <div className="flex items-center gap-2 mb-2 text-[#F5821F]">
+              <div className="mt-auto p-4 bg-[#FDA803]/10 border border-[#FDA803]/20 rounded-2xl">
+                <div className="flex items-center gap-2 mb-2 text-[#8A5E00]">
                   <Sparkles className="h-4 w-4" />
                   <span className="text-xs font-bold uppercase">Info</span>
                 </div>
@@ -934,7 +934,7 @@ const validateForm = () => {
                   <div className="flex items-center gap-2 text-slate-400 text-sm mt-1">
                     <span>Cadastro + Credenciais</span>
                     <ChevronRight className="h-3 w-3" />
-                    <span className="text-[#F5821F] font-medium">
+                    <span className="text-[#8A5E00] font-medium">
                       {activeTab === 'personal' ? 'DADOS PESSOAIS' : activeTab === 'contacts' ? 'CONTATOS' : activeTab === 'payment' ? 'PAGAMENTO' : 'CREDENCIAIS'}
                     </span>
                   </div>
@@ -948,7 +948,7 @@ const validateForm = () => {
                   <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-400">
                     <section className="p-6 bg-white rounded-3xl border border-slate-100 shadow-sm space-y-4">
                       <div className="flex items-center gap-3 mb-2">
-                        <div className="p-2 bg-[#F5821F]/10 text-[#F5821F] rounded-lg">
+                        <div className="p-2 bg-[#FDA803]/10 text-[#8A5E00] rounded-lg">
                           <User className="h-5 w-5" />
                         </div>
                         <Label className="font-bold text-slate-700 leading-none">Identificação</Label>
@@ -1004,7 +1004,7 @@ const validateForm = () => {
                               value={formData.gender}
                               onChange={(e) => handleInputChange('gender', e.target.value)}
                               className={cn(
-                                "w-full h-12 px-4 border-2 rounded-xl outline-none focus:ring-2 focus:ring-[#F5821F]/20",
+                                "w-full h-12 px-4 border-2 rounded-xl outline-none focus:ring-2 focus:ring-[#FDA803]/20",
                                 errors.gender ? "border-red-500 bg-red-50" : "border-slate-200"
                               )}
                             >
@@ -1071,7 +1071,7 @@ const validateForm = () => {
                               onChange={(e) => handleInputChange('birth_date', e.target.value)}
                               className={cn(
                                 "w-full h-12 pl-11 pr-4 border-2 rounded-xl outline-none font-semibold text-slate-800",
-                                "focus:ring-2 focus:ring-[#F5821F]/20 focus:border-[#F5821F] transition-all",
+                                "focus:ring-2 focus:ring-[#FDA803]/20 focus:border-[#FDA803] transition-all",
                                 errors.birth_date ? "border-red-500 bg-red-50" : "border-slate-200 bg-white"
                               )}
                             />
@@ -1214,7 +1214,7 @@ const validateForm = () => {
                           </span>
                         </div>
                         {!formData.name.trim() && (
-                          <p className="text-[10px] text-amber-600 mt-2">Preencha o nome para ver o username</p>
+                          <p className="text-[10px] text-yellow-600 mt-2">Preencha o nome para ver o username</p>
                         )}
                       </div>
 
@@ -1234,7 +1234,7 @@ const validateForm = () => {
                             <span>No campo de senha, insere novamente o <strong>username</strong> como senha temporária.</span>
                           </div>
                           <div className="flex items-start gap-2">
-                            <span className="bg-[#F5821F] text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] font-bold flex-shrink-0 mt-0.5">3</span>
+                            <span className="bg-[#FDA803] text-[#0B2B60] rounded-full w-5 h-5 flex items-center justify-center text-[10px] font-bold flex-shrink-0 mt-0.5">3</span>
                             <span>O sistema detecta o primeiro acesso e pede para <strong>definir uma senha pessoal</strong> (mín. 6 caracteres).</span>
                           </div>
                         </div>
@@ -1242,9 +1242,9 @@ const validateForm = () => {
                     </div>
 
                     {/* Resumo */}
-                    <div className="bg-gradient-to-br from-[#004B87]/5 to-[#F5821F]/5 border-2 border-[#004B87]/20 rounded-2xl p-6">
+                    <div className="bg-gradient-to-br from-[#004B87]/5 to-[#FDA803]/5 border-2 border-[#004B87]/20 rounded-2xl p-6">
                       <h3 className="text-sm font-bold text-[#004B87] mb-4 flex items-center gap-2">
-                        <Sparkles className="h-4 w-4 text-[#F5821F]" />
+                        <Sparkles className="h-4 w-4 text-[#8A5E00]" />
                         Resumo da Inscrição
                       </h3>
                       <div className="space-y-3">
@@ -1304,7 +1304,7 @@ const validateForm = () => {
                     <Button
                       onClick={handleSave}
                       disabled={isSubmitting}
-                      className="bg-[#F5821F] text-white hover:bg-[#E07318] px-10 h-12 rounded-xl flex gap-2 font-bold transition-all active:scale-95 shadow-xl shadow-orange-500/30 disabled:opacity-50"
+                      className="bg-[#FDA803] text-[#0B2B60] hover:bg-[#E89A00] px-10 h-12 rounded-xl flex gap-2 font-bold transition-all active:scale-95 shadow-xl shadow-yellow-500/30 disabled:opacity-50"
                     >
                       {isSubmitting ? (
                         <>

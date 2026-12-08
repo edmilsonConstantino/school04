@@ -18,7 +18,7 @@ function SearchBar({ placeholder = "Buscar...", value, onChange, className }: Se
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="pl-12 h-12 border-2 border-slate-200 rounded-xl focus:border-[#F5821F] text-base"
+        className="pl-12 h-12 border-2 border-slate-200 rounded-xl focus:border-[#FDA803] text-base"
       />
     </div>
   )
@@ -38,7 +38,7 @@ function FilterSelect({ value, onChange, options, className, minWidth = "180px" 
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className={cn(
-        "px-4 h-12 border-2 border-slate-200 rounded-xl text-sm focus:border-[#F5821F] focus:outline-none focus:ring-2 focus:ring-[#F5821F]/20 bg-white",
+        "px-4 h-12 border-2 border-slate-200 rounded-xl text-sm focus:border-[#FDA803] focus:outline-none focus:ring-2 focus:ring-[#FDA803]/20 bg-white",
         className
       )}
       style={{ minWidth }}
@@ -67,7 +67,7 @@ function ViewToggle({ view, onChange, gridLabel = "Grelha", listLabel = "Lista",
         onClick={() => onChange("grid")}
         className={cn(
           "px-4 h-12 flex items-center gap-2 transition-colors",
-          view === "grid" ? "bg-[#F5821F] text-white" : "text-slate-600 hover:bg-slate-50"
+          view === "grid" ? "bg-[#FDA803] text-[#0B2B60]" : "text-slate-600 hover:bg-slate-50"
         )}
       >
         {gridIcon}
@@ -77,7 +77,7 @@ function ViewToggle({ view, onChange, gridLabel = "Grelha", listLabel = "Lista",
         onClick={() => onChange("list")}
         className={cn(
           "px-4 h-12 flex items-center gap-2 transition-colors border-l-2 border-slate-200",
-          view === "list" ? "bg-[#F5821F] text-white" : "text-slate-600 hover:bg-slate-50"
+          view === "list" ? "bg-[#FDA803] text-[#0B2B60]" : "text-slate-600 hover:bg-slate-50"
         )}
       >
         {listIcon}

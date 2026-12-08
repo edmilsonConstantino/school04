@@ -173,7 +173,7 @@ export function ClassModal({
     try {
       const token = localStorage.getItem('access_token');
       const response = await fetch(
-        `http://localhost/API-LOGIN/api/turmas.php?action=get_available_students_for_new_class&curso_id=${formData.curso}&turno=${formData.schedule}`,
+        `/api-login/api/turmas.php?action=get_available_students_for_new_class&curso_id=${formData.curso}&turno=${formData.schedule}`,
         {
           method: 'GET',
           credentials: 'include',
@@ -338,7 +338,7 @@ export function ClassModal({
           {/* SIDEBAR DE NAVEGAÇÃO */}
           <div className="w-72 bg-[#004B87] p-8 flex flex-col text-white">
             <div className="flex items-center gap-3 mb-12">
-              <div className="h-10 w-10 bg-[#F5821F] rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/30">
+              <div className="h-10 w-10 bg-[#FDA803] rounded-xl flex items-center justify-center shadow-lg shadow-yellow-500/30">
                 <GraduationCap className="text-white h-6 w-6" />
               </div>
               <div>
@@ -360,13 +360,13 @@ export function ClassModal({
                   className={cn(
                     "w-full flex items-start gap-4 p-4 rounded-2xl transition-all duration-300 text-left group",
                     activeTab === tab.id 
-                      ? "bg-white/10 text-white ring-1 ring-[#F5821F]/30 shadow-xl" 
+                      ? "bg-white/10 text-white ring-1 ring-[#FDA803]/30 shadow-xl" 
                       : "text-blue-200/60 hover:text-white hover:bg-white/5"
                   )}
                 >
                   <div className={cn(
                     "p-2 rounded-lg transition-colors",
-                    activeTab === tab.id ? "bg-[#F5821F] text-white" : "bg-[#003A6B] text-blue-300 group-hover:bg-[#003A6B]/80"
+                    activeTab === tab.id ? "bg-[#FDA803] text-[#0B2B60]" : "bg-[#003A6B] text-blue-300 group-hover:bg-[#003A6B]/80"
                   )}>
                     <tab.icon className="h-5 w-5" />
                   </div>
@@ -378,8 +378,8 @@ export function ClassModal({
               ))}
             </nav>
 
-            <div className="mt-auto p-4 bg-[#F5821F]/10 border border-[#F5821F]/20 rounded-2xl">
-              <div className="flex items-center gap-2 mb-2 text-[#F5821F]">
+            <div className="mt-auto p-4 bg-[#FDA803]/10 border border-[#FDA803]/20 rounded-2xl">
+              <div className="flex items-center gap-2 mb-2 text-[#8A5E00]">
                 <Sparkles className="h-4 w-4" />
                 <span className="text-xs font-bold uppercase">Dica</span>
               </div>
@@ -399,7 +399,7 @@ export function ClassModal({
                 <div className="flex items-center gap-2 text-slate-400 text-sm mt-1">
                   <span>Gestão Acadêmica</span>
                   <ChevronRight className="h-3 w-3" />
-                  <span className="text-[#F5821F] font-medium">{activeTab.toUpperCase()}</span>
+                  <span className="text-[#8A5E00] font-medium">{activeTab.toUpperCase()}</span>
                 </div>
               </div>
               {!isCreating && permissions.canDelete && currentUserRole === 'admin' && (
@@ -434,14 +434,14 @@ export function ClassModal({
                               className={cn(
                                 "flex items-center p-4 rounded-2xl border-2 transition-all text-left",
                                 formData.curso === curso.id 
-                                  ? "border-[#F5821F] bg-orange-50 shadow-md ring-4 ring-[#F5821F]/10" 
-                                  : "border-white bg-white hover:border-[#F5821F]/50 shadow-sm",
+                                  ? "border-[#FDA803] bg-yellow-50 shadow-md ring-4 ring-[#FDA803]/10" 
+                                  : "border-white bg-white hover:border-[#FDA803]/50 shadow-sm",
                                 !permissions.canEdit && "opacity-50 cursor-not-allowed"
                               )}
                             >
                               <div className={cn(
                                 "h-10 w-10 rounded-xl flex items-center justify-center mr-4",
-                                formData.curso === curso.id ? "bg-[#F5821F] text-white" : "bg-slate-100 text-slate-400"
+                                formData.curso === curso.id ? "bg-[#FDA803] text-[#0B2B60]" : "bg-slate-100 text-slate-400"
                               )}>
                                 <BookOpen className="h-5 w-5" />
                               </div>
@@ -457,7 +457,7 @@ export function ClassModal({
                           <button
                             type="button"
                             onClick={() => setShowAllCursos(!showAllCursos)}
-                            className="w-full mt-3 px-4 py-2 rounded-lg border-2 border-slate-200 hover:border-[#F5821F] hover:bg-orange-50 text-sm font-medium text-slate-700 transition-all"
+                            className="w-full mt-3 px-4 py-2 rounded-lg border-2 border-slate-200 hover:border-[#FDA803] hover:bg-yellow-50 text-sm font-medium text-slate-700 transition-all"
                           >
                             {showAllCursos ? '▲ Mostrar menos' : `▼ Ver todos (${cursosDisponiveis.length} cursos)`}
                           </button>
@@ -477,11 +477,11 @@ export function ClassModal({
                     <div className="space-y-2">
                       <Label className="text-slate-600 font-semibold ml-1">Código Único</Label>
                       <div className="relative group">
-                        <Hash className="absolute left-4 top-3 h-4 w-4 text-[#F5821F] group-focus-within:text-[#F5821F] transition-colors" />
+                        <Hash className="absolute left-4 top-3 h-4 w-4 text-[#8A5E00] group-focus-within:text-[#8A5E00] transition-colors" />
                         <Input 
                           value={formData.code || ''} 
                           readOnly 
-                          className="pl-11 h-12 bg-orange-50 border-[#F5821F]/30 rounded-xl font-mono text-[#F5821F] font-bold focus:ring-[#F5821F]"
+                          className="pl-11 h-12 bg-yellow-50 border-[#FDA803]/30 rounded-xl font-mono text-[#8A5E00] font-bold focus:ring-[#FDA803]"
                         />
                       </div>
                     </div>
@@ -494,7 +494,7 @@ export function ClassModal({
                           disabled={!permissions.canEdit}
                           className={cn(
                             "flex-1 flex items-center justify-center gap-2 text-xs font-bold rounded-lg transition-all",
-                            formData.schedule === 'manha' ? "bg-gradient-to-r from-yellow-400 to-orange-400 shadow-md text-white" : "text-slate-500",
+                            formData.schedule === 'manha' ? "bg-gradient-to-r from-yellow-400 to-yellow-400 shadow-md text-white" : "text-slate-500",
                             !permissions.canEdit && "opacity-50 cursor-not-allowed"
                           )}
                         >
@@ -505,7 +505,7 @@ export function ClassModal({
                           disabled={!permissions.canEdit}
                           className={cn(
                             "flex-1 flex items-center justify-center gap-2 text-xs font-bold rounded-lg transition-all",
-                            formData.schedule === 'tarde' ? "bg-gradient-to-r from-orange-400 to-red-400 shadow-md text-white" : "text-slate-500",
+                            formData.schedule === 'tarde' ? "bg-gradient-to-r from-yellow-400 to-red-400 shadow-md text-white" : "text-slate-500",
                             !permissions.canEdit && "opacity-50 cursor-not-allowed"
                           )}
                         >
@@ -528,15 +528,15 @@ export function ClassModal({
 
                   {/* Nome Gerado */}
                   {formData.name && (
-                    <div className="bg-gradient-to-br from-orange-50 to-amber-50 border-2 border-[#F5821F]/30 rounded-2xl p-5">
+                    <div className="bg-gradient-to-br from-yellow-50 to-yellow-50 border-2 border-[#FDA803]/30 rounded-2xl p-5">
                       <div className="flex items-center justify-between mb-3">
-                        <Label className="text-[#F5821F] font-bold text-sm">
+                        <Label className="text-[#8A5E00] font-bold text-sm">
                           Nome da Turma {!nomeEditavel && '(Gerado Automaticamente)'}
                         </Label>
                         <button
                           type="button"
                           onClick={() => setNomeEditavel(!nomeEditavel)}
-                          className="text-xs text-[#F5821F] hover:text-[#E07318] flex items-center gap-1 hover:bg-orange-100 px-2 py-1 rounded transition-colors"
+                          className="text-xs text-[#8A5E00] hover:text-[#6E4A00] flex items-center gap-1 hover:bg-yellow-100 px-2 py-1 rounded transition-colors"
                         >
                           <Edit2 className="h-3 w-3" />
                           {nomeEditavel ? 'Auto' : 'Editar'}
@@ -548,7 +548,7 @@ export function ClassModal({
                           value={formData.name || ''}
                           onChange={(e) => handleInputChange('name', e.target.value)}
                           placeholder="Digite o nome personalizado da turma"
-                          className="text-sm font-semibold text-[#004B87] border-2 border-[#F5821F]/40 focus:border-[#F5821F]"
+                          className="text-sm font-semibold text-[#004B87] border-2 border-[#FDA803]/40 focus:border-[#FDA803]"
                           disabled={!permissions.canEdit}
                         />
                       ) : (
@@ -565,7 +565,7 @@ export function ClassModal({
                   <div className="grid grid-cols-2 gap-6">
                     <div className="p-6 bg-white rounded-3xl border border-slate-100 shadow-sm space-y-4">
                       <div className="flex items-center gap-3 mb-2">
-                        <div className="p-2 bg-[#F5821F]/10 text-[#F5821F] rounded-lg">
+                        <div className="p-2 bg-[#FDA803]/10 text-[#8A5E00] rounded-lg">
                           <Calendar className="h-5 w-5" />
                         </div>
                         <Label className="font-bold text-slate-700 leading-none">Início das Aulas</Label>
@@ -574,7 +574,7 @@ export function ClassModal({
                         type="date" 
                         value={formData.start_date || ''} 
                         onChange={(e) => handleInputChange('start_date', e.target.value)}
-                        className="border-slate-100 bg-slate-50/50 h-12 rounded-xl focus:ring-[#F5821F] focus:border-[#F5821F]"
+                        className="border-slate-100 bg-slate-50/50 h-12 rounded-xl focus:ring-[#FDA803] focus:border-[#FDA803]"
                         disabled={!permissions.canEdit}
                       />
                       {formErrors.start_date && (
@@ -603,7 +603,7 @@ export function ClassModal({
 
                     <div className="p-6 bg-white rounded-3xl border border-slate-100 shadow-sm space-y-4">
                       <div className="flex items-center gap-3 mb-2">
-                        <div className="p-2 bg-[#F5821F]/10 text-[#F5821F] rounded-lg">
+                        <div className="p-2 bg-[#FDA803]/10 text-[#8A5E00] rounded-lg">
                           <Users className="h-5 w-5" />
                         </div>
                         <Label className="font-bold text-slate-700 leading-none">Vagas Totais</Label>
@@ -617,7 +617,7 @@ export function ClassModal({
                           handleInputChange('capacity', val ? parseInt(val) : '');
                         }}
                         placeholder="30"
-                        className="border-slate-100 bg-slate-50/50 h-12 rounded-xl focus:ring-[#F5821F] focus:border-[#F5821F] text-lg font-semibold"
+                        className="border-slate-100 bg-slate-50/50 h-12 rounded-xl focus:ring-[#FDA803] focus:border-[#FDA803] text-lg font-semibold"
                         disabled={!permissions.canEdit}
                       />
                     </div>
@@ -644,7 +644,7 @@ export function ClassModal({
                   {currentUserRole === 'admin' && (
                     <div className="p-6 bg-white rounded-3xl border border-slate-100 shadow-sm space-y-4">
                       <div className="flex items-center gap-3 mb-2">
-                        <div className="p-2 bg-[#F5821F]/10 text-[#F5821F] rounded-lg">
+                        <div className="p-2 bg-[#FDA803]/10 text-[#8A5E00] rounded-lg">
                           <CheckCircle className="h-5 w-5" />
                         </div>
                         <Label className="font-bold text-slate-700 leading-none">Status da Turma</Label>
@@ -652,7 +652,7 @@ export function ClassModal({
                       <select
                         value={formData.status || 'active'}
                         onChange={(e) => handleInputChange('status', e.target.value)}
-                        className="w-full px-4 py-3 rounded-xl border border-slate-100 bg-slate-50/50 focus:ring-2 focus:ring-[#F5821F] focus:border-[#F5821F] outline-none appearance-none"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-100 bg-slate-50/50 focus:ring-2 focus:ring-[#FDA803] focus:border-[#FDA803] outline-none appearance-none"
                         disabled={!permissions.canEdit}
                       >
                         <option value="active">✅ Ativa</option>
@@ -662,9 +662,9 @@ export function ClassModal({
                     </div>
                   )}
 
-                  <div className="flex items-center gap-4 p-4 bg-amber-50 rounded-2xl border border-amber-100">
-                    <AlertCircle className="h-5 w-5 text-amber-500" />
-                    <p className="text-xs text-amber-700 leading-snug">
+                  <div className="flex items-center gap-4 p-4 bg-yellow-50 rounded-2xl border border-yellow-100">
+                    <AlertCircle className="h-5 w-5 text-yellow-500" />
+                    <p className="text-xs text-yellow-700 leading-snug">
                       As turmas são criadas com status <strong>Ativo</strong> por padrão. Certifique-se de validar as datas antes de publicar no portal do aluno.
                     </p>
                   </div>
@@ -690,7 +690,7 @@ export function ClassModal({
                       </div>
                       <Badge className={`${
                         formData.schedule === 'manha' ? 'bg-yellow-100 text-yellow-700 border-yellow-200' :
-                        formData.schedule === 'tarde' ? 'bg-orange-100 text-orange-700 border-orange-200' :
+                        formData.schedule === 'tarde' ? 'bg-yellow-100 text-yellow-700 border-yellow-200' :
                         'bg-indigo-100 text-indigo-700 border-indigo-200'
                       }`}>
                         {formData.schedule === 'manha' && <Sun className="h-3 w-3 mr-1" />}
@@ -777,7 +777,7 @@ export function ClassModal({
                                 onCheckedChange={() => handleToggleStudent(student.id)}
                                 onClick={(e) => e.stopPropagation()}
                               />
-                              <div className="h-10 w-10 bg-gradient-to-br from-[#F5821F] to-[#FF9933] rounded-lg flex items-center justify-center flex-shrink-0">
+                              <div className="h-10 w-10 bg-gradient-to-br from-[#FDA803] to-[#FFC24D] rounded-lg flex items-center justify-center flex-shrink-0">
                                 <span className="text-white font-bold">
                                   {student.nome?.charAt(0).toUpperCase() || '?'}
                                 </span>
@@ -812,12 +812,12 @@ export function ClassModal({
                   <div className="space-y-2">
                     <Label className="text-slate-600 font-semibold ml-1">Sala / Bloco</Label>
                     <div className="relative">
-                      <MapPin className="absolute left-4 top-3 h-4 w-4 text-[#F5821F]" />
+                      <MapPin className="absolute left-4 top-3 h-4 w-4 text-[#8A5E00]" />
                       <Input
                         placeholder="Ex: Bloco A - Sala 302"
                         value={formData.room || ''} 
                         onChange={(e) => handleInputChange('room', e.target.value)}
-                        className="pl-11 h-12 bg-white border-slate-200 rounded-xl focus:ring-[#F5821F] focus:border-[#F5821F]"
+                        className="pl-11 h-12 bg-white border-slate-200 rounded-xl focus:ring-[#FDA803] focus:border-[#FDA803]"
                         disabled={!permissions.canEdit}
                       />
                     </div>
@@ -827,7 +827,7 @@ export function ClassModal({
                     <Label className="text-slate-600 font-semibold ml-1">Descrição e Observações</Label>
                     <Textarea 
                       placeholder="Informações adicionais para os professores..."
-                      className="min-h-[150px] bg-white border-slate-200 rounded-2xl p-4 resize-none focus:ring-[#F5821F] focus:border-[#F5821F]"
+                      className="min-h-[150px] bg-white border-slate-200 rounded-2xl p-4 resize-none focus:ring-[#FDA803] focus:border-[#FDA803]"
                       value={formData.description || ''}
                       onChange={(e) => handleInputChange('description', e.target.value)}
                       disabled={!permissions.canEdit}
@@ -835,9 +835,9 @@ export function ClassModal({
                   </div>
 
                   {/* Resumo Final */}
-                  <div className="bg-gradient-to-br from-[#004B87]/5 to-[#F5821F]/5 border-2 border-[#004B87]/20 rounded-2xl p-6">
+                  <div className="bg-gradient-to-br from-[#004B87]/5 to-[#FDA803]/5 border-2 border-[#004B87]/20 rounded-2xl p-6">
                     <h3 className="text-sm font-bold text-[#004B87] mb-4 flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-[#F5821F]" />
+                      <Sparkles className="h-4 w-4 text-[#8A5E00]" />
                       Resumo da Turma
                     </h3>
                     <div className="space-y-3">
@@ -853,7 +853,7 @@ export function ClassModal({
                       </div>
                       <div className="flex justify-between items-center">
                         <span className="text-sm text-slate-600">Código:</span>
-                        <span className="text-sm font-mono font-semibold text-[#F5821F]">{formData.code || '-'}</span>
+                        <span className="text-sm font-mono font-semibold text-[#8A5E00]">{formData.code || '-'}</span>
                       </div>
                       <div className="flex justify-between items-center">
                         <span className="text-sm text-slate-600">Turno:</span>
@@ -865,7 +865,7 @@ export function ClassModal({
                       </div>
                       <div className="flex justify-between items-center">
                         <span className="text-sm text-slate-600">Capacidade:</span>
-                        <span className="text-sm font-semibold text-[#F5821F]">{formData.capacity} estudantes</span>
+                        <span className="text-sm font-semibold text-[#8A5E00]">{formData.capacity} estudantes</span>
                       </div>
                       <div className="flex justify-between items-center">
                         <span className="text-sm text-slate-600">Duração:</span>
@@ -910,7 +910,7 @@ export function ClassModal({
                         {permissions.canAdd && formData.curso && (
                           <Button 
                             size="sm"
-                            className="bg-[#F5821F] hover:bg-[#E07318] text-white shadow-lg"
+                            className="bg-[#FDA803] hover:bg-[#E89A00] text-[#0B2B60] shadow-lg"
                             onClick={() => setShowSelectStudentModal(true)}
                           >
                             <UserPlus className="h-4 w-4 mr-2" />
@@ -920,14 +920,14 @@ export function ClassModal({
                       </div>
                       
                       <div className="flex items-center gap-3">
-                        <div className="h-12 w-12 bg-gradient-to-br from-[#F5821F] to-[#FF9933] rounded-lg flex items-center justify-center shadow-md">
+                        <div className="h-12 w-12 bg-gradient-to-br from-[#FDA803] to-[#FFC24D] rounded-lg flex items-center justify-center shadow-md">
                           <Users className="h-6 w-6 text-white" />
                         </div>
                         <div className="flex-1">
                           <p className="text-2xl font-bold text-[#004B87]">{formData.students || 0}/{formData.capacity || 0}</p>
-                          <div className="w-full bg-orange-100 h-2 rounded-full mt-1">
+                          <div className="w-full bg-yellow-100 h-2 rounded-full mt-1">
                             <div 
-                              className="bg-[#F5821F] h-2 rounded-full transition-all"
+                              className="bg-[#FDA803] h-2 rounded-full transition-all"
                               style={{ width: `${((formData.students || 0) / (formData.capacity || 1)) * 100}%` }}
                             />
                           </div>
@@ -949,7 +949,7 @@ export function ClassModal({
                 {activeTab !== 'details' ? (
                   <Button
                     onClick={validateAndNext}
-                    className="bg-[#F5821F] text-white hover:bg-[#E07318] px-8 h-12 rounded-xl flex gap-2 font-bold transition-all active:scale-95 shadow-lg shadow-orange-200"
+                    className="bg-[#FDA803] text-[#0B2B60] hover:bg-[#E89A00] px-8 h-12 rounded-xl flex gap-2 font-bold transition-all active:scale-95 shadow-lg shadow-yellow-200"
                   >
                     Próximo Passo <ChevronRight className="h-4 w-4" />
                   </Button>
@@ -957,7 +957,7 @@ export function ClassModal({
                   permissions.canEdit && (
                       <Button
                         onClick={() => handleSave(false)}
-                        className="bg-[#F5821F] text-white hover:bg-[#E07318] px-10 h-12 rounded-xl flex gap-2 font-bold transition-all active:scale-95 shadow-xl shadow-orange-500/30"
+                        className="bg-[#FDA803] text-[#0B2B60] hover:bg-[#E89A00] px-10 h-12 rounded-xl flex gap-2 font-bold transition-all active:scale-95 shadow-xl shadow-yellow-500/30"
                       >
                         <CheckCircle2 className="h-4 w-4" /> {isCreating ? 'Criar Turma' : 'Salvar'}
                       </Button>

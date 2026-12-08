@@ -2,13 +2,22 @@
 // VERSÃO PROFISSIONAL - Cores ISAC
 
 import { Button } from "@/components/ui/button";
-import { LogOut, Bell } from "lucide-react";
+import { LogOut, Bell, ChevronDown, MessageCircle } from "lucide-react";
 import { AdminView, menuItems } from "./AdminSidebar";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 
 interface AdminTopBarProps {
   activeView: AdminView;
   displayName: string;
   onLogout: () => Promise<void>;
+  onSendMessage?: () => void;
   userRole?: string;
 }
 
@@ -23,6 +32,7 @@ export function AdminTopBar({
   activeView,
   displayName,
   onLogout,
+  onSendMessage,
   userRole
 }: AdminTopBarProps) {
   const currentMenuItem = menuItems.find(m => m.id === activeView);
@@ -37,7 +47,7 @@ export function AdminTopBar({
         <div className="flex items-center gap-4">
           {/* Ícone da Página */}
           {Icon && (
-            <div className="h-11 w-11 bg-gradient-to-br from-[#F5821F] to-[#FF9933] rounded-xl flex items-center justify-center shadow-md">
+            <div className="h-11 w-11 bg-gradient-to-br from-[#FDA803] to-[#FFC24D] rounded-xl flex items-center justify-center shadow-md">
               <Icon className="h-6 w-6 text-white" />
             </div>
           )}
@@ -79,30 +89,55 @@ export function AdminTopBar({
             <span className="text-xs text-emerald-700 font-semibold">Online</span>
           </div>
 
-          {/* User Card com cores ISAC */}
-          <div className="flex items-center gap-3 px-3 py-1.5 bg-gradient-to-r from-[#004B87]/5 to-[#F5821F]/5 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-all">
-            {/* Avatar com gradiente ISAC */}
-            <div className="h-8 w-8 bg-gradient-to-br from-[#004B87] to-[#F5821F] rounded-full flex items-center justify-center font-bold text-white shadow-md flex-shrink-0 ring-2 ring-white text-sm">
-              {displayName.charAt(0).toUpperCase()}
-            </div>
-            
-            {/* Info do usuário */}
-            <div className="flex flex-col">
-              <span className="text-sm font-bold text-[#004B87] leading-tight">{displayName}</span>
-              <span className="text-xs text-slate-500 font-medium leading-tight">{roleLabelMap[userRole || 'admin'] || 'Admin'}</span>
-            </div>
+          {/* User Card com dropdown de opções */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="flex items-center gap-3 pl-2 pr-3 py-1.5 bg-gradient-to-r from-[#004B87]/5 to-[#FDA803]/5 rounded-xl border border-slate-200 shadow-sm hover:shadow-md hover:border-[#FDA803]/60 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#004B87]/40"
+                title="Opções da conta"
+              >
+                {/* Avatar com gradiente ISAC */}
+                <div className="h-8 w-8 bg-gradient-to-br from-[#004B87] to-[#FDA803] rounded-full flex items-center justify-center font-bold text-white shadow-md flex-shrink-0 ring-2 ring-white text-sm">
+                  {displayName.charAt(0).toUpperCase()}
+                </div>
 
-            {/* Logout Button */}
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onLogout}
-              className="h-7 w-7 text-slate-400 hover:text-white hover:bg-red-500 rounded-lg transition-all ml-1"
-              title="Sair do Sistema"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-            </Button>
-          </div>
+                {/* Info do usuário */}
+                <div className="flex flex-col items-start text-left">
+                  <span className="text-sm font-bold text-[#004B87] leading-tight">{displayName}</span>
+                  <span className="text-xs text-slate-500 font-medium leading-tight">{roleLabelMap[userRole || 'admin'] || 'Admin'}</span>
+                </div>
+
+                <ChevronDown className="h-4 w-4 text-slate-400 ml-1" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-60">
+              <DropdownMenuLabel className="py-3">
+                <div className="flex flex-col">
+                  <span className="text-sm font-bold text-[#004B87]">{displayName}</span>
+                  <span className="text-xs text-slate-500 font-medium">{roleLabelMap[userRole || 'admin'] || 'Admin'}</span>
+                </div>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {onSendMessage && (
+                <DropdownMenuItem
+                  onSelect={() => onSendMessage()}
+                  className="gap-2 cursor-pointer text-slate-700 focus:bg-[#FDA803]/15 focus:text-[#0B2B60]"
+                >
+                  <MessageCircle className="h-4 w-4 text-[#004B87]" />
+                  Enviar Mensagem
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onSelect={() => { void onLogout(); }}
+                className="gap-2 cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50"
+              >
+                <LogOut className="h-4 w-4" />
+                Sair do Sistema
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>

@@ -114,7 +114,7 @@ export function StudentList({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <PageHeader className="from-blue-50/60 via-slate-50 to-orange-50/40 rounded-xl p-6 shadow-sm">
+      <PageHeader className="from-blue-50/60 via-slate-50 to-yellow-50/40 rounded-xl p-6 shadow-sm">
         <div>
           <PageHeaderTitle className="text-2xl gap-0">
             {currentUserRole === 'teacher' ? 'Meus Estudantes' : 'Estudantes'}
@@ -197,7 +197,7 @@ export function StudentList({
               variant="ghost"
               size="sm"
               onClick={clearAllFilters}
-              className="text-[#F5821F] hover:text-[#004B87] ml-auto h-10"
+              className="text-[#8A5E00] hover:text-[#004B87] ml-auto h-10"
             >
               <X className="h-4 w-4 mr-1" />
               Limpar
@@ -217,7 +217,7 @@ export function StudentList({
               <Button
                 onClick={onAddStudent}
                 variant="outline"
-                className="border-2 border-[#F5821F] text-[#F5821F] hover:bg-[#F5821F] hover:text-white"
+                className="border-2 border-[#FDA803] text-[#8A5E00] hover:bg-[#FDA803] hover:text-[#0B2B60]"
               >
                 <UserPlus className="h-4 w-4 mr-2" />
                 Adicionar Primeiro Estudante
@@ -330,7 +330,7 @@ export function StudentList({
                       <Button
                         variant="outline"
                         size="sm"
-                        className="flex-1 h-9 text-xs border-2 border-[#F5821F]/30 text-[#F5821F] hover:bg-[#F5821F] hover:text-white hover:border-[#F5821F] transition-all font-semibold rounded-xl"
+                        className="flex-1 h-9 text-xs border-2 border-[#FDA803]/30 text-[#8A5E00] hover:bg-[#FDA803] hover:text-[#0B2B60] hover:border-[#FDA803] transition-all font-semibold rounded-xl"
                         onClick={() => onEditStudent(student)}
                       >
                         <Edit className="h-3.5 w-3.5 mr-1.5" />
@@ -450,7 +450,7 @@ export function StudentList({
                       {permissions.canEdit && onEditStudent && (
                         <button
                           onClick={() => onEditStudent(student)}
-                          className="flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-orange-50 text-[#F5821F] hover:bg-orange-100 border border-orange-200 hover:border-orange-300 transition-all text-xs font-medium"
+                          className="flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-yellow-50 text-[#8A5E00] hover:bg-yellow-100 border border-yellow-200 hover:border-yellow-300 transition-all text-xs font-medium"
                           title="Editar estudante"
                         >
                           <Edit className="h-3.5 w-3.5" />

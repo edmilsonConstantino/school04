@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MessageCircle, Send, Bot, User } from "lucide-react";
+import { Send, Bot, User } from "lucide-react";
 
 interface Message {
   id: string;
@@ -37,11 +37,16 @@ export function ChatIA() {
     setInputMessage("");
 
     try {
+      const apiKey = import.meta.env.VITE_DEEPSEEK_API_KEY;
+      if (!apiKey) {
+        throw new Error("VITE_DEEPSEEK_API_KEY não definida");
+      }
+
       const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer sk-2950136b937540f8befc698456b111dd'
+          'Authorization': `Bearer ${apiKey}`
         },
         body: JSON.stringify({
           model: 'deepseek-chat',
@@ -83,15 +88,9 @@ export function ChatIA() {
   };
 
   return (
-    <div className="flex flex-col h-[600px] max-w-4xl mx-auto">
-      <Card className="flex-1 flex flex-col">
-        <CardHeader className="bg-gradient-primary text-primary-foreground">
-          <CardTitle className="flex items-center gap-2">
-            <MessageCircle className="h-5 w-5" />
-            Chat IA - Assistente de Inglês
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex-1 flex flex-col p-0">
+    <div className="flex h-full min-h-0 w-full flex-col">
+      <Card className="flex h-full min-h-0 flex-1 flex-col rounded-none border-0 bg-transparent shadow-none">
+        <CardContent className="flex min-h-0 flex-1 flex-col p-0">
           <ScrollArea className="flex-1 p-4">
             <div className="space-y-4">
               {messages.map((message) => (
@@ -103,16 +102,16 @@ export function ChatIA() {
                 >
                   <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
                     message.isUser 
-                      ? "bg-primary text-primary-foreground" 
-                      : "bg-accent text-accent-foreground"
+                      ? "bg-[#023F96] text-white" 
+                      : "bg-[#FDA803] text-[#001F5E]"
                   }`}>
                     {message.isUser ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
                   </div>
                   <div className={`max-w-[80%] ${message.isUser ? "text-right" : ""}`}>
                     <div className={`rounded-lg p-3 ${
                       message.isUser
-                        ? "bg-primary text-primary-foreground ml-auto"
-                        : "bg-muted"
+                        ? "bg-[#023F96] text-white ml-auto"
+                        : "bg-slate-100 text-slate-800"
                     }`}>
                       <p className="text-sm">{message.content}</p>
                     </div>
@@ -124,15 +123,21 @@ export function ChatIA() {
               ))}
             </div>
           </ScrollArea>
-          <div className="border-t p-4">
+          <div className="border-t border-slate-200 bg-white p-3">
             <div className="flex gap-2">
               <Input
                 placeholder="Digite sua mensagem em inglês..."
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
                 onKeyPress={(e) => e.key === "Enter" && sendMessage()}
+                className="border-slate-200 focus-visible:ring-[#FDA803]"
               />
-              <Button onClick={sendMessage} size="icon">
+              <Button
+                onClick={sendMessage}
+                size="icon"
+                aria-label="Enviar mensagem"
+                className="bg-[#023F96] text-white hover:bg-[#001F5E]"
+              >
                 <Send className="h-4 w-4" />
               </Button>
             </div>

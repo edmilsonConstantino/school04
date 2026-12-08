@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import {
   Users, BookOpen, DollarSign, UserPlus, GraduationCap,
   LogOut, Shield, BarChart3, AlertTriangle, TrendingUp,
-  FileText, MessageCircle, Copy, Key, CheckCircle
+  FileText, Copy, Key, CheckCircle
 } from "lucide-react";
 
 // Import dos componentes compartilhados
@@ -564,8 +564,8 @@ const handleSaveRegistration = async (registrationData: any) => {
       // ✅ GERAR PLANO DE PAGAMENTOS AUTOMATICAMENTE
       if (result && result.id) {
         try {
-          const token = localStorage.getItem('auth_token');
-          const API_URL = import.meta.env.VITE_API_URL || 'http://localhost/api-login/api';
+          const token = localStorage.getItem('access_token');
+          const API_URL = import.meta.env.VITE_API_URL || '/api-login/api';
 
           const planResponse = await fetch(`${API_URL}/student-payment-plans/generate.php`, {
             method: 'POST',
@@ -1061,6 +1061,7 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
   activeView={activeView}
   displayName={displayName}
   userRole={user?.role}
+  onSendMessage={() => setShowChatModal(true)}
   onLogout={async () => {
     try {
       await logout();
@@ -1103,7 +1104,7 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
                     <Users className="h-4 w-4 mr-2" />
                     Adicionar Docente
                   </Button>
-                  <Button variant="outline" className="w-full justify-start h-12 border-2 hover:border-orange-500 hover:bg-orange-50" onClick={handleCreateClass}>
+                  <Button variant="outline" className="w-full justify-start h-12 border-2 hover:border-[#FDA803] hover:bg-yellow-50" onClick={handleCreateClass}>
                     <BookOpen className="h-4 w-4 mr-2" />
                     Criar Turma
                   </Button>
@@ -1461,6 +1462,10 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
       onClose={() => setGeneralSettingsModal(false)}
       onSave={handleSaveSettings}
       currentSettings={settings}
+      onSendMessage={() => {
+        setGeneralSettingsModal(false);
+        setShowChatModal(true);
+      }}
     />
 
     <SelectStudentModal
@@ -1503,15 +1508,6 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
       />
     )}
 
-    {/* FLOATING CHAT BUTTON */}
-    <GradientButton
-      onClick={() => setShowChatModal(true)}
-      className="fixed bottom-6 right-6 h-16 w-16 rounded-full shadow-2xl hover:scale-110 active:scale-95 z-50"
-      title="Mensagens"
-    >
-      <MessageCircle className="h-7 w-7" />
-    </GradientButton>
-
     {/* CHAT MODAL */}
     {showChatModal && (
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -1522,7 +1518,7 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
           </p>
 
           <textarea
-            className="w-full h-40 p-4 border-2 border-slate-200 rounded-xl focus:border-[#F5821F] focus:outline-none resize-none mb-4 text-sm"
+            className="w-full h-40 p-4 border-2 border-slate-200 rounded-xl focus:border-[#FDA803] focus:outline-none resize-none mb-4 text-sm"
             placeholder="Digite sua mensagem aqui..."
             value={chatMessage}
             onChange={(e) => setChatMessage(e.target.value)}
@@ -1592,7 +1588,7 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
                       navigator.clipboard.writeText(createdCredentials.username);
                       toast.success('Username copiado!');
                     }}
-                    className="text-xs text-[#F5821F] hover:text-[#004B87] flex items-center gap-1 font-medium"
+                    className="text-xs text-[#8A5E00] hover:text-[#004B87] flex items-center gap-1 font-medium"
                   >
                     <Copy className="h-3 w-3" />
                     Copiar
@@ -1614,7 +1610,7 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
                       navigator.clipboard.writeText(createdCredentials.password);
                       toast.success('Senha copiada!');
                     }}
-                    className="text-xs text-[#F5821F] hover:text-[#004B87] flex items-center gap-1 font-medium"
+                    className="text-xs text-[#8A5E00] hover:text-[#004B87] flex items-center gap-1 font-medium"
                   >
                     <Copy className="h-3 w-3" />
                     Copiar
@@ -1626,8 +1622,8 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
               </div>
             </div>
 
-            <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl">
-              <p className="text-xs text-amber-700 font-medium">
+            <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-xl">
+              <p className="text-xs text-yellow-700 font-medium">
                 Guarde estas credenciais em local seguro. A senha não poderá ser visualizada novamente após fechar esta janela.
               </p>
             </div>
@@ -1649,7 +1645,7 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
             </Button>
             <Button
               onClick={() => setCreatedCredentials(prev => ({ ...prev, isOpen: false }))}
-              className="bg-gradient-to-r from-[#F5821F] to-[#FF9933] text-white"
+              className="bg-gradient-to-r from-[#FDA803] to-[#FFC24D] text-[#0B2B60]"
             >
               Fechar
             </Button>
