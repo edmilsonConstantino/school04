@@ -1,6 +1,6 @@
-// Acesso ao Postgres (Neon / Vercel Postgres).
-// Usa a connection string pooler em DATABASE_URL ou POSTGRES_URL.
+// Acesso ao Postgres (Neon / Vercel Postgres) com fallback automático em memória quando a BD está indisponível.
 import pg from 'pg';
+import { mockExecute } from './mockDb';
 
 const { Pool, types } = pg;
 
@@ -13,9 +13,15 @@ types.setTypeParser(1114, (v) => (v ? `${v.replace(' ', 'T')}Z` : null));
 types.setTypeParser(1184, (v) => (v ? new Date(v).toISOString() : null));
 
 const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+const isPlaceholderUrl =
+  !connectionString ||
+  /@host(?::|\/|$)/i.test(connectionString) ||
+  /user:pass@host/i.test(connectionString);
 
-if (!connectionString) {
-  console.warn('[db] DATABASE_URL/POSTGRES_URL ausente — as rotas de dados vão falhar.');
+let useMock = isPlaceholderUrl;
+
+if (useMock) {
+  console.warn('[db] DATABASE_URL ausente ou placeholder — a usar base de dados em memória (modo demo).');
 }
 
 const needsSsl =
@@ -24,23 +30,46 @@ const needsSsl =
     /neon\.tech/.test(connectionString) ||
     process.env.PGSSL === 'true');
 
-export const pool = new Pool({
-  connectionString,
-  ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
-  max: Number(process.env.PG_POOL_MAX || 3),
-  idleTimeoutMillis: 10_000,
-});
+export const pool = useMock
+  ? (null as unknown as pg.Pool)
+  : new Pool({
+      connectionString,
+      ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
+      max: Number(process.env.PG_POOL_MAX || 3),
+      idleTimeoutMillis: 10_000,
+      connectionTimeoutMillis: 2_500,
+    });
 
-pool.on('error', (err) => console.error('[db] pool error', err));
+if (pool) {
+  pool.on('error', (err) => console.error('[db] pool error', err));
+}
+
+function isConnectivityError(err: unknown): boolean {
+  const code = (err as { code?: string })?.code || '';
+  const msg = (err as { message?: string })?.message || '';
+  return (
+    ['EAI_AGAIN', 'ENOTFOUND', 'ECONNREFUSED', 'ETIMEDOUT', 'ECONNRESET', '57P01'].includes(code) ||
+    /EAI_AGAIN|ENOTFOUND|ECONNREFUSED|timeout|Connection terminated/i.test(msg)
+  );
+}
 
 export async function query<T = any>(text: string, params: any[] = []): Promise<T[]> {
-  if (!connectionString) {
-    throw new Error(
-      'Base de dados não configurada: defina DATABASE_URL (Neon/Vercel Postgres) e reinicie o servidor.'
-    );
+  if (useMock || !pool) {
+    const result = await mockExecute(text, params);
+    return result.rows as T[];
   }
-  const result = await pool.query(text, params);
-  return result.rows as T[];
+  try {
+    const result = await pool.query(text, params);
+    return result.rows as T[];
+  } catch (err) {
+    if (isConnectivityError(err)) {
+      useMock = true;
+      console.warn('[db] Postgres inacessível — a alternar para base de dados em memória (modo demo).');
+      const result = await mockExecute(text, params);
+      return result.rows as T[];
+    }
+    throw err;
+  }
 }
 
 export async function one<T = any>(text: string, params: any[] = []): Promise<T | null> {
@@ -49,7 +78,26 @@ export async function one<T = any>(text: string, params: any[] = []): Promise<T 
 }
 
 export async function tx<T>(fn: (client: pg.PoolClient) => Promise<T>): Promise<T> {
-  const client = await pool.connect();
+  if (useMock || !pool) {
+    const mockClient = {
+      query: async (text: string, params: any[] = []) => mockExecute(text, params),
+    } as unknown as pg.PoolClient;
+    return fn(mockClient);
+  }
+  let client: pg.PoolClient;
+  try {
+    client = await pool.connect();
+  } catch (err) {
+    if (isConnectivityError(err)) {
+      useMock = true;
+      console.warn('[db] Postgres inacessível — a alternar para base de dados em memória (modo demo).');
+      const mockClient = {
+        query: async (text: string, params: any[] = []) => mockExecute(text, params),
+      } as unknown as pg.PoolClient;
+      return fn(mockClient);
+    }
+    throw err;
+  }
   try {
     await client.query('BEGIN');
     const result = await fn(client);
@@ -64,8 +112,9 @@ export async function tx<T>(fn: (client: pg.PoolClient) => Promise<T>): Promise<
 }
 
 export async function isDbReady(): Promise<boolean> {
+  if (useMock || !pool) return false;
   try {
-    await query('SELECT 1');
+    await pool.query('SELECT 1');
     return true;
   } catch {
     return false;

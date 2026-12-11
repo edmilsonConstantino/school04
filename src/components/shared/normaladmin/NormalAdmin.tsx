@@ -16,8 +16,8 @@ import { AccentStatCard } from "@/components/ui/stat-card";
 import { GradientButton } from "@/components/ui/gradient-button";
 import { RegistrationStudentModal } from "../reusable/RegistrationStudentModal";
 import {
-  Users, BookOpen, DollarSign, UserPlus, GraduationCap,
-  BarChart3, AlertTriangle, TrendingUp, FileText, Shield
+  Users, BookOpen, UserPlus, GraduationCap,
+  BarChart3, FileText, CheckCircle2, Clock
 } from "lucide-react";
 
 // Import dos componentes compartilhados
@@ -38,7 +38,9 @@ import { StudentProfileModal } from "../../Students/StudentProfileModal";
 import CourseProfileModal from '@/components/Courses/CourseProfileModal';
 import { CourseList } from "../superadmin/CourseList";
 import { RegistrationList, Registration } from "../reusable/RegistrationList";
-import { UsersList, SystemUser } from "@/components/Users/UsersList";
+import type { SystemUser } from "@/components/Users/UsersList";
+import { AdministrationHub } from "../../Admin/AdministrationHub";
+import userService from "@/services/userService";
 import { GradesList, Grade } from "../GradesList";
 import { LaunchGradesModal } from "../LaunchGradesModal";
 import { LevelTransitionPanel } from "../LevelTransitionPanel";
@@ -60,7 +62,7 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
   const logout = useAuthStore((s) => s.logout);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const checkAuth = useAuthStore((s) => s.checkAuth);
-  const displayName = user ? user.nome : 'Academic Admin';
+  const displayName = user ? (user.nome || user.username || 'Utilizador') : 'Utilizador';
 
   // Estados de navegação
   const [activeView, setActiveView] = useState<AdminView>('dashboard');
@@ -168,15 +170,32 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
     }
   }, [isAuthenticated]);
 
-  // Carregar dados de usuários
+  // Carregar dados reais de utilizadores (base demo/API)
+  const loadUsers = useCallback(async () => {
+    try {
+      const apiUsers = await userService.getAll();
+      const mapped: SystemUser[] = apiUsers.map(u => ({
+        id: u.id,
+        name: u.nome,
+        email: u.email || undefined,
+        username: u.username || undefined,
+        role: u.role,
+        status: u.status,
+        createdAt: u.created_at,
+        lastLogin: u.last_login || undefined,
+        avatar: u.avatar || undefined,
+        sourceTable: u.source_table,
+      }));
+      setSystemUsers(mapped);
+    } catch (error) {
+      console.error('Erro ao carregar usuários:', error);
+    }
+  }, []);
+
   useEffect(() => {
     if (!isAuthenticated) return;
-    const mockUsers: SystemUser[] = [
-      { id: 1, name: "Admin Bright Minds", email: "admin@isac.ac.mz", role: "admin", status: "active", createdAt: "2024-01-15", lastLogin: "2025-01-25" },
-      { id: 2, name: "João Silva", email: "joao.silva@isac.ac.mz", role: "teacher", status: "active", createdAt: "2024-02-20", lastLogin: "2025-01-24", phone: "+258 84 123 4567" },
-    ];
-    setSystemUsers(mockUsers);
-  }, [isAuthenticated]);
+    loadUsers();
+  }, [isAuthenticated, loadUsers]);
 
   // Carregar dados da API
   useEffect(() => {
@@ -420,16 +439,17 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
     canSendEmails: true
   };
 
-  const paymentSummary = getPaymentSummary();
-
-  const stats = {
+  const academicStats = {
     totalStudents: students.length,
+    activeStudents: students.filter((s) => s.status === 'active').length,
     totalTeachers: teacherStats.length,
+    activeTeachers: teacherStats.filter((t) => t.status === 'active').length,
     totalClasses: classes.length,
-    totalRevenue: paymentSummary.totalRevenue,
-    pendingPayments: paymentSummary.totalPending + paymentSummary.totalOverdue,
-    studentsInDebt: paymentSummary.studentsInDebt,
-    collectionRate: paymentSummary.collectionRate
+    activeClasses: classes.filter((c) => c.status === 'active' || (c as unknown as { status?: string }).status === 'ativo').length,
+    totalCourses: courses.length,
+    activeCourses: courses.filter((c) => c.status === 'ativo' || (c as unknown as { status?: string }).status === 'active').length,
+    totalRegistrations: registrations.length,
+    activeRegistrations: registrations.filter((r) => r.status === 'active').length,
   };
 
   // ========== HANDLERS ==========
@@ -833,8 +853,8 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
         setActiveView={setActiveView}
         isSidebarOpen={isSidebarOpen}
         setIsSidebarOpen={setIsSidebarOpen}
-        onOpenSettings={() => setGeneralSettingsModal(true)}
-        userName={user?.nome}
+        onOpenSettings={() => setActiveView('settings')}
+        userName={displayName}
         userEmail={user?.email}
       />
 
@@ -845,6 +865,8 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
           displayName={displayName}
           userRole={user?.role}
           onSendMessage={() => setShowChatModal(true)}
+          onOpenSettings={() => setActiveView('settings')}
+          onOpenAudit={() => setActiveView('users')}
           onLogout={async () => {
             try {
               await logout();
@@ -859,16 +881,12 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
         <div className="p-8">
           <Tabs value={activeView} onValueChange={(v) => setActiveView(v as any)} className="space-y-6">
             <TabsContent value="dashboard" className="space-y-6 mt-0">
-              {/* Stats Grid */}
+              {/* Academic Stats Grid (sem dados financeiros ou contagem de utilizadores) */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <AccentStatCard icon={GraduationCap} label="Estudantes" value={stats.totalStudents} subtitle="Total matriculados" color="blue" />
-                <AccentStatCard icon={Users} label="Docentes" value={stats.totalTeachers} subtitle="Total de professores" color="purple" />
-                <AccentStatCard icon={BookOpen} label="Turmas" value={stats.totalClasses} subtitle="Total de turmas" color="orange" />
-                <AccentStatCard icon={FileText} label="Matrículas" value={registrations.length} subtitle="Matrículas ativas" color="cyan" />
-                <AccentStatCard icon={DollarSign} label="Receita Total" value={formatCurrency(stats.totalRevenue)} subtitle="Arrecadado" color="green" />
-                <AccentStatCard icon={AlertTriangle} label="Em Débito" value={stats.studentsInDebt} subtitle="Estudantes devendo" color="red" />
-                <AccentStatCard icon={Shield} label="Usuários" value={systemUsers.length} subtitle="Total no sistema" color="pink" />
-                <AccentStatCard icon={BarChart3} label="Taxa de Aprovação" value="87%" subtitle="Média geral" color="indigo" />
+                <AccentStatCard icon={GraduationCap} label="Estudantes" value={academicStats.totalStudents} subtitle="Total matriculados" color="blue" />
+                <AccentStatCard icon={Users} label="Docentes" value={academicStats.totalTeachers} subtitle="Corpo docente" color="purple" />
+                <AccentStatCard icon={BookOpen} label="Turmas" value={academicStats.totalClasses} subtitle="Total de turmas" color="orange" />
+                <AccentStatCard icon={FileText} label="Matrículas" value={academicStats.totalRegistrations} subtitle="Matrículas registadas" color="cyan" />
               </div>
 
               {/* Quick Actions */}
@@ -898,32 +916,32 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
                 </CardContent>
               </Card>
 
-              {/* Financial Summary */}
+              {/* Academic Summary (substitui Resumo Financeiro / Estatísticas Financeiras) */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <Card className="shadow-lg">
                   <CardHeader>
                     <CardTitle className="text-lg flex items-center gap-2">
-                      <DollarSign className="h-5 w-5 text-green-600" />
-                      Resumo Financeiro
+                      <GraduationCap className="h-5 w-5 text-[#004B87]" />
+                      Resumo Académico
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
-                      <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
-                        <span className="text-sm font-medium text-slate-700">Receita Total</span>
-                        <span className="font-bold text-green-600">{formatCurrency(paymentSummary.totalRevenue)}</span>
-                      </div>
-                      <div className="flex justify-between items-center p-3 bg-yellow-50 rounded-lg">
-                        <span className="text-sm font-medium text-slate-700">Pendente</span>
-                        <span className="font-bold text-yellow-600">{formatCurrency(paymentSummary.totalPending)}</span>
-                      </div>
-                      <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
-                        <span className="text-sm font-medium text-slate-700">Em Atraso</span>
-                        <span className="font-bold text-red-600">{formatCurrency(paymentSummary.totalOverdue)}</span>
-                      </div>
                       <div className="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
-                        <span className="text-sm font-medium text-slate-700">Antecipado</span>
-                        <span className="font-bold text-blue-600">{formatCurrency(paymentSummary.totalAdvance)}</span>
+                        <span className="text-sm font-medium text-slate-700">Estudantes Activos</span>
+                        <span className="font-bold text-[#004B87] tabular-nums">{academicStats.activeStudents}</span>
+                      </div>
+                      <div className="flex justify-between items-center p-3 bg-emerald-50 rounded-lg">
+                        <span className="text-sm font-medium text-slate-700">Matrículas Activas</span>
+                        <span className="font-bold text-emerald-700 tabular-nums">{academicStats.activeRegistrations}</span>
+                      </div>
+                      <div className="flex justify-between items-center p-3 bg-amber-50 rounded-lg">
+                        <span className="text-sm font-medium text-slate-700">Turmas Activas</span>
+                        <span className="font-bold text-amber-700 tabular-nums">{academicStats.activeClasses}</span>
+                      </div>
+                      <div className="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
+                        <span className="text-sm font-medium text-slate-700">Cursos Disponíveis</span>
+                        <span className="font-bold text-purple-700 tabular-nums">{academicStats.totalCourses}</span>
                       </div>
                     </div>
                   </CardContent>
@@ -932,27 +950,34 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
                 <Card className="shadow-lg">
                   <CardHeader>
                     <CardTitle className="text-lg flex items-center gap-2">
-                      <TrendingUp className="h-5 w-5 text-blue-600" />
-                      Estatísticas
+                      <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                      Indicadores Pedagógicos
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
+                      <div className="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
+                        <span className="text-sm font-medium text-slate-700">Docentes Activos</span>
+                        <span className="font-bold text-slate-800 tabular-nums">{academicStats.activeTeachers}</span>
+                      </div>
                       <div className="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
-                        <span className="text-sm font-medium text-slate-700">Receita Média Mensal</span>
-                        <span className="font-bold text-blue-600">{formatCurrency(paymentSummary.averageMonthlyRevenue)}</span>
+                        <span className="text-sm font-medium text-slate-700">Cursos Activos</span>
+                        <span className="font-bold text-[#004B87] tabular-nums">{academicStats.activeCourses}</span>
                       </div>
-                      <div className="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
-                        <span className="text-sm font-medium text-slate-700">Estudantes com Crédito</span>
-                        <span className="font-bold text-purple-600">{paymentSummary.studentsWithAdvance}</span>
+                      <div className="flex justify-between items-center p-3 bg-cyan-50 rounded-lg">
+                        <span className="text-sm font-medium text-slate-700">Média Estudantes / Turma</span>
+                        <span className="font-bold text-cyan-700 tabular-nums">
+                          {academicStats.totalClasses > 0
+                            ? (academicStats.totalStudents / academicStats.totalClasses).toFixed(1)
+                            : '0.0'}
+                        </span>
                       </div>
-                      <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
-                        <span className="text-sm font-medium text-slate-700">Estudantes em Débito</span>
-                        <span className="font-bold text-red-600">{paymentSummary.studentsInDebt}</span>
-                      </div>
-                      <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg">
-                        <span className="text-sm font-medium text-slate-700">Taxa de Cobrança</span>
-                        <span className="font-bold text-green-600">{paymentSummary.collectionRate.toFixed(1)}%</span>
+                      <div className="flex justify-between items-center p-3 bg-indigo-50 rounded-lg">
+                        <span className="text-sm font-medium text-slate-700 flex items-center gap-1.5">
+                          <Clock className="h-4 w-4 text-indigo-600" />
+                          Ano Lectivo Corrente
+                        </span>
+                        <span className="font-bold text-indigo-700 tabular-nums">{new Date().getFullYear()}</span>
                       </div>
                     </div>
                   </CardContent>
@@ -1045,37 +1070,36 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
             </TabsContent>
 
             <TabsContent value="users" className="mt-0">
-              <UsersList
+              <AdministrationHub
                 users={systemUsers}
                 permissions={academicAdminPermissions}
                 currentUserRole="academic_admin"
-                onViewUser={(user) => console.log('Ver usuário:', user)}
-                onEditUser={(user) => console.log('Editar usuário:', user)}
-                onDeleteUser={(userId) => {
-                  if (confirm('Tem certeza que deseja remover este usuário?')) {
-                    setSystemUsers(prev => prev.filter(u => u.id !== userId));
-                    toast.success('Usuário removido com sucesso!');
-                  }
+                currentUserId={user?.id}
+                initialTab="users"
+                onRefreshUsers={loadUsers}
+                onDeleteUser={() => {
+                  toast.error("Apenas Super Admin pode remover contas de utilizador");
                 }}
-                onCreateUser={(userData) => {
-                  const newUser: SystemUser = {
-                    id: Date.now(),
-                    name: userData.name || '',
-                    email: userData.email || '',
-                    phone: userData.phone,
-                    role: userData.role || 'student',
-                    status: userData.status || 'active',
-                    createdAt: new Date().toISOString(),
-                  };
-                  setSystemUsers(prev => [...prev, newUser]);
-                  toast.success('Usuário criado com sucesso!');
+                onCreateUser={() => {
+                  toast.error("Apenas Super Admin pode criar contas administrativas");
                 }}
-                onUpdateUser={(userId, userData) => {
-                  setSystemUsers(prev => prev.map(u =>
-                    u.id === userId ? { ...u, ...userData } : u
-                  ));
-                  toast.success('Usuário atualizado com sucesso!');
+                onUpdateUser={() => {
+                  toast.error("Apenas Super Admin pode editar contas de sistema");
                 }}
+              />
+            </TabsContent>
+
+            <TabsContent value="settings" className="mt-0">
+              <AdministrationHub
+                users={systemUsers}
+                permissions={academicAdminPermissions}
+                currentUserRole="academic_admin"
+                currentUserId={user?.id}
+                initialTab="settings"
+                onRefreshUsers={loadUsers}
+                onDeleteUser={() => {}}
+                onCreateUser={() => {}}
+                onUpdateUser={() => {}}
               />
             </TabsContent>
 
@@ -1086,9 +1110,9 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
             <TabsContent value="transitions" className="mt-0">
               <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                 <div className="mb-6">
-                  <h2 className="text-xl font-bold text-slate-800">Level Transitions</h2>
+                  <h2 className="text-xl font-bold text-slate-800">Transições de Nível</h2>
                   <p className="text-sm text-slate-500 mt-1">
-                    Manage student promotions, level repetitions and failures.
+                    Gerencie promoções, repetições de nível e aproveitamento dos estudantes.
                   </p>
                 </div>
                 <LevelTransitionPanel />

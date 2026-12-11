@@ -8,12 +8,25 @@ import { Loader2, Mail, User, Lock, Eye, EyeOff, ArrowRight } from "lucide-react
 import { useAuthStore } from "@/store/authStore";
 import { useNavigate } from "react-router-dom";
 
+const DEMO_ACCOUNTS = [
+  { role: "Super Admin", identifier: "admin@example.com", senha: "8456@", accent: "text-[#004B87] border-blue-200 bg-blue-50/50" },
+  { role: "Academic Admin", identifier: "academic@isac.ac.mz", senha: "8456@", accent: "text-emerald-700 border-emerald-200 bg-emerald-50/50" },
+  { role: "Docente", identifier: "professor", senha: "professor123", accent: "text-indigo-700 border-indigo-200 bg-indigo-50/50" },
+  { role: "Estudante", identifier: "aluno", senha: "aluno123", accent: "text-amber-800 border-amber-200 bg-amber-50/50" },
+];
+
 export function LoginForm() {
   const [identifier, setIdentifier] = useState(""); // ← Aceita username OU email
   const [senha, setSenha] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const { login, isLoading, error, clearError, mustChangePassword } = useAuthStore();
+  const { login, isLoading, error, clearError } = useAuthStore();
   const navigate = useNavigate();
+
+  const fillDemoAccount = (id: string, pass: string) => {
+    clearError();
+    setIdentifier(id);
+    setSenha(pass);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -251,46 +264,23 @@ export function LoginForm() {
             </p>
           </div>
 
-          {/* Card de Teste - Mobile */}
-          <div className="mt-4 p-4 bg-gradient-to-br from-slate-50 to-slate-100/50 border-2 border-dashed border-slate-200 rounded-xl">
-            <div className="flex items-center justify-center gap-2 mb-3">
-              <div className="h-1.5 w-1.5 rounded-full bg-[#FDA803]"></div>
-              <p className="text-xs text-center text-slate-600 font-bold tracking-wide">
-                CREDENCIAIS DE TESTE
-              </p>
-              <div className="h-1.5 w-1.5 rounded-full bg-[#FDA803]"></div>
-            </div>
-            
-            {/* Super Admin */}
-            <div className="text-xs font-mono bg-white p-3 rounded-lg border-2 border-blue-100 space-y-1.5 mb-2.5 shadow-sm">
-              <div className="flex items-center gap-2 mb-2">
-                <div className="h-2 w-2 rounded-full bg-blue-500"></div>
-                <p className="text-[10px] text-blue-700 font-bold tracking-wide">SUPER ADMIN</p>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-slate-500 font-medium">Email:</span>
-                <span className="font-bold text-[#004B87]">admin@example.com</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-slate-500 font-medium">Senha:</span>
-                <span className="font-bold text-[#004B87]">8456@</span>
-              </div>
-            </div>
-
-            {/* Academic Admin */}
-            <div className="text-xs font-mono bg-white p-3 rounded-lg border-2 border-emerald-100 space-y-1.5 shadow-sm">
-              <div className="flex items-center gap-2 mb-2">
-                <div className="h-2 w-2 rounded-full bg-emerald-500"></div>
-                <p className="text-[10px] text-emerald-700 font-bold tracking-wide">ACADEMIC ADMIN</p>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-slate-500 font-medium">Email:</span>
-                <span className="font-bold text-emerald-700">academic@isac.ac.mz</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-slate-500 font-medium">Senha:</span>
-                <span className="font-bold text-emerald-700">8456@</span>
-              </div>
+          {/* Card de Teste Demo - Mobile */}
+          <div className="mt-4 p-4 bg-slate-50 border border-dashed border-slate-300 rounded-xl space-y-2.5">
+            <p className="text-xs text-center text-slate-700 font-bold tracking-wide">
+              ACESSO DEMO RÁPIDO (1 CLIQUE)
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {DEMO_ACCOUNTS.map((acc) => (
+                <button
+                  key={acc.role}
+                  type="button"
+                  onClick={() => fillDemoAccount(acc.identifier, acc.senha)}
+                  className={`text-left p-2.5 rounded-lg border transition-all hover:shadow-sm ${acc.accent}`}
+                >
+                  <p className="text-[11px] font-bold">{acc.role}</p>
+                  <p className="text-[10px] font-mono truncate opacity-85">{acc.identifier}</p>
+                </button>
+              ))}
             </div>
           </div>
         </div>
@@ -474,36 +464,25 @@ export function LoginForm() {
                   </p>
                 </div>
 
-                {/* Card de Teste - Desktop */}
-                <div className="mt-3 p-2.5 bg-slate-50 border border-dashed border-slate-200 rounded-lg">
-                  <p className="text-[10px] text-center text-slate-600 mb-2 font-semibold">
-                    🧪 Credenciais de Teste
+                {/* Card de Teste Demo - Desktop */}
+                <div className="mt-3 p-3 bg-slate-50 border border-dashed border-slate-300 rounded-xl space-y-2">
+                  <p className="text-[11px] text-center text-slate-700 font-bold">
+                    Acesso Demo Rápido (clique para preencher)
                   </p>
-                  
-                  {/* Super Admin */}
-                  <div className="text-[10px] font-mono bg-white p-2 rounded border border-slate-200 space-y-0.5 mb-2">
-                    <p className="text-[9px] text-blue-600 font-bold mb-1">SUPER ADMIN</p>
-                    <div className="flex justify-between">
-                      <span className="text-slate-500">Email:</span>
-                      <span className="font-semibold text-[#004B87]">admin@example.com</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-500">Senha:</span>
-                      <span className="font-semibold text-[#004B87]">8456@</span>
-                    </div>
-                  </div>
-
-                  {/* Academic Admin */}
-                  <div className="text-[10px] font-mono bg-white p-2 rounded border border-emerald-200 space-y-0.5">
-                    <p className="text-[9px] text-emerald-600 font-bold mb-1">ACADEMIC ADMIN</p>
-                    <div className="flex justify-between">
-                      <span className="text-slate-500">Email:</span>
-                      <span className="font-semibold text-emerald-700">academic@isac.ac.mz</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-500">Senha:</span>
-                      <span className="font-semibold text-emerald-700">8456@</span>
-                    </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {DEMO_ACCOUNTS.map((acc) => (
+                      <button
+                        key={acc.role}
+                        type="button"
+                        onClick={() => fillDemoAccount(acc.identifier, acc.senha)}
+                        className={`text-left p-2 rounded-lg border transition-all hover:shadow-sm ${acc.accent}`}
+                      >
+                        <p className="text-[10px] font-bold">{acc.role}</p>
+                        <p className="text-[10px] font-mono truncate opacity-85">
+                          {acc.identifier}
+                        </p>
+                      </button>
+                    ))}
                   </div>
                 </div>
               </div>

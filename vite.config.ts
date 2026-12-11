@@ -6,12 +6,12 @@ import { componentTagger } from "lovable-tagger";
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
-    host: "::",
-    port: 8080,
+    host: "0.0.0.0",
+    port: 3000,
     proxy: {
       // O front chama /api-login/... ; em produção a Vercel faz o mesmo rewrite.
       "/api-login": {
-        target: "http://127.0.0.1:3001",
+        target: "http://127.0.0.1:3000",
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api-login/, ""),
       },

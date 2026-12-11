@@ -14,14 +14,17 @@ import {
   CheckCircle2,
   Sparkles,
   Briefcase,
-  Hash
+  Hash,
+  Mail,
+  Users,
+  GraduationCap,
 } from "lucide-react";
 import { SystemUser } from "./UsersList";
 
 interface CreateUserModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (userData: Partial<SystemUser>) => void;
+  onSave: (userData: Partial<SystemUser> & { password?: string; newPassword?: string }) => void;
   userData?: SystemUser | null;
   isEditing?: boolean;
   currentUserRole?: string;
@@ -33,16 +36,18 @@ export function CreateUserModal({
   onSave,
   userData,
   isEditing = false,
-  currentUserRole = 'admin'
 }: CreateUserModalProps) {
   const [formData, setFormData] = useState({
     name: "",
-    role: "admin" as string,
+    email: "",
+    username: "",
+    role: "academic_admin" as SystemUser["role"],
     password: "",
     confirmPassword: "",
-    status: "active" as "active" | "inactive"
+    status: "active" as "active" | "inactive",
   });
 
+  const [autoUsername, setAutoUsername] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -51,78 +56,107 @@ export function CreateUserModal({
     if (isOpen && userData && isEditing) {
       setFormData({
         name: userData.name,
+        email: userData.email || "",
+        username: userData.username || "",
         role: userData.role,
         password: "",
         confirmPassword: "",
-        status: userData.status
+        status: userData.status,
       });
+      setAutoUsername(false);
     } else if (isOpen && !isEditing) {
       setFormData({
         name: "",
-        role: "admin",
+        email: "",
+        username: "",
+        role: "academic_admin",
         password: "",
         confirmPassword: "",
-        status: "active"
+        status: "active",
       });
+      setAutoUsername(true);
     }
     setErrors({});
   }, [isOpen, userData, isEditing]);
 
-  // Apenas Super Admin e Academic Admin podem ser criados aqui.
-  // Docentes são criados via "Criar Docente" e Estudantes via "Inscrição".
-  const roles = [
+  const roleCards = [
     {
-      id: "admin",
+      id: "admin" as const,
       label: "Super Admin",
-      description: "Acesso total ao sistema",
+      description: "Acesso total ao sistema e permissões",
       icon: Shield,
-      color: "from-red-500 to-rose-600",
-      bgColor: "bg-red-50",
-      borderColor: "border-red-300",
-      textColor: "text-red-700",
-      usernamePrefix: "SPADN"
+      prefix: "SPADN",
     },
     {
-      id: "academic_admin",
+      id: "academic_admin" as const,
       label: "Academic Admin",
-      description: "Gestão académica sem acesso total",
+      description: "Gestão académica e matrículas",
       icon: Briefcase,
-      color: "from-purple-500 to-violet-600",
-      bgColor: "bg-purple-50",
-      borderColor: "border-purple-300",
-      textColor: "text-purple-700",
-      usernamePrefix: "ACADN"
-    }
+      prefix: "ACADN",
+    },
+    ...(isEditing
+      ? [
+          {
+            id: "teacher" as const,
+            label: "Docente",
+            description: "Gestão de turmas e notas",
+            icon: Users,
+            prefix: "PROF",
+          },
+          {
+            id: "student" as const,
+            label: "Estudante",
+            description: "Portal académico e propinas",
+            icon: GraduationCap,
+            prefix: "STD",
+          },
+        ]
+      : []),
   ];
 
-  const getUsernamePreview = () => {
-    const selectedRole = roles.find(r => r.id === formData.role);
-    if (!selectedRole) return "";
-
-    const name = formData.name.trim().toUpperCase();
-    const parts = name.split(/\s+/).filter(Boolean);
-
+  const computeSuggestedUsername = (nameValue: string, roleValue: SystemUser["role"]) => {
+    const prefixMap: Record<SystemUser["role"], string> = {
+      admin: "SPADN",
+      academic_admin: "ACADN",
+      teacher: "PROF",
+      student: "STD",
+    };
+    const prefix = prefixMap[roleValue] || "USR";
+    const parts = nameValue.trim().toUpperCase().split(/\s+/).filter(Boolean);
     let initials = "";
     if (parts.length > 0) {
       const firstTwo = parts[0].replace(/[^A-Z]/g, "").substring(0, 2);
-      const lastInitial = parts.length > 1
-        ? parts[parts.length - 1].replace(/[^A-Z]/g, "").substring(0, 1)
-        : "";
+      const lastInitial =
+        parts.length > 1 ? parts[parts.length - 1].replace(/[^A-Z]/g, "").substring(0, 1) : "";
       initials = firstTwo + lastInitial;
     }
-
-    if (initials.length < 2) {
-      initials = initials.padEnd(2, "X");
-    }
-
-    return `${selectedRole.usernamePrefix}${initials}0001`;
+    if (initials.length < 2) initials = initials.padEnd(2, "X");
+    const suffix = String(Math.floor(10 + Math.random() * 89)).padStart(4, "0");
+    return `${prefix}${initials}${suffix}`;
   };
+
+  useEffect(() => {
+    if (!isEditing && autoUsername) {
+      setFormData((prev) => ({
+        ...prev,
+        username: computeSuggestedUsername(prev.name, prev.role),
+      }));
+    }
+  }, [formData.name, formData.role, isEditing, autoUsername]);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
 
     if (!formData.name.trim()) {
       newErrors.name = "Nome é obrigatório";
+    }
+
+    if (formData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      newErrors.email = "Email inválido";
+    }
+
+    if (!formData.username.trim()) {
+      newErrors.username = "Username é obrigatório";
     }
 
     if (!isEditing) {
@@ -156,16 +190,18 @@ export function CreateUserModal({
       return;
     }
 
-    const dataToSave: Partial<SystemUser> = {
-      name: formData.name,
+    const dataToSave: Partial<SystemUser> & { password?: string; newPassword?: string } = {
+      name: formData.name.trim(),
+      email: formData.email.trim() || undefined,
+      username: formData.username.trim(),
       role: formData.role,
       status: formData.status,
     };
 
     if (!isEditing && formData.password) {
-      (dataToSave as any).password = formData.password;
+      dataToSave.password = formData.password;
     } else if (isEditing && formData.password) {
-      (dataToSave as any).newPassword = formData.password;
+      dataToSave.newPassword = formData.password;
     }
 
     onSave(dataToSave);
@@ -178,28 +214,28 @@ export function CreateUserModal({
     for (let i = 0; i < 12; i++) {
       password += chars.charAt(Math.floor(Math.random() * chars.length));
     }
-    setFormData({ ...formData, password, confirmPassword: password });
+    setFormData((prev) => ({ ...prev, password, confirmPassword: password }));
     toast.success("Senha gerada automaticamente");
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold text-[#004B87] flex items-center gap-2">
-            <User className="h-6 w-6" />
-            {isEditing ? "Editar Usuário" : "Criar Novo Usuário"}
+          <DialogTitle className="text-xl font-bold text-[#004B87] flex items-center gap-2">
+            <User className="h-5 w-5" />
+            {isEditing ? "Editar Utilizador" : "Novo Utilizador"}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-6 py-4">
+        <div className="space-y-5 py-2">
           <section>
-            <Label className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-4 block">
-              Tipo de Usuário <span className="text-red-500">*</span>
+            <Label className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 block">
+              Grupo de Acesso <span className="text-red-500">*</span>
             </Label>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {roles.map((role) => {
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {roleCards.map((role) => {
                 const Icon = role.icon;
                 const isSelected = formData.role === role.id;
 
@@ -207,35 +243,33 @@ export function CreateUserModal({
                   <button
                     key={role.id}
                     type="button"
-                    onClick={() => setFormData({ ...formData, role: role.id as any })}
-                    className={`relative p-4 rounded-xl border-2 transition-all text-left ${
+                    onClick={() => setFormData((prev) => ({ ...prev, role: role.id }))}
+                    className={`relative p-3.5 rounded-xl border text-left transition-all ${
                       isSelected
-                        ? `${role.borderColor} ${role.bgColor} shadow-lg`
+                        ? "border-[#004B87] bg-blue-50/70 shadow-sm"
                         : "border-slate-200 bg-white hover:border-slate-300"
                     }`}
                   >
                     {isSelected && (
-                      <div className="absolute -top-2 -right-2">
-                        <div className={`h-5 w-5 bg-gradient-to-br ${role.color} rounded-full flex items-center justify-center`}>
-                          <CheckCircle2 className="h-3 w-3 text-white" />
-                        </div>
-                      </div>
+                      <CheckCircle2 className="h-4 w-4 text-[#004B87] absolute top-3 right-3" />
                     )}
-
                     <div className="flex items-start gap-3">
-                      <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${
-                        isSelected ? `bg-gradient-to-br ${role.color}` : "bg-slate-100"
-                      }`}>
-                        <Icon className={`h-5 w-5 ${isSelected ? "text-white" : "text-slate-600"}`} />
+                      <div
+                        className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${
+                          isSelected ? "bg-[#004B87] text-white" : "bg-slate-100 text-slate-600"
+                        }`}
+                      >
+                        <Icon className="h-4 w-4" />
                       </div>
-
-                      <div className="flex-1">
-                        <h3 className={`font-bold text-sm ${isSelected ? role.textColor : "text-slate-800"}`}>
+                      <div>
+                        <h3
+                          className={`font-semibold text-sm ${
+                            isSelected ? "text-[#004B87]" : "text-slate-800"
+                          }`}
+                        >
                           {role.label}
                         </h3>
-                        <p className={`text-xs mt-0.5 ${isSelected ? role.textColor : "text-slate-500"}`}>
-                          {role.description}
-                        </p>
+                        <p className="text-xs text-slate-500 mt-0.5">{role.description}</p>
                       </div>
                     </div>
                   </button>
@@ -244,201 +278,213 @@ export function CreateUserModal({
             </div>
           </section>
 
-          {/* Username preview */}
-          {!isEditing && (
-            <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl">
-              <div className="flex items-center gap-2 mb-1">
-                <Hash className="h-4 w-4 text-blue-600" />
-                <span className="text-xs font-bold text-blue-700 uppercase tracking-wide">Username Gerado Automaticamente</span>
-              </div>
-              <p className="text-lg font-mono font-bold text-[#004B87]">
-                {getUsernamePreview()}
-              </p>
-              <p className="text-xs text-blue-600 mt-1">
-                Formato: {formData.role === 'admin' ? 'SPADN' : 'ACADN'} + 2 primeiras letras do nome + 1ª letra do apelido + número sequencial. O número real será atribuído pelo sistema.
-              </p>
-            </div>
-          )}
-
-          {isEditing && userData?.username && (
-            <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl">
-              <div className="flex items-center gap-2 mb-1">
-                <Hash className="h-4 w-4 text-blue-600" />
-                <span className="text-xs font-bold text-blue-700 uppercase tracking-wide">Username</span>
-              </div>
-              <p className="text-lg font-mono font-bold text-[#004B87]">
-                {userData.username}
-              </p>
-            </div>
-          )}
-
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <Label className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
-                <User className="h-4 w-4 text-slate-500" />
+            <div className="space-y-1.5">
+              <Label className="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                <User className="h-3.5 w-3.5 text-slate-500" />
                 Nome Completo <span className="text-red-500">*</span>
               </Label>
               <Input
-                placeholder="Digite o nome completo"
+                placeholder="Ex: Maria Helena Tembe"
                 value={formData.name}
                 onChange={(e) => {
-                  setFormData({ ...formData, name: e.target.value });
-                  if (errors.name) setErrors({ ...errors, name: "" });
+                  setFormData((prev) => ({ ...prev, name: e.target.value }));
+                  if (errors.name) setErrors((prev) => ({ ...prev, name: "" }));
                 }}
-                className={`h-11 ${errors.name ? "border-red-500" : ""}`}
+                className={errors.name ? "border-red-500" : ""}
               />
               {errors.name && (
-                <p className="text-xs text-red-600 mt-1 flex items-center gap-1">
+                <p className="text-xs text-red-600 flex items-center gap-1">
                   <AlertCircle className="h-3 w-3" />
                   {errors.name}
                 </p>
               )}
             </div>
 
-            <div>
-              <Label className="text-sm font-semibold text-slate-700 mb-2">
-                Status
+            <div className="space-y-1.5">
+              <Label className="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                <Mail className="h-3.5 w-3.5 text-slate-500" />
+                Email Institucional
               </Label>
+              <Input
+                type="email"
+                placeholder="nome@brightminds.ac.mz"
+                value={formData.email}
+                onChange={(e) => {
+                  setFormData((prev) => ({ ...prev, email: e.target.value }));
+                  if (errors.email) setErrors((prev) => ({ ...prev, email: "" }));
+                }}
+                className={errors.email ? "border-red-500" : ""}
+              />
+              {errors.email && (
+                <p className="text-xs text-red-600 flex items-center gap-1">
+                  <AlertCircle className="h-3 w-3" />
+                  {errors.email}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label className="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                  <Hash className="h-3.5 w-3.5 text-slate-500" />
+                  Username <span className="text-red-500">*</span>
+                </Label>
+                {!isEditing && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAutoUsername(true);
+                      setFormData((prev) => ({
+                        ...prev,
+                        username: computeSuggestedUsername(prev.name, prev.role),
+                      }));
+                    }}
+                    className="text-xs text-[#004B87] hover:underline font-medium"
+                  >
+                    Regerar
+                  </button>
+                )}
+              </div>
+              <Input
+                value={formData.username}
+                onChange={(e) => {
+                  setAutoUsername(false);
+                  setFormData((prev) => ({ ...prev, username: e.target.value }));
+                  if (errors.username) setErrors((prev) => ({ ...prev, username: "" }));
+                }}
+                className={`font-mono ${errors.username ? "border-red-500" : ""}`}
+              />
+              {errors.username && (
+                <p className="text-xs text-red-600 flex items-center gap-1">
+                  <AlertCircle className="h-3 w-3" />
+                  {errors.username}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-sm font-semibold text-slate-700">Estado da Conta</Label>
               <select
                 value={formData.status}
-                onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                className="w-full h-11 px-3 border-2 border-slate-200 rounded-lg focus:border-[#FDA803] focus:outline-none"
+                onChange={(e) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    status: e.target.value as "active" | "inactive",
+                  }))
+                }
+                className="w-full h-10 px-3 border border-slate-200 rounded-md bg-white text-sm focus:border-[#004B87] focus:outline-none"
               >
-                <option value="active">Ativo</option>
-                <option value="inactive">Inativo</option>
+                <option value="active">Activo</option>
+                <option value="inactive">Inactivo</option>
               </select>
             </div>
           </div>
 
-          {(!isEditing || (isEditing && (formData.password || formData.confirmPassword))) && (
-            <div className="space-y-4 p-5 bg-slate-50 rounded-xl border-2 border-slate-200">
-              <div className="flex items-center justify-between">
-                <Label className="text-sm font-bold text-slate-700">
-                  {isEditing ? "Alterar Senha (opcional)" : "Definir Senha"}
-                </Label>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={generatePassword}
-                  className="text-xs text-[#8A5E00] hover:text-[#004B87] flex items-center gap-1"
-                >
-                  <Sparkles className="h-3 w-3" />
-                  Gerar Senha
-                </Button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
-                    <Lock className="h-4 w-4 text-slate-500" />
-                    {isEditing ? "Nova Senha" : "Senha"} {!isEditing && <span className="text-red-500">*</span>}
-                  </Label>
-                  <div className="relative">
-                    <Input
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Digite a senha"
-                      value={formData.password}
-                      onChange={(e) => {
-                        setFormData({ ...formData, password: e.target.value });
-                        if (errors.password) setErrors({ ...errors, password: "" });
-                      }}
-                      className={`h-11 pr-10 ${errors.password ? "border-red-500" : ""}`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                  {errors.password && (
-                    <p className="text-xs text-red-600 mt-1 flex items-center gap-1">
-                      <AlertCircle className="h-3 w-3" />
-                      {errors.password}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <Label className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
-                    <Lock className="h-4 w-4 text-slate-500" />
-                    Confirmar Senha {!isEditing && <span className="text-red-500">*</span>}
-                  </Label>
-                  <div className="relative">
-                    <Input
-                      type={showConfirmPassword ? "text" : "password"}
-                      placeholder="Confirme a senha"
-                      value={formData.confirmPassword}
-                      onChange={(e) => {
-                        setFormData({ ...formData, confirmPassword: e.target.value });
-                        if (errors.confirmPassword) setErrors({ ...errors, confirmPassword: "" });
-                      }}
-                      className={`h-11 pr-10 ${errors.confirmPassword ? "border-red-500" : ""}`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                    >
-                      {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                  {errors.confirmPassword && (
-                    <p className="text-xs text-red-600 mt-1 flex items-center gap-1">
-                      <AlertCircle className="h-3 w-3" />
-                      {errors.confirmPassword}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {formData.password && formData.password.length > 0 && (
-                <div className="mt-3">
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className="text-slate-600">Força da senha:</span>
-                    <div className="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full transition-all ${
-                          formData.password.length < 6
-                            ? "w-1/3 bg-red-500"
-                            : formData.password.length < 10
-                            ? "w-2/3 bg-[#FDA803]"
-                            : "w-full bg-green-500"
-                        }`}
-                      ></div>
-                    </div>
-                    <span
-                      className={`font-semibold ${
-                        formData.password.length < 6
-                          ? "text-red-600"
-                          : formData.password.length < 10
-                          ? "text-yellow-600"
-                          : "text-green-600"
-                      }`}
-                    >
-                      {formData.password.length < 6 ? "Fraca" : formData.password.length < 10 ? "Média" : "Forte"}
-                    </span>
-                  </div>
-                </div>
-              )}
+          <div className="space-y-3 p-4 bg-slate-50 rounded-xl border border-slate-200">
+            <div className="flex items-center justify-between">
+              <Label className="text-sm font-semibold text-slate-700">
+                {isEditing ? "Redefinir Palavra-passe (opcional)" : "Definir Palavra-passe"}
+              </Label>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={generatePassword}
+                className="text-xs text-[#8A5E00] hover:text-[#004B87] h-7"
+              >
+                <Sparkles className="h-3.5 w-3.5 mr-1" />
+                Gerar Senha
+              </Button>
             </div>
-          )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-slate-600 flex items-center gap-1.5">
+                  <Lock className="h-3.5 w-3.5" />
+                  {isEditing ? "Nova Senha" : "Senha"} {!isEditing && <span className="text-red-500">*</span>}
+                </Label>
+                <div className="relative">
+                  <Input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Mínimo 6 caracteres"
+                    value={formData.password}
+                    onChange={(e) => {
+                      setFormData((prev) => ({ ...prev, password: e.target.value }));
+                      if (errors.password) setErrors((prev) => ({ ...prev, password: "" }));
+                    }}
+                    className={`pr-10 ${errors.password ? "border-red-500" : ""}`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+                {errors.password && (
+                  <p className="text-xs text-red-600 flex items-center gap-1">
+                    <AlertCircle className="h-3 w-3" />
+                    {errors.password}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-slate-600 flex items-center gap-1.5">
+                  <Lock className="h-3.5 w-3.5" />
+                  Confirmar Senha {!isEditing && <span className="text-red-500">*</span>}
+                </Label>
+                <div className="relative">
+                  <Input
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="Repita a senha"
+                    value={formData.confirmPassword}
+                    onChange={(e) => {
+                      setFormData((prev) => ({ ...prev, confirmPassword: e.target.value }));
+                      if (errors.confirmPassword)
+                        setErrors((prev) => ({ ...prev, confirmPassword: "" }));
+                    }}
+                    className={`pr-10 ${errors.confirmPassword ? "border-red-500" : ""}`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+                {errors.confirmPassword && (
+                  <p className="text-xs text-red-600 flex items-center gap-1">
+                    <AlertCircle className="h-3 w-3" />
+                    {errors.confirmPassword}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
 
-        <DialogFooter className="gap-2">
-          <Button variant="ghost" onClick={onClose}>
+        <DialogFooter className="gap-2 pt-2">
+          <Button type="button" variant="ghost" onClick={onClose}>
             Cancelar
           </Button>
           <Button
+            type="button"
             onClick={handleSubmit}
-            className="bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60]"
+            className="bg-[#004B87] hover:bg-[#003868] text-white font-semibold"
           >
-            {isEditing ? "Atualizar Usuário" : "Criar Usuário"}
+            {isEditing ? "Guardar Alterações" : "Criar Utilizador"}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
+export default CreateUserModal;

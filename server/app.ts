@@ -5,6 +5,7 @@ import './routes/catalog';
 import './routes/classes';
 import './routes/academic';
 import './routes/finance';
+import './routes/chat';
 
 import { authenticate } from './auth';
 import { handleRequest, ok, register } from './http';

@@ -11,6 +11,14 @@ import {
   withApiAuthAlias,
 } from '../http';
 import { authenticate, hashPassword, issueTokens, logAccess, sha256, verifyPassword, verifyToken } from '../auth';
+import {
+  getDemoAccessSummary,
+  getDemoRolePermissions,
+  getDemoSystemSettings,
+  resetDemoDatabase,
+  updateDemoRolePermission,
+  updateDemoSystemSettings,
+} from '../mockDb';
 
 const CHANGED_MESSAGE = 'Palavra-passe alterada com sucesso';
 
@@ -122,6 +130,13 @@ register('POST', withApiAuthAlias('/auth/logout.php'), async ({ res, req, user }
     userType: user?.role,
   });
   ok(res, { message: 'Sessão terminada' });
+});
+
+register('GET', withApiAuthAlias('/auth/me.php'), async ({ res, user }) => {
+  if (!user) throw new HttpError(401, 'Não autenticado');
+  const fresh = await one<any>('SELECT * FROM users WHERE id = $1', [user.id]);
+  if (!fresh || fresh.status !== 'active') throw new HttpError(401, 'Sessão inválida');
+  ok(res, { data: publicUser(fresh) });
 });
 
 // ─── RECUPERAÇÃO DE SENHA ───────────────────────────────────────────────────
@@ -312,7 +327,8 @@ register(
     };
 
     push('nome', body.nome ?? body.name);
-    push('email', body.email ? String(body.email).toLowerCase() : undefined);
+    push('email', body.email !== undefined ? (str(body.email).trim().toLowerCase() || null) : undefined);
+    push('username', body.username !== undefined ? (str(body.username).trim() || undefined) : undefined);
     push('role', body.role);
     push('avatar', body.avatar);
     push('status', body.status);
@@ -326,8 +342,7 @@ register(
 
     if (!sets.length) throw new HttpError(422, 'Nada para atualizar');
 
-    params.push('now()');
-    sets.push(`updated_at = $${params.length}`);
+    sets.push('updated_at = now()');
     params.push(id);
 
     const updated = await one<any>(
@@ -336,7 +351,7 @@ register(
     );
     if (!updated) throw new HttpError(404, 'Utilizador não encontrado');
 
-    ok(res, { message: 'Utilizador atualizado com sucesso', data: updated });
+    ok(res, { message: 'Utilizador atualizado com sucesso', data: publicUser(updated) });
   },
   { roles: ['admin'] }
 );
@@ -348,6 +363,14 @@ register(
     const id = Number(body.id ?? url.searchParams.get('id'));
     if (!id) throw new HttpError(422, 'id é obrigatório');
     if (id === user?.id) throw new HttpError(400, 'Não pode remover a própria conta');
+
+    const permanent = body.permanent === true || url.searchParams.get('permanent') === 'true';
+
+    if (permanent) {
+      const removed = await one<any>(`DELETE FROM users WHERE id = $1 RETURNING id`, [id]);
+      if (!removed) throw new HttpError(404, 'Utilizador não encontrado');
+      return ok(res, { message: 'Utilizador removido permanentemente' });
+    }
 
     const updated = await one<any>(
       `UPDATE users SET status = 'inactive', updated_at = now() WHERE id = $1 RETURNING id`,
@@ -373,7 +396,9 @@ register('GET', '/api/access_logs.php', async ({ url, res }) => {
 
   if (url.searchParams.get('user_id')) add('user_id = ?', Number(url.searchParams.get('user_id')));
   if (url.searchParams.get('user_type')) add('user_type = ?', url.searchParams.get('user_type'));
+  if (url.searchParams.get('action')) add('action = ?', url.searchParams.get('action'));
   if (url.searchParams.get('status')) add('status = ?', url.searchParams.get('status'));
+  if (url.searchParams.get('search')) add('details ILIKE ?', `%${url.searchParams.get('search')}%`);
 
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
   const limit = Math.min(Number(url.searchParams.get('limit') || 50), 200);
@@ -401,5 +426,109 @@ register('GET', '/api/access_logs.php', async ({ url, res }) => {
     pagination: { total: totalRow?.total || 0, limit, offset },
   });
 });
+
+register('POST', '/api/access_logs.php', async ({ body, req, res, user }) => {
+  await logAccess({
+    userId: body.user_id !== undefined ? (body.user_id ? Number(body.user_id) : null) : (user?.id ?? null),
+    action: str(body.action, 'login'),
+    status: body.status === 'failed' ? 'failed' : 'success',
+    req,
+    userType: str(body.user_type, user?.role || 'admin'),
+    details: str(body.details) || undefined,
+  });
+  ok(res, { message: 'Evento registado no histórico de auditoria' });
+});
+
+// ─── PERMISSÕES POR PERFIL (DEMO) ───────────────────────────────────────────
+
+register('GET', '/api/permissions.php', async ({ url, res }) => {
+  const role = url.searchParams.get('role') || undefined;
+  const data = getDemoRolePermissions(role);
+  ok(res, { data, total: data.length });
+});
+
+register(
+  'PUT',
+  '/api/permissions.php',
+  async ({ body, req, res, user }) => {
+    const role = requireText(body.role, 'role');
+    const module = requireText(body.module, 'module');
+
+    const patch: Record<string, boolean> = {};
+    for (const key of ['can_view', 'can_create', 'can_edit', 'can_delete', 'can_export'] as const) {
+      if (typeof body[key] === 'boolean') {
+        patch[key] = body[key];
+      }
+    }
+
+    const updated = updateDemoRolePermission(role, module, patch);
+    if (!updated) throw new HttpError(404, 'Regra de permissão não encontrada');
+
+    await logAccess({
+      userId: user?.id ?? null,
+      action: 'permissions_updated',
+      status: 'success',
+      req,
+      userType: user?.role || 'admin',
+      details: `Permissões atualizadas: ${role} · ${updated.label}`,
+    });
+
+    ok(res, { message: 'Permissão atualizada com sucesso', data: updated });
+  },
+  { roles: ['admin'] }
+);
+
+// ─── DEFINIÇÕES DO SISTEMA (DEMO) ───────────────────────────────────────────
+
+register('GET', '/api/settings.php', async ({ res }) => {
+  ok(res, { data: getDemoSystemSettings() });
+});
+
+register(
+  'PUT',
+  '/api/settings.php',
+  async ({ body, req, res, user }) => {
+    const updated = updateDemoSystemSettings(body || {});
+    await logAccess({
+      userId: user?.id ?? null,
+      action: 'settings_updated',
+      status: 'success',
+      req,
+      userType: user?.role || 'admin',
+      details: `Definições do sistema atualizadas (${updated.institutionName})`,
+    });
+    ok(res, { message: 'Configurações guardadas com sucesso', data: updated });
+  },
+  { roles: ['admin', 'academic_admin'] }
+);
+
+// ─── BASE DE DADOS DEMO & REVERSÃO ──────────────────────────────────────────
+
+register('GET', '/api/demo/status.php', async ({ res }) => {
+  ok(res, { data: getDemoAccessSummary() });
+});
+
+register(
+  'POST',
+  '/api/demo/reset.php',
+  async ({ body, req, res, user }) => {
+    const scope = ['all', 'access_logs', 'permissions', 'settings'].includes(body?.scope)
+      ? body.scope
+      : 'all';
+    const summary = resetDemoDatabase(scope);
+
+    await logAccess({
+      userId: user?.id ?? null,
+      action: 'demo_reset',
+      status: 'success',
+      req,
+      userType: user?.role || 'admin',
+      details: `Reversão de dados demo executada (âmbito: ${scope})`,
+    });
+
+    ok(res, { message: 'Base de dados demo reposta com sucesso', data: summary });
+  },
+  { roles: ['admin'] }
+);
 
 export { authenticate, baseHandle, fail, send };

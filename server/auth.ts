@@ -125,7 +125,7 @@ export function authenticate(req: IncomingMessage): AuthUser | null {
 
 export async function logAccess(input: {
   userId?: number | null;
-  action: 'login' | 'logout' | 'login_failed';
+  action: string;
   status: 'success' | 'failed';
   req: IncomingMessage;
   userType?: string;

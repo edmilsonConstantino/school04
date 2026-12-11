@@ -1,5 +1,6 @@
 // src/hooks/useSettingsData.ts
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import apiClient from '@/services/api';
 
 export interface GeneralSettings {
   // Informações da Instituição
@@ -69,20 +70,21 @@ export interface GeneralSettings {
 
 const SETTINGS_STORAGE_KEY = 'oxford_general_settings';
 const SETTINGS_CHANGE_EVENT = 'oxford_settings_changed';
+const CURRENT_YEAR = String(new Date().getFullYear());
 
 const defaultSettings: GeneralSettings = {
   // Informações da Instituição
   institutionName: "Bright Minds Business School",
-  institutionAddress: "Maputo, Moçambique",
+  institutionAddress: "Av. Julius Nyerere, Maputo, Moçambique",
   institutionPhone: "+258 84 000 0000",
-  institutionEmail: "info@m007oxford.com",
-  institutionWebsite: "www.m007oxford.com",
+  institutionEmail: "secretaria@brightminds.ac.mz",
+  institutionWebsite: "www.brightminds.ac.mz",
   institutionDescription: "Formando mentes brilhantes para negócios de sucesso",
   
   // Configurações Acadêmicas
-  academicYear: "2025",
-  semesterStart: "2025-02-01",
-  semesterEnd: "2025-06-30",
+  academicYear: CURRENT_YEAR,
+  semesterStart: `${CURRENT_YEAR}-02-01`,
+  semesterEnd: `${CURRENT_YEAR}-06-30`,
   classScheduleStart: "07:00",
   classScheduleEnd: "20:00",
   maxStudentsPerClass: 15,
@@ -139,8 +141,7 @@ export function useSettingsData() {
   const [settings, setSettings] = useState<GeneralSettings>(defaultSettings);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Função para carregar settings do localStorage
-  const loadSettingsFromStorage = () => {
+  const loadSettingsFromStorage = useCallback(() => {
     try {
       const savedSettings = localStorage.getItem(SETTINGS_STORAGE_KEY);
       if (savedSettings) {
@@ -150,130 +151,100 @@ export function useSettingsData() {
     } catch (error) {
       console.error('Erro ao carregar configurações:', error);
     }
-  };
-
-  // Carregar configurações do localStorage na inicialização
-  useEffect(() => {
-    loadSettingsFromStorage();
-    setIsLoading(false);
   }, []);
 
-  // Escutar por mudanças de settings de outros componentes
+  const refreshFromServer = useCallback(async () => {
+    try {
+      const res = await apiClient.get<{ success: boolean; data?: Partial<GeneralSettings> }>('/api/settings.php');
+      if (res.data?.data) {
+        const merged = { ...defaultSettings, ...res.data.data };
+        setSettings(merged);
+        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(merged));
+      }
+    } catch {
+      // Fallback silencioso para localStorage
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSettingsFromStorage();
+    refreshFromServer().finally(() => setIsLoading(false));
+  }, [loadSettingsFromStorage, refreshFromServer]);
+
   useEffect(() => {
     const handleSettingsChange = () => {
       loadSettingsFromStorage();
     };
-
-    // Escutar evento customizado para sincronização entre componentes
-    window.addEventListener(SETTINGS_CHANGE_EVENT, handleSettingsChange);
-
-    // Escutar storage event para sincronização entre abas
-    window.addEventListener('storage', (e) => {
+    const handleStorage = (e: StorageEvent) => {
       if (e.key === SETTINGS_STORAGE_KEY) {
         loadSettingsFromStorage();
       }
-    });
+    };
+
+    window.addEventListener(SETTINGS_CHANGE_EVENT, handleSettingsChange);
+    window.addEventListener('storage', handleStorage);
 
     return () => {
       window.removeEventListener(SETTINGS_CHANGE_EVENT, handleSettingsChange);
+      window.removeEventListener('storage', handleStorage);
     };
-  }, []);
+  }, [loadSettingsFromStorage]);
 
-  // Salvar configurações
-  const saveSettings = (newSettings: GeneralSettings): Promise<boolean> => {
-    return new Promise((resolve) => {
+  const saveSettings = async (newSettings: GeneralSettings): Promise<boolean> => {
+    try {
+      setSettings(newSettings);
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(newSettings));
+      window.dispatchEvent(new CustomEvent(SETTINGS_CHANGE_EVENT));
       try {
-        setSettings(newSettings);
-        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(newSettings));
-
-        // Disparar evento customizado para sincronizar outros componentes
-        window.dispatchEvent(new CustomEvent(SETTINGS_CHANGE_EVENT));
-
-        // Simular um delay de salvamento para feedback visual
-        setTimeout(() => {
-          console.log('Configurações salvas com sucesso:', newSettings);
-          resolve(true);
-        }, 500);
-      } catch (error) {
-        console.error('Erro ao salvar configurações:', error);
-        resolve(false);
+        await apiClient.put('/api/settings.php', newSettings);
+      } catch {
+        // Mantém salvo localmente se utilizador não tiver permissão de servidor
       }
-    });
+      return true;
+    } catch (error) {
+      console.error('Erro ao salvar configurações:', error);
+      return false;
+    }
   };
 
-  // Resetar configurações para valores padrão
-  const resetSettings = (): Promise<boolean> => {
-    return new Promise((resolve) => {
+  const resetSettings = async (): Promise<boolean> => {
+    try {
+      setSettings(defaultSettings);
+      localStorage.removeItem(SETTINGS_STORAGE_KEY);
+      window.dispatchEvent(new CustomEvent(SETTINGS_CHANGE_EVENT));
       try {
-        setSettings(defaultSettings);
-        localStorage.removeItem(SETTINGS_STORAGE_KEY);
-
-        // Disparar evento customizado para sincronizar outros componentes
-        window.dispatchEvent(new CustomEvent(SETTINGS_CHANGE_EVENT));
-
-        setTimeout(() => {
-          console.log('Configurações resetadas para valores padrão');
-          resolve(true);
-        }, 300);
-      } catch (error) {
-        console.error('Erro ao resetar configurações:', error);
-        resolve(false);
+        await apiClient.post('/api/demo/reset.php', { scope: 'settings' });
+      } catch {
+        // Fallback local
       }
-    });
+      return true;
+    } catch (error) {
+      console.error('Erro ao resetar configurações:', error);
+      return false;
+    }
   };
 
-  // Atualizar configurações específicas
-  const updateSetting = <K extends keyof GeneralSettings>(
+  const updateSetting = async <K extends keyof GeneralSettings>(
     key: K,
     value: GeneralSettings[K]
   ): Promise<boolean> => {
-    return new Promise((resolve) => {
-      try {
-        const updatedSettings = { ...settings, [key]: value };
-        setSettings(updatedSettings);
-        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(updatedSettings));
-
-        // Disparar evento customizado para sincronizar outros componentes
-        window.dispatchEvent(new CustomEvent(SETTINGS_CHANGE_EVENT));
-
-        setTimeout(() => {
-          console.log(`Configuração ${key} atualizada:`, value);
-          resolve(true);
-        }, 200);
-      } catch (error) {
-        console.error('Erro ao atualizar configuração:', error);
-        resolve(false);
-      }
-    });
+    const updatedSettings = { ...settings, [key]: value };
+    return saveSettings(updatedSettings);
   };
 
-  // Exportar configurações
   const exportSettings = (): string => {
     return JSON.stringify(settings, null, 2);
   };
 
-  // Importar configurações
-  const importSettings = (settingsJson: string): Promise<boolean> => {
-    return new Promise((resolve) => {
-      try {
-        const importedSettings = JSON.parse(settingsJson);
-        const mergedSettings = { ...defaultSettings, ...importedSettings };
-
-        setSettings(mergedSettings);
-        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(mergedSettings));
-
-        // Disparar evento customizado para sincronizar outros componentes
-        window.dispatchEvent(new CustomEvent(SETTINGS_CHANGE_EVENT));
-
-        setTimeout(() => {
-          console.log('Configurações importadas com sucesso');
-          resolve(true);
-        }, 500);
-      } catch (error) {
-        console.error('Erro ao importar configurações:', error);
-        resolve(false);
-      }
-    });
+  const importSettings = async (settingsJson: string): Promise<boolean> => {
+    try {
+      const importedSettings = JSON.parse(settingsJson);
+      const mergedSettings = { ...defaultSettings, ...importedSettings };
+      return await saveSettings(mergedSettings);
+    } catch (error) {
+      console.error('Erro ao importar configurações:', error);
+      return false;
+    }
   };
 
   // Validar configurações

@@ -160,11 +160,22 @@ class AuthService {
   }
 
   /**
+   * 🔄 Obter dados actualizados do utilizador autenticado
+   */
+  async getMe(): Promise<User | null> {
+    try {
+      const response = await apiClient.get<{ success: boolean; data?: User }>('/auth/me.php');
+      return response.data?.data ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
    * ✅ Verificar se está autenticado
    */
   isAuthenticated(): boolean {
     const hasToken = !!localStorage.getItem('access_token');
-    console.log('🔍 isAuthenticated:', hasToken ? 'SIM' : 'NÃO');
     return hasToken;
   }
 

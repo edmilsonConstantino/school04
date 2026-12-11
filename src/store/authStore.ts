@@ -33,6 +33,7 @@ interface AuthState {
   checkAuth: () => void;
   clearError: () => void;
   clearMustChangePassword: () => void;
+  updateCurrentUser: (patch: Partial<User>) => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -98,10 +99,11 @@ export const useAuthStore = create<AuthState>()(
 
             return mappedRole;
 
-          } catch (error: any) {
+          } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : 'Erro ao conectar com o servidor';
             set({
               isLoading: false,
-              error: error.message || 'Erro ao conectar com o servidor',
+              error: message,
               isAuthenticated: false,
               user: null
             });
@@ -144,6 +146,21 @@ export const useAuthStore = create<AuthState>()(
               },
               isAuthenticated: true
             });
+
+            void authService.getMe().then((freshUser) => {
+              if (!freshUser) return;
+              const freshRole = mapRole(freshUser.role) ?? mappedRole;
+              const mergedUser = {
+                ...freshUser,
+                role: freshRole,
+                profile: freshRole,
+              };
+              localStorage.setItem('user', JSON.stringify(mergedUser));
+              set({
+                user: mergedUser,
+                isAuthenticated: true,
+              });
+            });
           } else {
             if (!token) {
               authService.logout();
@@ -157,7 +174,14 @@ export const useAuthStore = create<AuthState>()(
         },
 
         clearError: () => set({ error: null }),
-        clearMustChangePassword: () => set({ mustChangePassword: false, resetContext: null })
+        clearMustChangePassword: () => set({ mustChangePassword: false, resetContext: null }),
+        updateCurrentUser: (patch) => {
+          const current = get().user;
+          if (!current) return;
+          const updated = { ...current, ...patch };
+          set({ user: updated });
+          localStorage.setItem('user', JSON.stringify(updated));
+        }
       }),
       {
         name: 'auth-storage',

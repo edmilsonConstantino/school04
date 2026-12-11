@@ -37,46 +37,31 @@ export function ChatIA() {
     setInputMessage("");
 
     try {
-      const apiKey = import.meta.env.VITE_DEEPSEEK_API_KEY;
-      if (!apiKey) {
-        throw new Error("VITE_DEEPSEEK_API_KEY não definida");
-      }
-
-      const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+      const token = localStorage.getItem('access_token');
+      const response = await fetch('/api-login/api/chat-ia', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({
-          model: 'deepseek-chat',
-          messages: [
-            {
-              role: 'system',
-              content: 'You are an English learning assistant. Help students practice English with conversation, grammar corrections, and vocabulary suggestions. Always respond in a friendly and encouraging way.'
-            },
-            {
-              role: 'user',
-              content: inputMessage
-            }
-          ],
-          max_tokens: 500,
-          temperature: 0.7
-        })
+        body: JSON.stringify({ message: inputMessage }),
       });
 
       const data = await response.json();
-      
+
       const aiResponse: Message = {
         id: (Date.now() + 1).toString(),
-        content: data.choices?.[0]?.message?.content || "Desculpe, não consegui processar sua mensagem. Tente novamente.",
+        content:
+          data.reply ||
+          data.choices?.[0]?.message?.content ||
+          "Desculpe, não consegui processar sua mensagem. Tente novamente.",
         isUser: false,
         timestamp: new Date(),
       };
-      
+
       setMessages((prev) => [...prev, aiResponse]);
     } catch (error) {
-      console.error('Error calling DeepSeek API:', error);
+      console.error('Error calling Chat IA API:', error);
       const errorResponse: Message = {
         id: (Date.now() + 1).toString(),
         content: "Desculpe, ocorreu um erro ao processar sua mensagem. Verifique sua conexão e tente novamente.",

@@ -42,7 +42,8 @@ import { StudentProfileModal } from "./Students/StudentProfileModal";
 import CreateCourseModal from '@/components/Courses/CreateCourseModal';
 import { CourseList } from "./shared/superadmin/CourseList";
 import { RegistrationList, Registration } from "./shared/reusable/RegistrationList";
-import { UsersList, SystemUser } from "@/components/Users/UsersList";
+import type { SystemUser } from "@/components/Users/UsersList";
+import { AdministrationHub } from "./Admin/AdministrationHub";
 import userService from "@/services/userService";
 import { GradesList, Grade } from "./shared/GradesList";
 import { LaunchGradesModal } from "./shared/LaunchGradesModal";
@@ -69,7 +70,8 @@ export function AdminDashboard({ onLogout }: AdminDashboardProps) {
   const logout = useAuthStore((s) => s.logout);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const checkAuth = useAuthStore((s) => s.checkAuth);
-  const displayName = user ? user.nome : 'Admin';
+  const updateCurrentUser = useAuthStore((s) => s.updateCurrentUser);
+  const displayName = user ? (user.nome || user.username || 'Utilizador') : 'Utilizador';
 
   // ✅ Estados de navegação
   const [activeView, setActiveView] = useState<AdminView>('dashboard');
@@ -1050,8 +1052,8 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
       setActiveView={setActiveView}
       isSidebarOpen={isSidebarOpen}
       setIsSidebarOpen={setIsSidebarOpen}
-      onOpenSettings={() => setGeneralSettingsModal(true)}
-      userName={user?.nome}
+      onOpenSettings={() => setActiveView('settings')}
+      userName={displayName}
       userEmail={user?.email}
     />
 
@@ -1062,6 +1064,8 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
   displayName={displayName}
   userRole={user?.role}
   onSendMessage={() => setShowChatModal(true)}
+  onOpenSettings={() => setActiveView('settings')}
+  onOpenAudit={() => setActiveView('users')}
   onLogout={async () => {
     try {
       await logout();
@@ -1265,20 +1269,28 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
           </TabsContent>
 
           <TabsContent value="users" className="mt-0">
-            <UsersList
+            <AdministrationHub
               users={systemUsers}
               permissions={adminPermissions}
-              onViewUser={(user) => console.log('Ver usuário:', user)}
-              onEditUser={(user) => console.log('Editar usuário:', user)}
-              onDeleteUser={async (userId) => {
-                if (confirm('Tem certeza que deseja remover este usuário?')) {
-                  try {
-                    await userService.delete(userId);
+              currentUserRole="admin"
+              currentUserId={user?.id}
+              initialTab="users"
+              onRefreshUsers={loadUsers}
+              onDemoReset={async () => {
+                await Promise.all([loadUsers(), loadCourses(), loadClasses(), loadRegistrations()]);
+              }}
+              onDeleteUser={async (userId, permanent = false) => {
+                try {
+                  await userService.delete(userId, permanent);
+                  if (permanent) {
                     setSystemUsers(prev => prev.filter(u => u.id !== userId));
-                    toast.success('Usuário removido com sucesso!');
-                  } catch (error: unknown) {
-                    toast.error(error instanceof Error ? error.message : 'Erro ao remover usuário');
+                    toast.success('Utilizador removido com sucesso!');
+                  } else {
+                    await loadUsers();
+                    toast.success('Utilizador desativado!');
                   }
+                } catch (error: unknown) {
+                  toast.error(error instanceof Error ? error.message : 'Erro ao remover utilizador');
                 }
               }}
               onCreateUser={async (userData) => {
@@ -1288,6 +1300,7 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
                   const result = await userService.create({
                     nome: userData.name || '',
                     email: userData.email || undefined,
+                    username: userData.username || undefined,
                     senha: plainPassword,
                     role: userData.role || 'admin',
                     status: userData.status || 'active',
@@ -1304,7 +1317,6 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
                     };
                     setSystemUsers(prev => [...prev, newUser]);
 
-                    // Mostrar credenciais ao utilizador
                     setCreatedCredentials({
                       isOpen: true,
                       username: result.data.username || '',
@@ -1313,9 +1325,9 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
                       role: result.data.role === 'admin' ? 'Super Admin' : 'Academic Admin',
                     });
                   }
-                  toast.success('Usuário criado com sucesso!');
+                  toast.success('Utilizador criado com sucesso!');
                 } catch (error: unknown) {
-                  toast.error(error instanceof Error ? error.message : 'Erro ao criar usuário');
+                  toast.error(error instanceof Error ? error.message : 'Erro ao criar utilizador');
                 }
               }}
               onUpdateUser={async (userId, userData) => {
@@ -1324,7 +1336,8 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
                   const result = await userService.update({
                     id: userId,
                     nome: userData.name || '',
-                    email: userData.email || undefined,
+                    email: userData.email,
+                    username: userData.username,
                     role: userData.role,
                     status: userData.status,
                     senha: userWithPassword.newPassword || undefined,
@@ -1340,10 +1353,68 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
                         status: result.data!.status,
                       } : u
                     ));
+                    if (userId === user?.id) {
+                      updateCurrentUser({
+                        nome: result.data.nome,
+                        email: result.data.email || user.email,
+                        username: result.data.username || user.username,
+                      });
+                    }
                   }
-                  toast.success('Usuário atualizado com sucesso!');
+                  toast.success('Utilizador atualizado com sucesso!');
                 } catch (error: unknown) {
-                  toast.error(error instanceof Error ? error.message : 'Erro ao atualizar usuário');
+                  toast.error(error instanceof Error ? error.message : 'Erro ao atualizar utilizador');
+                }
+              }}
+            />
+          </TabsContent>
+
+          <TabsContent value="settings" className="mt-0">
+            <AdministrationHub
+              users={systemUsers}
+              permissions={adminPermissions}
+              currentUserRole="admin"
+              currentUserId={user?.id}
+              initialTab="settings"
+              onRefreshUsers={loadUsers}
+              onDemoReset={async () => {
+                await Promise.all([loadUsers(), loadCourses(), loadClasses(), loadRegistrations()]);
+              }}
+              onDeleteUser={async (userId, permanent = false) => {
+                try {
+                  await userService.delete(userId, permanent);
+                  setSystemUsers(prev => prev.filter(u => u.id !== userId));
+                  toast.success('Utilizador removido com sucesso!');
+                } catch (error: unknown) {
+                  toast.error(error instanceof Error ? error.message : 'Erro ao remover utilizador');
+                }
+              }}
+              onCreateUser={async () => {}}
+              onUpdateUser={async (userId, userData) => {
+                try {
+                  const result = await userService.update({
+                    id: userId,
+                    nome: userData.name || '',
+                    email: userData.email,
+                    username: userData.username,
+                    role: userData.role,
+                    status: userData.status,
+                  });
+                  if (result.data) {
+                    setSystemUsers(prev => prev.map(u =>
+                      u.id === userId ? {
+                        ...u,
+                        name: result.data!.nome,
+                        email: result.data!.email || undefined,
+                        username: result.data!.username || undefined,
+                        role: result.data!.role,
+                        status: result.data!.status,
+                      } : u
+                    ));
+                  }
+                  toast.success('Utilizador atualizado com sucesso!');
+                } catch (error: unknown) {
+                  toast.error(error instanceof Error ? error.message : 'Erro ao atualizar utilizador');
                 }
               }}
             />
@@ -1356,9 +1427,9 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
           <TabsContent value="transitions" className="mt-0">
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
               <div className="mb-6">
-                <h2 className="text-xl font-bold text-slate-800">Level Transitions</h2>
+                <h2 className="text-xl font-bold text-slate-800">Transições de Nível</h2>
                 <p className="text-sm text-slate-500 mt-1">
-                  Manage student promotions, level repetitions and failures.
+                  Gerencie promoções, repetições de nível e aproveitamento dos estudantes.
                 </p>
               </div>
               <LevelTransitionPanel />
