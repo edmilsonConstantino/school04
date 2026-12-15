@@ -47,7 +47,7 @@ export interface Registration {
   period: string; // "2025/1", "2025/2"
   enrollmentDate: string;
   status: 'active' | 'pending' | 'suspended' | 'cancelled' | 'completed';
-  paymentStatus: 'paid' | 'pending' | 'overdue';
+  paymentStatus: 'paid' | 'pending' | 'partial' | 'overdue';
   enrollmentFee: number;
   monthlyFee: number;
   modules?: string[];
@@ -87,15 +87,16 @@ export function RegistrationList({
 }: RegistrationListProps) {
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "suspended" | "cancelled" | "completed">("all");
-  const [paymentFilter, setPaymentFilter] = useState<"all" | "paid" | "pending" | "overdue">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "pending" | "suspended" | "cancelled" | "completed">("all");
+  const [paymentFilter, setPaymentFilter] = useState<"all" | "paid" | "pending" | "partial" | "overdue">("all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   // Filtros
   const filteredRegistrations = registrations.filter(reg => {
-    const matchesSearch = reg.studentName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         reg.studentCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         reg.courseName.toLowerCase().includes(searchTerm.toLowerCase());
+    const query = searchTerm.toLowerCase();
+    const matchesSearch = (reg.studentName || '').toLowerCase().includes(query) ||
+                         (reg.studentCode || '').toLowerCase().includes(query) ||
+                         (reg.courseName || '').toLowerCase().includes(query);
 
     const matchesStatus = statusFilter === "all" || reg.status === statusFilter;
     const matchesPayment = paymentFilter === "all" || reg.paymentStatus === paymentFilter;
@@ -116,20 +117,22 @@ export function RegistrationList({
   const getStatusInfo = (status: Registration['status']) => {
     const statusMap = {
       active: { label: 'Matriculado', color: 'bg-green-500', textColor: 'text-green-700', bgColor: 'bg-green-50', icon: CheckCircle },
+      pending: { label: 'Pendente', color: 'bg-amber-500', textColor: 'text-amber-700', bgColor: 'bg-amber-50', icon: Clock },
       suspended: { label: 'Trancado', color: 'bg-[#FDA803]', textColor: 'text-yellow-700', bgColor: 'bg-yellow-50', icon: Pause },
       cancelled: { label: 'Cancelado', color: 'bg-red-500', textColor: 'text-red-700', bgColor: 'bg-red-50', icon: XCircle },
       completed: { label: 'Concluído', color: 'bg-blue-500', textColor: 'text-blue-700', bgColor: 'bg-blue-50', icon: Trophy }
     };
-    return statusMap[status];
+    return statusMap[status] ?? statusMap.active;
   };
 
   const getPaymentStatusInfo = (status: Registration['paymentStatus']) => {
     const statusMap = {
       paid: { label: 'Pago', color: 'text-green-600', bg: 'bg-green-100' },
       pending: { label: 'Pendente', color: 'text-yellow-600', bg: 'bg-yellow-100' },
+      partial: { label: 'Parcial', color: 'text-amber-700', bg: 'bg-amber-100' },
       overdue: { label: 'Atrasado', color: 'text-red-600', bg: 'bg-red-100' }
     };
-    return statusMap[status];
+    return statusMap[status] ?? statusMap.pending;
   };
 
   const formatCurrency = (value: number) => {
@@ -185,20 +188,20 @@ export function RegistrationList({
 
         <div class="section">
           <h2>Dados do Curso</h2>
-          <div class="info-row"><span><strong>Curso:</strong></span><span>${registration.courseName}</span></div>
+          <div class="info-row"><span><strong>Curso:</strong></span><span>${registration.courseName || '---'}</span></div>
           <div class="info-row"><span><strong>Turma:</strong></span><span>${registration.className || 'Não atribuída'}</span></div>
-          <div class="info-row"><span><strong>Período:</strong></span><span>${registration.period}</span></div>
-          <div class="info-row"><span><strong>Data de Matrícula:</strong></span><span>${new Date(registration.enrollmentDate).toLocaleDateString('pt-PT')}</span></div>
-          <div class="info-row"><span><strong>Status:</strong></span><span class="badge badge-active">${registration.status === 'active' ? 'Matriculado' : registration.status}</span></div>
+          <div class="info-row"><span><strong>Período:</strong></span><span>${registration.period || '---'}</span></div>
+          <div class="info-row"><span><strong>Data de Matrícula:</strong></span><span>${registration.enrollmentDate ? new Date(registration.enrollmentDate).toLocaleDateString('pt-PT') : '---'}</span></div>
+          <div class="info-row"><span><strong>Status:</strong></span><span class="badge badge-active">${getStatusInfo(registration.status).label}</span></div>
         </div>
 
         <div class="section">
           <h2>Dados Financeiros</h2>
-          <div class="info-row"><span><strong>Taxa de Matrícula:</strong></span><span>${formatCurrency(registration.enrollmentFee)}</span></div>
-          <div class="info-row"><span><strong>Mensalidade:</strong></span><span>${formatCurrency(registration.monthlyFee)}</span></div>
-          <div class="info-row"><span><strong>Status de Pagamento:</strong></span><span class="badge ${registration.paymentStatus === 'paid' ? 'badge-paid' : 'badge-pending'}">${registration.paymentStatus === 'paid' ? 'Pago' : registration.paymentStatus === 'pending' ? 'Pendente' : 'Atrasado'}</span></div>
+          <div class="info-row"><span><strong>Taxa de Matrícula:</strong></span><span>${formatCurrency(Number(registration.enrollmentFee || 0))}</span></div>
+          <div class="info-row"><span><strong>Mensalidade:</strong></span><span>${formatCurrency(Number(registration.monthlyFee || 0))}</span></div>
+          <div class="info-row"><span><strong>Status de Pagamento:</strong></span><span class="badge ${registration.paymentStatus === 'paid' ? 'badge-paid' : 'badge-pending'}">${getPaymentStatusInfo(registration.paymentStatus).label}</span></div>
           <div class="total">
-            <strong>Total:</strong> ${formatCurrency(registration.enrollmentFee + registration.monthlyFee)}
+            <strong>Total:</strong> ${formatCurrency(Number(registration.enrollmentFee || 0) + Number(registration.monthlyFee || 0))}
           </div>
         </div>
 
@@ -262,10 +265,11 @@ export function RegistrationList({
 
         <FilterSelect
           value={statusFilter}
-          onChange={(v) => setStatusFilter(v as any)}
+          onChange={(v) => setStatusFilter(v as typeof statusFilter)}
           options={[
             { value: "all", label: "Todos os Status" },
             { value: "active", label: "Matriculados" },
+            { value: "pending", label: "Pendentes" },
             { value: "suspended", label: "Trancados" },
             { value: "cancelled", label: "Cancelados" },
             { value: "completed", label: "Concluídos" },
@@ -275,11 +279,12 @@ export function RegistrationList({
 
         <FilterSelect
           value={paymentFilter}
-          onChange={(v) => setPaymentFilter(v as any)}
+          onChange={(v) => setPaymentFilter(v as typeof paymentFilter)}
           options={[
             { value: "all", label: "Todos Pagamentos" },
             { value: "paid", label: "Pagos" },
             { value: "pending", label: "Pendentes" },
+            { value: "partial", label: "Parciais" },
             { value: "overdue", label: "Atrasados" },
           ]}
           minWidth="160px"
@@ -336,15 +341,15 @@ export function RegistrationList({
                         <div className="flex items-start gap-3 flex-1 min-w-0">
                           <div className="h-12 w-12 bg-gradient-to-br from-[#004B87] to-[#0066B3] rounded-full flex items-center justify-center flex-shrink-0 shadow-md">
                             <span className="text-white font-bold text-lg">
-                              {registration.studentName.charAt(0).toUpperCase()}
+                              {(registration.studentName || 'E').charAt(0).toUpperCase()}
                             </span>
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h3 className="font-bold text-sm text-[#004B87] truncate" title={registration.studentName}>
-                              {registration.studentName}
+                            <h3 className="font-bold text-sm text-[#004B87] truncate" title={registration.studentName || ''}>
+                              {registration.studentName || 'Estudante'}
                             </h3>
                             <p className="text-xs text-slate-500 font-mono mt-0.5">
-                              {registration.studentCode}
+                              {registration.studentCode || '---'}
                             </p>
                             <Badge className={`text-[10px] mt-1.5 ${paymentInfo.bg} ${paymentInfo.color} border-0`}>
                               {paymentInfo.label}
@@ -501,15 +506,15 @@ export function RegistrationList({
                       <div className="col-span-3 flex items-center gap-3">
                         <div className="h-10 w-10 bg-gradient-to-br from-[#004B87] to-[#0066B3] rounded-full flex items-center justify-center flex-shrink-0">
                           <span className="text-white font-bold text-sm">
-                            {registration.studentName.charAt(0).toUpperCase()}
+                            {(registration.studentName || 'E').charAt(0).toUpperCase()}
                           </span>
                         </div>
                         <div className="min-w-0">
-                          <h3 className="font-bold text-sm text-slate-800 truncate" title={registration.studentName}>
-                            {registration.studentName}
+                          <h3 className="font-bold text-sm text-slate-800 truncate" title={registration.studentName || ''}>
+                            {registration.studentName || 'Estudante'}
                           </h3>
                           <p className="text-xs text-slate-500 font-mono">
-                            {registration.studentCode}
+                            {registration.studentCode || '---'}
                           </p>
                         </div>
                       </div>

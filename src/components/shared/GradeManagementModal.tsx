@@ -29,10 +29,16 @@ import {
   FileText,
   Loader2,
   CheckCircle2,
-  ArrowRightCircle
+  ArrowRightCircle,
+  AlertTriangle,
+  Lock,
+  ShieldAlert,
+  CalendarClock
 } from "lucide-react";
 import { Student, Class } from "../../types";
 import gradeService from "@/services/gradeService";
+import academicCalendarService, { EffectiveGradePeriod } from "@/services/academicCalendarService";
+import { useAuthStore } from "@/store/authStore";
 import { toast } from "sonner";
 
 interface StudentGrade {
@@ -83,19 +89,21 @@ export function GradeManagementModal({
   classData,
   students
 }: GradeManagementModalProps) {
+  const userRole = useAuthStore((s) => s.user?.role);
   const [selectedPeriod, setSelectedPeriod] = useState('bimestre1');
   const [grades, setGrades] = useState<StudentGrade[]>([]);
+  const [effectivePeriods, setEffectivePeriods] = useState<EffectiveGradePeriod[]>([]);
   const [selectedStudent, setSelectedStudent] = useState<number | null>(null);
   const [isSaving, setIsSaving]   = useState(false);
   const [isFinalizing, setIsFinalizing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const periods = [
-    { value: 'bimestre1', label: '1st Period' },
-    { value: 'bimestre2', label: '2nd Period' },
-    { value: 'bimestre3', label: '3rd Period' },
-    { value: 'bimestre4', label: '4th Period' },
-    { value: 'final',     label: 'Final Evaluation' }
+    { value: 'bimestre1', label: '1ª Avaliação' },
+    { value: 'bimestre2', label: '2ª Avaliação' },
+    { value: 'bimestre3', label: '3ª Avaliação' },
+    { value: 'bimestre4', label: '4ª Avaliação' },
+    { value: 'final',     label: 'Avaliação Final' }
   ];
 
   const skillsConfig = [
@@ -113,6 +121,15 @@ export function GradeManagementModal({
     { key: 'tests', label: 'Provas', weight: 40 },
     { key: 'projects', label: 'Projetos', weight: 20 }
   ];
+
+  // Load effective calendar rules for this class
+  useEffect(() => {
+    if (!isOpen || !classData?.id) return;
+    academicCalendarService
+      .getEffectiveGradePeriods(classData.id)
+      .then((list) => setEffectivePeriods(list))
+      .catch(() => setEffectivePeriods([]));
+  }, [isOpen, classData?.id]);
 
   // Load grades from backend when modal opens or period changes
   useEffect(() => {
@@ -212,8 +229,31 @@ export function GradeManagementModal({
     return { label: 'Reprovado', color: 'bg-red-100 text-red-800' };
   };
 
+  const currentPeriodNumber = PERIOD_NUMBER[selectedPeriod] ?? 1;
+  const activePeriodRule = effectivePeriods.find(
+    (p) => p.period_number === currentPeriodNumber
+  );
+  const isPeriodBlockedForTeacher =
+    userRole === 'teacher' &&
+    Boolean(activePeriodRule) &&
+    (activePeriodRule?.status === 'locked' ||
+      activePeriodRule?.status === 'expired' ||
+      activePeriodRule?.status === 'upcoming');
+
+  const formatPtDate = (dateStr: string | null | undefined) => {
+    if (!dateStr) return '—';
+    const parts = dateStr.slice(0, 10).split('-');
+    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateStr;
+  };
+
   const handleSave = useCallback(async () => {
     if (!classData?.id) return;
+    if (isPeriodBlockedForTeacher) {
+      toast.error(
+        'O prazo de lançamento para esta avaliação está fechado para esta turma. Solicite uma exceção à coordenação.'
+      );
+      return;
+    }
     const periodNum = PERIOD_NUMBER[selectedPeriod] ?? 1;
     setIsSaving(true);
     try {
@@ -240,14 +280,14 @@ export function GradeManagementModal({
           })
         )
       );
-      toast.success('Grades saved successfully!');
+      toast.success('Notas guardadas com sucesso!');
       onSave({ classId: classData.id, period: selectedPeriod, grades });
-    } catch (err: any) {
-      toast.error(err.message || 'Error saving grades');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Erro ao guardar notas');
     } finally {
       setIsSaving(false);
     }
-  }, [grades, classData, selectedPeriod, onSave]);
+  }, [grades, classData, selectedPeriod, onSave, isPeriodBlockedForTeacher]);
 
   const handleFinalizeLevel = useCallback(async (studentId: number, studentName: string) => {
     if (!classData?.id) return;
@@ -255,10 +295,10 @@ export function GradeManagementModal({
     try {
       const result = await gradeService.finalizeLevel(classData.id, studentId);
       toast.success(
-        `Level finalized for ${studentName}! Final: ${result.final_grade} — ${result.level_status.replace('_', ' ')}`
+        `Nível finalizado para ${studentName}! Nota final: ${result.final_grade} — ${result.level_status.replace('_', ' ')}`
       );
-    } catch (err: any) {
-      toast.error(err.message || 'Error finalizing level');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Erro ao finalizar nível');
     } finally {
       setIsFinalizing(false);
     }
@@ -306,7 +346,7 @@ export function GradeManagementModal({
           )}
 
           {/* Period selector */}
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <div className="space-y-2">
               <Label>Período Avaliativo</Label>
               <select
@@ -335,6 +375,68 @@ export function GradeManagementModal({
               </div>
             </div>
           </div>
+
+          {activePeriodRule && activePeriodRule.status !== 'unconfigured' && (
+            <div
+              className={`rounded-xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${
+                isPeriodBlockedForTeacher
+                  ? 'bg-red-50 border-red-200 text-red-800'
+                  : activePeriodRule.is_exception
+                    ? 'bg-amber-50 border-amber-300 text-amber-900'
+                    : 'bg-blue-50 border-blue-200 text-[#004B87]'
+              }`}
+            >
+              <div className="flex items-start sm:items-center gap-2.5">
+                {isPeriodBlockedForTeacher ? (
+                  <Lock className="h-4 w-4 shrink-0 mt-0.5 sm:mt-0" />
+                ) : activePeriodRule.is_exception ? (
+                  <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5 sm:mt-0 text-amber-700" />
+                ) : (
+                  <CalendarClock className="h-4 w-4 shrink-0 mt-0.5 sm:mt-0" />
+                )}
+                <div>
+                  <span className="font-bold">
+                    {activePeriodRule.is_exception
+                      ? 'Exceção de lançamento ativa para esta turma'
+                      : activePeriodRule.source === 'edition'
+                        ? 'Prazo da edição do curso'
+                        : 'Prazo padrão do curso'}
+                    :
+                  </span>{' '}
+                  <span className="tabular-nums">
+                    {formatPtDate(activePeriodRule.start_date)} até{' '}
+                    {formatPtDate(activePeriodRule.end_date)}
+                  </span>
+                  {activePeriodRule.is_exception && activePeriodRule.exception_reason && (
+                    <span className="ml-2 italic">
+                      ({activePeriodRule.exception_reason})
+                    </span>
+                  )}
+                  {isPeriodBlockedForTeacher && (
+                    <p className="mt-1 font-medium">
+                      {activePeriodRule.status === 'locked'
+                        ? 'Este período encontra-se bloqueado.'
+                        : activePeriodRule.status === 'upcoming'
+                          ? 'O período de lançamento ainda não iniciou.'
+                          : 'O prazo limite de lançamento terminou.'}{' '}
+                      Caso esta turma esteja em atraso, solicite à coordenação uma exceção no Calendário Académico.
+                    </p>
+                  )}
+                </div>
+              </div>
+              {activePeriodRule.status === 'open' && !isPeriodBlockedForTeacher && (
+                <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 self-start sm:self-center">
+                  Lançamento Aberto
+                </Badge>
+              )}
+              {isPeriodBlockedForTeacher && (
+                <Badge className="bg-red-100 text-red-800 border-red-200 self-start sm:self-center">
+                  <AlertTriangle className="h-3 w-3 mr-1" />
+                  Bloqueado para Docente
+                </Badge>
+              )}
+            </div>
+          )}
 
           <Tabs defaultValue="overview" className="space-y-4">
             <TabsList>
@@ -757,10 +859,13 @@ export function GradeManagementModal({
           <Button variant="outline" onClick={handleClose} disabled={isSaving}>
             Cancelar
           </Button>
-          <Button onClick={handleSave} disabled={isSaving || isLoading}>
+          <Button
+            onClick={handleSave}
+            disabled={isSaving || isLoading || isPeriodBlockedForTeacher}
+          >
             {isSaving
-              ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Saving…</>
-              : <><Save className="h-4 w-4 mr-2" />Save Period Grades</>
+              ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />A guardar…</>
+              : <><Save className="h-4 w-4 mr-2" />Guardar Notas do Período</>
             }
           </Button>
         </div>

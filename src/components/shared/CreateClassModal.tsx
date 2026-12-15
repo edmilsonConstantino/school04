@@ -273,8 +273,6 @@ export function ClassModal({
         selectedStudentIds: selectedStudentIds.length > 0 ? selectedStudentIds : undefined
       };
 
-      console.log('📤 Enviando (React shape) para onSave:', dadosReact);
-
       onSave(dadosReact);
       onClose();
     } else {

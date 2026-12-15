@@ -55,10 +55,6 @@ export const useClassData = () => {
     const id = Math.max(...classes.map(c => c.id), 0) + 1;
     const classWithId = { ...newClass, id };
     setClasses(prev => [...prev, classWithId]);
-    
-    // Log para debug
-    console.log("Nova turma adicionada:", classWithId);
-    
     return classWithId;
   };
 
@@ -66,14 +62,10 @@ export const useClassData = () => {
     setClasses(prev => prev.map(c => 
       c.id === id ? { ...c, ...updatedClass } : c
     ));
-    
-    console.log("Turma atualizada:", id, updatedClass);
   };
 
   const deleteClass = (id: number) => {
     setClasses(prev => prev.filter(c => c.id !== id));
-    
-    console.log("Turma deletada:", id);
   };
 
   const getClassById = (id: number) => {
@@ -157,10 +149,6 @@ export const useStudentData = () => {
     const id = Math.max(...students.map(s => s.id), 0) + 1;
     const studentWithId = { ...newStudent, id };
     setStudents(prev => [...prev, studentWithId]);
-    
-    // Atualizar contador de estudantes na turma
-    console.log("Novo estudante adicionado:", studentWithId);
-    
     return studentWithId;
   };
 
@@ -168,15 +156,10 @@ export const useStudentData = () => {
     setStudents(prev => prev.map(s => 
       s.id === id ? { ...s, ...updatedStudent } : s
     ));
-    
-    console.log("Estudante atualizado:", id, updatedStudent);
   };
 
   const deleteStudent = (id: number) => {
-    const student = students.find(s => s.id === id);
     setStudents(prev => prev.filter(s => s.id !== id));
-    
-    console.log("Estudante removido:", student?.name);
   };
 
   const getStudentsByClass = (classId: number) => {
@@ -246,9 +229,6 @@ export const useTeacherData = () => {
     const id = Math.max(...teachers.map(t => t.id), 0) + 1;
     const teacherWithId = { ...newTeacher, id };
     setTeachers(prev => [...prev, teacherWithId]);
-    
-    console.log("Novo professor adicionado:", teacherWithId);
-    
     return teacherWithId;
   };
 
@@ -256,15 +236,10 @@ export const useTeacherData = () => {
     setTeachers(prev => prev.map(t => 
       t.id === id ? { ...t, ...updatedTeacher } : t
     ));
-    
-    console.log("Professor atualizado:", id, updatedTeacher);
   };
 
   const deleteTeacher = (id: number) => {
-    const teacher = teachers.find(t => t.id === id);
     setTeachers(prev => prev.filter(t => t.id !== id));
-    
-    console.log("Professor removido:", teacher?.name);
   };
 
   const getTeacherById = (id: number) => {
@@ -327,9 +302,6 @@ export const useAssignmentData = () => {
     const id = Math.max(...assignments.map(a => a.id), 0) + 1;
     const assignmentWithId = { ...newAssignment, id };
     setAssignments(prev => [...prev, assignmentWithId]);
-    
-    console.log("Nova atividade criada:", assignmentWithId);
-    
     return assignmentWithId;
   };
 
@@ -337,15 +309,10 @@ export const useAssignmentData = () => {
     setAssignments(prev => prev.map(a => 
       a.id === id ? { ...a, ...updatedAssignment } : a
     ));
-    
-    console.log("Atividade atualizada:", id, updatedAssignment);
   };
 
   const deleteAssignment = (id: number) => {
-    const assignment = assignments.find(a => a.id === id);
     setAssignments(prev => prev.filter(a => a.id !== id));
-    
-    console.log("Atividade removida:", assignment?.title);
   };
 
   return { 
@@ -386,9 +353,6 @@ export const useAnnouncementData = () => {
     const id = Math.max(...announcements.map(a => a.id), 0) + 1;
     const announcementWithId = { ...newAnnouncement, id };
     setAnnouncements(prev => [...prev, announcementWithId]);
-    
-    console.log("Novo aviso criado:", announcementWithId);
-    
     return announcementWithId;
   };
 
@@ -396,15 +360,10 @@ export const useAnnouncementData = () => {
     setAnnouncements(prev => prev.map(a => 
       a.id === id ? { ...a, ...updatedAnnouncement } : a
     ));
-    
-    console.log("Aviso atualizado:", id, updatedAnnouncement);
   };
 
   const deleteAnnouncement = (id: number) => {
-    const announcement = announcements.find(a => a.id === id);
     setAnnouncements(prev => prev.filter(a => a.id !== id));
-    
-    console.log("Aviso removido:", announcement?.title);
   };
 
   return { 
@@ -428,16 +387,7 @@ export const useUserData = () => {
 
 // Hook para relatórios e estatísticas
 export const useReportsData = () => {
-  const generateReport = (reportType: string, filters: never) => {
-    console.log(`Gerando relatório: ${reportType}`);
-    console.log('Filtros aplicados:', filters);
-    
-    // Simular geração de relatório
-    setTimeout(() => {
-      console.log(`Relatório ${reportType} gerado com sucesso!`);
-      // Aqui você implementaria a lógica real de geração
-    }, 2000);
-    
+  const generateReport = (reportType: string, _filters: never) => {
     return {
       success: true,
       message: `Relatório ${reportType} está sendo gerado...`,

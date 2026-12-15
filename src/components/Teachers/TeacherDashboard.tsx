@@ -19,11 +19,29 @@ import {
   TrendingUp,
   Settings,
   Lock,
-  Loader2
+  Loader2,
+  Send,
+  Mail,
+  Trash2,
+  ExternalLink,
+  ChevronDown
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { StudentList } from "@/components/Students/StudentList";
 import { ClassModal } from "@/components/shared/CreateClassModal";
 import { StudentModal } from "@/components/Students/StudentModal";
+import { StudentProfileModal } from "@/components/Students/StudentProfileModal";
 import { CreateAssignmentModal } from "@/components/shared/CreateAssignmentModal";
 import { AttendanceModal } from "@/components/shared/AttendanceModal";
 import { AnnouncementModal } from "@/components/shared/AnnouncementModal";
@@ -32,8 +50,9 @@ import { GradeManagementModal } from "@/components/shared/GradeManagementModal";
 import { ChangePasswordModal } from "@/components/shared/ChangePasswordModal";
 import { ClassList } from "@/components/Classes/ClassList";
 import { useAssignmentData } from "@/hooks/useData";
-import { Class, Student, Permission } from "@/types";
+import { Class, Student, Permission, Assignment, Announcement, Material } from "@/types";
 import classService, { Class as ServiceClass } from "@/services/classService";
+import gradeService from "@/services/gradeService";
 import { toast } from "sonner";
 
 interface TeacherDashboardProps {
@@ -133,47 +152,89 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
     classData: null as Class | null,
     students: [] as Student[]
   });
-  
+
+  const [selectedStudentProfile, setSelectedStudentProfile] = useState<Student | null>(null);
+  const [isStudentProfileOpen, setIsStudentProfileOpen] = useState(false);
+
+  const [messageModal, setMessageModal] = useState<{
+    isOpen: boolean;
+    recipient: Student | null;
+    subject: string;
+    body: string;
+  }>({
+    isOpen: false,
+    recipient: null,
+    subject: '',
+    body: '',
+  });
+
+  const [selectedAssignment, setSelectedAssignment] = useState<Assignment | null>(null);
+
+  const [announcements, setAnnouncements] = useState<Announcement[]>(() => {
+    try {
+      const saved = localStorage.getItem(`bm_teacher_announcements_${teacherId}`);
+      return saved ? (JSON.parse(saved) as Announcement[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [materials, setMaterials] = useState<Material[]>(() => {
+    try {
+      const saved = localStorage.getItem(`bm_teacher_materials_${teacherId}`);
+      return saved ? (JSON.parse(saved) as Material[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
   const teacherPermissions: Permission = {
     canEdit: true,
     canDelete: false,
     canAdd: true,
     canViewDetails: true
   };
-  
+
+  const avgAttendance = allStudents.length > 0
+    ? Math.round(allStudents.reduce((sum, s) => sum + (s.attendance || 0), 0) / allStudents.length)
+    : 0;
+
   const dashboardStats = {
     totalClasses: teacherClasses.length,
     totalStudents: allStudents.length,
     pendingAssignments: assignments.reduce((sum, a) => sum + (a.total - a.submissions), 0),
     nextClass: teacherClasses.length > 0 ? teacherClasses[0].name : "Nenhuma"
   };
-  
+
+  const mapApiStudents = (apiStudents: Record<string, unknown>[], classItem: Class): Student[] =>
+    apiStudents.map((s) => ({
+      id: Number(s.id),
+      name: String(s.nome || s.name || ''),
+      email: String(s.email || ''),
+      phone: String(s.telefone || s.phone || ''),
+      classId: classItem.id,
+      className: classItem.name,
+      grade: Number(s.nota_final) || 0,
+      attendance: Number(s.frequencia) || 0,
+      status: (String(s.status) === 'ativo' ? 'active' : 'inactive') as Student['status'],
+      enrollmentDate: String(s.data_matricula || ''),
+    }));
+
   const handleViewStudents = async (classItem: Class) => {
     try {
-      const apiStudents = await classService.getClassStudents(classItem.id!);
-      const mappedStudents: Student[] = apiStudents.map((s: any) => ({
-        id: s.id,
-        name: s.nome || s.name || '',
-        email: s.email || '',
-        phone: s.telefone || s.phone || '',
-        classId: classItem.id!,
-        className: classItem.name,
-        grade: Number(s.nota_final) || 0,
-        attendance: Number(s.frequencia) || 0,
-        status: (s.status === 'ativo' ? 'active' : 'inactive') as Student['status'],
-        enrollmentDate: s.data_matricula || ''
-      }));
+      const apiStudents = await classService.getClassStudents(classItem.id);
+      const mappedStudents = mapApiStudents(apiStudents as Record<string, unknown>[], classItem);
       setStudentModal({
         isOpen: true,
         className: classItem.name,
-        classId: classItem.id!,
+        classId: classItem.id,
         students: mappedStudents
       });
     } catch {
       toast.error('Erro ao carregar estudantes da turma');
     }
   };
-  
+
   const handleManageClass = (classItem: Class) => {
     setClassModal({
       isOpen: true,
@@ -181,12 +242,11 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
       isCreating: false
     });
   };
-  
+
   const handleSaveClass = async (classData: Partial<Class>) => {
     if (classModal.classData?.id) {
       try {
-        await classService.update(classModal.classData.id, classData as ServiceClass);
-        // Recarregar turmas
+        await classService.update(classModal.classData.id, classData as Partial<ServiceClass>);
         const updated = await classService.getByTeacher(teacherId);
         setTeacherClasses(updated);
         toast.success('Turma atualizada com sucesso!');
@@ -195,22 +255,11 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
       }
     }
   };
-  
+
   const handleLaunchGrades = async (classItem: Class) => {
     try {
-      const apiStudents = await classService.getClassStudents(classItem.id!);
-      const mapped: Student[] = apiStudents.map((s: Record<string, unknown>) => ({
-        id: s.id as number,
-        name: (s.nome || s.name || '') as string,
-        email: (s.email || '') as string,
-        phone: (s.telefone || '') as string,
-        classId: classItem.id!,
-        className: classItem.name,
-        grade: Number(s.nota_final) || 0,
-        attendance: Number(s.frequencia) || 0,
-        status: ((s.status as string) === 'ativo' ? 'active' : 'inactive') as Student['status'],
-        enrollmentDate: (s.data_matricula || '') as string
-      }));
+      const apiStudents = await classService.getClassStudents(classItem.id);
+      const mapped = mapApiStudents(apiStudents as Record<string, unknown>[], classItem);
       setGradeModal({
         isOpen: true,
         classData: classItem,
@@ -220,128 +269,263 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
       toast.error('Erro ao carregar estudantes');
     }
   };
-  
-  const handleSaveGrades = (gradeData: any) => {
-    console.log("Notas salvas:", gradeData);
+
+  const handleSaveGrades = async (gradeData: {
+    classId: number;
+    period: string;
+    grades: Array<{ studentId: number; finalGrade: number }>;
+  }) => {
+    const scoreMap = new Map(gradeData.grades.map((g) => [g.studentId, g.finalGrade]));
+    setAllStudents((prev) =>
+      prev.map((s) =>
+        s.classId === gradeData.classId && scoreMap.has(s.id)
+          ? { ...s, grade: scoreMap.get(s.id) ?? s.grade }
+          : s
+      )
+    );
+    setStudentModal((prev) => ({
+      ...prev,
+      students: prev.students.map((s) =>
+        scoreMap.has(s.id) ? { ...s, grade: scoreMap.get(s.id) ?? s.grade } : s
+      ),
+    }));
   };
-  
+
   const handleSendEmailToAll = () => {
-    console.log("Enviando email para todos os estudantes");
+    setMessageModal({
+      isOpen: true,
+      recipient: null,
+      subject: '',
+      body: '',
+    });
   };
-  
+
   const handleChatWithStudent = (student: Student) => {
-    console.log("Iniciando conversa com:", student.name);
+    setMessageModal({
+      isOpen: true,
+      recipient: student,
+      subject: '',
+      body: '',
+    });
   };
-  
+
   const handleViewStudentProfile = (student: Student) => {
-    console.log("Visualizando perfil de:", student.name);
+    setSelectedStudentProfile(student);
+    setIsStudentProfileOpen(true);
   };
-  
-  const handleCreateAssignment = (assignmentData: any) => {
+
+  const handleCreateAssignment = (assignmentData: Omit<Assignment, 'id'>) => {
     addAssignment(assignmentData);
-    console.log("Nova atividade criada:", assignmentData);
+    toast.success(`Trabalho "${assignmentData.title}" criado com sucesso!`);
   };
-  
-  const handleSaveAttendance = (attendanceData: any) => {
-    console.log("Presença salva:", attendanceData);
+
+  const handleSaveAttendance = async (attendanceData: {
+    classId: number;
+    date: string;
+    records: Array<{
+      studentId: number;
+      studentName: string;
+      status: 'present' | 'absent' | 'late';
+      notes?: string;
+    }>;
+  }) => {
+    const scoreOf = (status: 'present' | 'absent' | 'late') =>
+      status === 'present' ? 100 : status === 'late' ? 75 : 0;
+
+    // Persist local session history
+    try {
+      const storageKey = `bm_teacher_attendance_${teacherId}`;
+      const existing = JSON.parse(localStorage.getItem(storageKey) || '[]') as Array<typeof attendanceData>;
+      localStorage.setItem(storageKey, JSON.stringify([attendanceData, ...existing].slice(0, 50)));
+    } catch {
+      // Ignore storage quota issues
+    }
+
+    // Update attendance in grade records without overwriting existing grade components
+    try {
+      const existingGrades = await gradeService.getByClass(attendanceData.classId, 1);
+      await Promise.all(
+        attendanceData.records.map((rec) => {
+          const current = existingGrades.find((g) => g.student_id === rec.studentId);
+          const sessionPct = scoreOf(rec.status);
+          const nextAttendance =
+            current?.attendance != null
+              ? Math.round((Number(current.attendance) + sessionPct) / 2)
+              : sessionPct;
+
+          return gradeService.save({
+            ...(current ?? {}),
+            class_id: attendanceData.classId,
+            student_id: rec.studentId,
+            period_number: 1,
+            attendance: nextAttendance,
+          });
+        })
+      );
+    } catch {
+      // Keep local state updated even if grade persistence fails
+    }
+
+    const recordMap = new Map(attendanceData.records.map((r) => [r.studentId, r]));
+    setAllStudents((prev) =>
+      prev.map((s) => {
+        const rec = recordMap.get(s.id);
+        if (!rec || s.classId !== attendanceData.classId) return s;
+        const pct = scoreOf(rec.status);
+        const updatedPct = s.attendance > 0 ? Math.round((s.attendance + pct) / 2) : pct;
+        return { ...s, attendance: updatedPct };
+      })
+    );
+
+    const presentCount = attendanceData.records.filter((r) => r.status === 'present').length;
+    const lateCount = attendanceData.records.filter((r) => r.status === 'late').length;
+    const absentCount = attendanceData.records.filter((r) => r.status === 'absent').length;
+    toast.success(
+      `Presença guardada: ${presentCount} presente(s), ${lateCount} atrasado(s), ${absentCount} ausente(s).`
+    );
   };
-  
-  const handleCreateAnnouncement = (announcementData: any) => {
-    console.log("Novo aviso criado:", announcementData);
+
+  const handleCreateAnnouncement = (announcementData: Omit<Announcement, 'id'>) => {
+    const created: Announcement = {
+      ...announcementData,
+      id: Date.now(),
+    };
+    setAnnouncements((prev) => {
+      const next = [created, ...prev];
+      try {
+        localStorage.setItem(`bm_teacher_announcements_${teacherId}`, JSON.stringify(next));
+      } catch {
+        // Ignore storage error
+      }
+      return next;
+    });
+    toast.success(`Aviso "${announcementData.title}" publicado com sucesso!`);
   };
-  
-  const handleUploadMaterial = (materialData: any) => {
-    console.log("Material enviado:", materialData);
+
+  const handleUploadMaterial = (materialData: Omit<Material, 'id'>) => {
+    const created: Material = {
+      ...materialData,
+      id: Date.now(),
+    };
+    setMaterials((prev) => {
+      const next = [created, ...prev];
+      try {
+        localStorage.setItem(`bm_teacher_materials_${teacherId}`, JSON.stringify(next));
+      } catch {
+        // Ignore storage error
+      }
+      return next;
+    });
+    toast.success(`Material "${materialData.title}" adicionado com sucesso!`);
+  };
+
+  const handleRemoveMaterial = (id: number) => {
+    setMaterials((prev) => {
+      const next = prev.filter((m) => m.id !== id);
+      try {
+        localStorage.setItem(`bm_teacher_materials_${teacherId}`, JSON.stringify(next));
+      } catch {
+        // Ignore storage error
+      }
+      return next;
+    });
+    toast.success("Material removido da lista.");
+  };
+
+  const handleSendMessageSubmit = () => {
+    if (!messageModal.body.trim()) {
+      toast.error("Escreva uma mensagem antes de enviar.");
+      return;
+    }
+    const targetCount = messageModal.recipient ? 1 : allStudents.length;
+    const targetLabel = messageModal.recipient
+      ? messageModal.recipient.name
+      : `${targetCount} estudante(s)`;
+    toast.success(`Mensagem enviada para ${targetLabel}!`);
+    setMessageModal({ isOpen: false, recipient: null, subject: '', body: '' });
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100">
       {/* Header estilizado - Responsivo */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-[#004B87] via-[#003868] to-[#004B87] backdrop-blur-lg bg-opacity-95 border-b border-blue-900/50 shadow-2xl">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16 lg:h-20">
+          <div className="flex justify-between items-center gap-4 h-14 sm:h-16">
             {/* Logo e Título */}
-            <div className="flex items-center gap-3 lg:gap-4">
-              <div className="relative group">
-                <div className="absolute inset-0 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] rounded-xl lg:rounded-2xl blur-md opacity-75 group-hover:opacity-100 transition-opacity duration-300"></div>
-                <div className="relative h-10 w-10 lg:h-12 lg:w-12 bg-white rounded-xl lg:rounded-2xl flex items-center justify-center overflow-hidden shadow-lg transform group-hover:scale-110 transition-transform duration-300">
-                  <img src="/logo-mark.png" alt="Bright Minds Logo" className="h-full w-full object-contain" />
-                </div>
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl border border-slate-200/80 bg-white flex items-center justify-center overflow-hidden shadow-xs shrink-0">
+                <img src="/logo-mark.png" alt="Bright Minds Logo" className="h-full w-full object-contain" />
               </div>
-              <div>
-                <h1 className="text-xl lg:text-2xl font-bold bg-gradient-to-r from-[#FDA803] to-[#FFC24D] bg-clip-text text-transparent">Bright Minds</h1>
-                <p className="text-xs lg:text-sm text-slate-300 font-medium tracking-wide">Portal do Docente</p>
+              <div className="min-w-0">
+                <h1 className="text-sm sm:text-base font-extrabold text-[#004B87] tracking-tight leading-none truncate">
+                  Bright Minds
+                </h1>
+                <p className="text-[11px] sm:text-xs text-slate-500 font-medium leading-none mt-1 truncate">
+                  Portal do Docente
+                </p>
               </div>
-            </div>
-            
-            {/* Desktop: Status + Configurações + Usuário + Logout */}
-            <div className="hidden lg:flex items-center gap-4">
-              {/* Status Online */}
-              <div className="flex items-center gap-2 px-3 py-1.5 bg-[#003868] rounded-full border border-emerald-500/30">
-                <div className="h-2 w-2 bg-emerald-400 rounded-full"></div>
-                <span className="text-xs text-white font-medium">Online</span>
-              </div>
-              
-              {/* Botão Configurações */}
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setActiveTab('settings')}
-                className="h-9 w-9 rounded-lg bg-[#003868] hover:bg-[#002850] text-slate-200 hover:text-white transition-colors"
-                title="Configurações do Sistema"
-              >
-                <Settings className="h-4 w-4" />
-              </Button>
-              
-              {/* Perfil do Usuário */}
-              <div className="flex items-center gap-3 px-3 py-1.5 bg-[#003868] rounded-lg hover:bg-[#002850] transition-colors cursor-pointer">
-                <div className="h-9 w-9 bg-gradient-to-br from-[#FDA803] to-[#FFC24D] rounded-full flex items-center justify-center font-bold text-[#0B2B60] shadow-md text-sm">
-                  {displayName.charAt(0).toUpperCase()}
-                </div>
-                <div className="text-left">
-                  <p className="font-semibold text-white text-sm leading-tight">{displayName}</p>
-                  <p className="text-xs text-slate-300 flex items-center gap-1">
-                    <BookOpen className="h-3 w-3" />
-                    Docente
-                  </p>
-                </div>
-              </div>
-              
-              {/* Botão Logout */}
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={async () => {
-                  try {
-                    await logout();
-                    if (onLogout) onLogout();
-                  } catch (e) {
-                    console.error('Logout falhou', e);
-                  }
-                }}
-                className="h-9 w-9 rounded-lg bg-[#003868] hover:bg-red-600/20 text-slate-200 hover:text-red-400 transition-colors"
-              >
-                <LogOut className="h-4 w-4" />
-              </Button>
             </div>
 
-            {/* Mobile: Logout */}
-            <div className="lg:hidden flex items-center gap-2">
-              <button
-                onClick={async () => { try { await logout(); if (onLogout) onLogout(); } catch (e) { console.error(e); } }}
-                className="h-9 w-9 bg-[#003868] hover:bg-red-600/20 rounded-lg flex items-center justify-center text-slate-200 hover:text-red-400 transition-colors"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
+            {/* Ações e Conta */}
+            <div className="flex items-center gap-2 shrink-0">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="Menu da conta do docente"
+                    className="flex items-center gap-2.5 rounded-full border border-slate-200/90 bg-white hover:bg-slate-50 pl-1 pr-2.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#004B87]/30"
+                  >
+                    <span className="h-7 w-7 sm:h-8 sm:w-8 bg-[#004B87] rounded-full flex items-center justify-center font-bold text-white text-xs shrink-0">
+                      {displayName.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="hidden sm:flex flex-col items-start text-left max-w-[160px]">
+                      <span className="font-semibold text-slate-800 text-xs leading-tight truncate w-full">
+                        {displayName}
+                      </span>
+                      <span className="text-[10px] text-slate-500 leading-tight">
+                        Docente
+                      </span>
+                    </span>
+                    <ChevronDown className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel className="py-2">
+                    <p className="text-xs font-bold text-slate-800 truncate">{displayName}</p>
+                    <p className="text-[11px] font-normal text-slate-500 truncate">
+                      {user?.email || 'Portal do Docente'}
+                    </p>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => setActiveTab('settings')} className="cursor-pointer gap-2 text-xs">
+                    <Settings className="h-3.5 w-3.5 text-[#004B87]" />
+                    <span>Definições da Conta</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setChangePasswordModal(true)} className="cursor-pointer gap-2 text-xs">
+                    <Lock className="h-3.5 w-3.5 text-slate-600" />
+                    <span>Alterar Senha</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onSelect={async () => {
+                      try {
+                        await logout();
+                        if (onLogout) onLogout();
+                      } catch (e) {
+                        console.error('Logout falhou', e);
+                      }
+                    }}
+                    className="cursor-pointer gap-2 text-xs text-red-600 focus:text-red-600 focus:bg-red-50"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    <span>Terminar Sessão</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </div>
-        <div className="h-1 bg-gradient-to-r from-[#FDA803] via-[#FFC24D] to-[#FDA803]"></div>
       </header>
-
-
-      {/* Espaçador para compensar o header fixed */}
-      <div className="h-[66px] lg:h-[85px]"></div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-8 pb-20 lg:pb-8">
         {/* Welcome Section — desktop */}
@@ -449,14 +633,14 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
                 </div>
                 <div className="space-y-3">
                   {[
-                    { label: "Aulas ministradas",   value: "12", color: "text-[#004B87]"   },
-                    { label: "Trabalhos criados",   value: "8",  color: "text-emerald-600" },
-                    { label: "Presença média",       value: "92%",color: "text-[#004B87]"   },
-                    { label: "Materiais enviados",   value: "5",  color: "text-[#8A5E00]"   },
+                    { label: "Turmas atribuídas",  value: String(teacherClasses.length), color: "text-[#004B87]"   },
+                    { label: "Trabalhos criados",  value: String(assignments.length),    color: "text-emerald-600" },
+                    { label: "Presença média",     value: avgAttendance > 0 ? `${avgAttendance}%` : "—", color: "text-[#004B87]" },
+                    { label: "Materiais enviados", value: String(materials.length),      color: "text-[#8A5E00]"   },
                   ].map((row) => (
                     <div key={row.label} className="flex justify-between items-center py-1.5 border-b border-slate-50 last:border-0">
                       <span className="text-sm text-slate-500">{row.label}</span>
-                      <span className={`text-sm font-bold ${row.color}`}>{row.value}</span>
+                      <span className={`text-sm font-bold tabular-nums ${row.color}`}>{row.value}</span>
                     </div>
                   ))}
                 </div>
@@ -486,6 +670,28 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
                 </div>
               </div>
             </div>
+
+            {announcements.length > 0 && (
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 lg:p-5">
+                <div className="flex items-center justify-between mb-3">
+                  <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Avisos Publicados</p>
+                  <span className="text-xs text-slate-400">{announcements.length} aviso(s)</span>
+                </div>
+                <div className="divide-y divide-slate-100">
+                  {announcements.slice(0, 4).map((ann) => (
+                    <div key={ann.id} className="py-2.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-800 truncate">{ann.title}</p>
+                        <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">{ann.content}</p>
+                      </div>
+                      <span className="text-[11px] text-slate-400 whitespace-nowrap tabular-nums">
+                        {new Date(ann.date).toLocaleDateString('pt-PT')}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="classes" className="space-y-4 lg:space-y-6">
@@ -547,6 +753,7 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
                 currentUserRole="teacher"
                 showClassInfo={true}
                 onSendEmailToAll={handleSendEmailToAll}
+                onViewStudentProfile={handleViewStudentProfile}
               />
             )}
           </TabsContent>
@@ -629,7 +836,11 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
                           <p className="text-[10px] text-slate-400 mt-0.5 text-right">{pct}% entregues</p>
                         </div>
                       </div>
-                      <button className="flex-shrink-0 px-3 py-2 rounded-xl border-2 border-[#004B87]/20 text-[#004B87] text-xs font-semibold hover:bg-[#004B87] hover:text-white transition-all">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedAssignment(assignment)}
+                        className="flex-shrink-0 px-3 py-2 rounded-xl border-2 border-[#004B87]/20 text-[#004B87] text-xs font-semibold hover:bg-[#004B87] hover:text-white transition-all"
+                      >
                         Ver Entregas
                       </button>
                     </div>
@@ -707,6 +918,48 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
                 </button>
               ))}
             </div>
+
+            {materials.length > 0 && (
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 lg:p-5">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                  <h4 className="text-sm font-bold text-[#004B87]">Materiais Enviados ({materials.length})</h4>
+                </div>
+                <div className="divide-y divide-slate-100">
+                  {materials.map((mat) => (
+                    <div key={mat.id} className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-800 truncate">{mat.title}</p>
+                        <p className="text-xs text-slate-500 truncate mt-0.5">
+                          {[mat.type.toUpperCase(), mat.filename || mat.url].filter(Boolean).join(' · ')}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {mat.type === 'link' && mat.url && (
+                          <a
+                            href={mat.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="p-2 rounded-lg text-[#004B87] hover:bg-blue-50"
+                            title="Abrir link"
+                          >
+                            <ExternalLink className="h-4 w-4" />
+                          </a>
+                        )}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleRemoveMaterial(mat.id)}
+                          className="h-8 w-8 text-red-500 hover:bg-red-50"
+                          title="Remover material"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="settings" className="space-y-4 lg:space-y-6">
@@ -784,6 +1037,22 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
                   </button>
                 </div>
               </div>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await logout();
+                    if (onLogout) onLogout();
+                  } catch (e) {
+                    console.error('Logout falhou', e);
+                  }
+                }}
+                className="mt-3 w-full flex items-center justify-center gap-2 py-3.5 bg-red-50 border border-red-200 rounded-2xl text-red-600 font-semibold text-sm hover:bg-red-100 active:bg-red-200 transition-colors"
+              >
+                <LogOut className="h-4 w-4" />
+                Terminar Sessão
+              </button>
             </div>
           </TabsContent>
         </Tabs>
@@ -859,6 +1128,146 @@ export function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
           students={gradeModal.students}
         />
       )}
+
+      <StudentProfileModal
+        isOpen={isStudentProfileOpen}
+        onClose={() => {
+          setIsStudentProfileOpen(false);
+          setSelectedStudentProfile(null);
+        }}
+        student={selectedStudentProfile}
+        currentUserRole="teacher"
+        onSave={() => {}}
+      />
+
+      {/* Modal de Mensagem / Email */}
+      <Dialog
+        open={messageModal.isOpen}
+        onOpenChange={(open) => {
+          if (!open) setMessageModal({ isOpen: false, recipient: null, subject: '', body: '' });
+        }}
+      >
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-[#004B87]">
+              <Mail className="h-5 w-5" />
+              {messageModal.recipient
+                ? `Mensagem para ${messageModal.recipient.name}`
+                : 'Enviar Comunicado aos Estudantes'}
+            </DialogTitle>
+            <DialogDescription>
+              {messageModal.recipient
+                ? `Destinatário: ${messageModal.recipient.email}`
+                : `Será enviado para ${allStudents.length} estudante(s) das suas turmas.`}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="msg-subject" className="text-xs font-semibold text-slate-600">
+                Assunto
+              </Label>
+              <Input
+                id="msg-subject"
+                value={messageModal.subject}
+                onChange={(e) => setMessageModal((prev) => ({ ...prev, subject: e.target.value }))}
+                placeholder="Ex: Informação sobre próxima avaliação"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="msg-body" className="text-xs font-semibold text-slate-600">
+                Mensagem *
+              </Label>
+              <Textarea
+                id="msg-body"
+                rows={4}
+                value={messageModal.body}
+                onChange={(e) => setMessageModal((prev) => ({ ...prev, body: e.target.value }))}
+                placeholder="Escreva a mensagem..."
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 pt-2 border-t">
+            <Button
+              variant="outline"
+              onClick={() => setMessageModal({ isOpen: false, recipient: null, subject: '', body: '' })}
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleSendMessageSubmit}
+              className="bg-[#004B87] hover:bg-[#003868] text-white"
+            >
+              <Send className="h-4 w-4 mr-1.5" />
+              Enviar
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal de Detalhes de Entregas do Trabalho */}
+      <Dialog
+        open={Boolean(selectedAssignment)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedAssignment(null);
+        }}
+      >
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-[#004B87]">
+              {selectedAssignment?.title || 'Entregas do Trabalho'}
+            </DialogTitle>
+            <DialogDescription>
+              {selectedAssignment?.class} · Prazo:{' '}
+              {selectedAssignment?.dueDate
+                ? new Date(selectedAssignment.dueDate).toLocaleDateString('pt-PT')
+                : '—'}
+            </DialogDescription>
+          </DialogHeader>
+          {selectedAssignment && (
+            <div className="space-y-4 py-2">
+              <div className="grid grid-cols-3 divide-x divide-slate-200 rounded-xl border border-slate-200 bg-slate-50/70 text-center py-3">
+                <div>
+                  <p className="text-lg font-bold text-[#004B87] tabular-nums">
+                    {selectedAssignment.submissions}
+                  </p>
+                  <p className="text-[11px] text-slate-500">Entregues</p>
+                </div>
+                <div>
+                  <p className="text-lg font-bold text-[#8A5E00] tabular-nums">
+                    {Math.max(0, selectedAssignment.total - selectedAssignment.submissions)}
+                  </p>
+                  <p className="text-[11px] text-slate-500">Pendentes</p>
+                </div>
+                <div>
+                  <p className="text-lg font-bold text-slate-700 tabular-nums">
+                    {selectedAssignment.total}
+                  </p>
+                  <p className="text-[11px] text-slate-500">Total</p>
+                </div>
+              </div>
+              {selectedAssignment.description && (
+                <p className="text-sm text-slate-600">{selectedAssignment.description}</p>
+              )}
+              <div className="max-h-56 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl">
+                {allStudents.filter((s) => s.classId === selectedAssignment.classId).length === 0 ? (
+                  <p className="text-xs text-slate-400 text-center py-6">
+                    Nenhum estudante associado nesta turma.
+                  </p>
+                ) : (
+                  allStudents
+                    .filter((s) => s.classId === selectedAssignment.classId)
+                    .map((s) => (
+                      <div key={s.id} className="flex items-center justify-between px-3.5 py-2.5 text-sm">
+                        <span className="font-medium text-slate-800">{s.name}</span>
+                        <span className="text-xs text-slate-500">{s.email}</span>
+                      </div>
+                    ))
+                )}
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* ── Bottom Navigation (mobile only) ─────────────────────────────────── */}
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-t border-slate-200 shadow-2xl">

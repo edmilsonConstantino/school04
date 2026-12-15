@@ -1,4 +1,5 @@
 // src/services/courseService.ts
+import { AxiosError } from 'axios';
 import apiClient from '@/services/api';
 
 export interface Course {
@@ -20,96 +21,69 @@ export interface Course {
   data_atualizacao?: string;
 }
 
+function getErrMsg(error: unknown, fallback: string): string {
+  const axiosErr = error as AxiosError<{ message?: string }>;
+  return axiosErr?.response?.data?.message || (error instanceof Error ? error.message : fallback);
+}
+
 class CourseService {
-  /**
-   * 📋 Listar todos os cursos
-   */
   async getAll(): Promise<Course[]> {
     try {
-      console.log('📤 Buscando todos os cursos...');
-      const response = await apiClient.get('/api/cursos.php');
-      
-      // A API retorna { success: true, data: [...] }
-      const cursos = response.data.data || response.data || [];
-      
-      console.log('✅ Cursos recebidos:', cursos.length);
-      console.log('📊 Dados:', cursos);
-      return cursos;
-    } catch (error: any) {
-      console.error('❌ Erro ao buscar cursos:', error);
-      console.error('❌ Resposta:', error.response?.data);
-      throw new Error(error.response?.data?.message || 'Erro ao buscar cursos');
+      const response = await apiClient.get<{ data?: Course[] } | Course[]>('/api/cursos.php');
+      const raw = response.data;
+      return Array.isArray(raw) ? raw : (raw?.data || []);
+    } catch (error: unknown) {
+      console.error('Erro ao buscar cursos:', error);
+      throw new Error(getErrMsg(error, 'Erro ao buscar cursos'));
     }
   }
 
-  /**
-   * 🔍 Buscar curso por ID
-   */
   async getById(id: number): Promise<Course> {
     try {
-      console.log('📤 Buscando curso ID:', id);
-      // 🔧 CORRIGIDO: parêntese em vez de backtick
-      const response = await apiClient.get(`/api/cursos.php?id=${id}`);
-      
-      // A API retorna { success: true, data: [{curso}] }
-      const curso = response.data.data?.[0] || response.data[0];
-      
-      console.log('✅ Curso encontrado:', curso);
-      return curso;
-    } catch (error: any) {
-      console.error('❌ Erro ao buscar curso:', error);
-      throw new Error(error.response?.data?.message || 'Erro ao buscar curso');
+      const response = await apiClient.get<{ data?: Course[] } | Course[]>(`/api/cursos.php?id=${id}`);
+      const raw = response.data;
+      const list = Array.isArray(raw) ? raw : (raw?.data || []);
+      if (list.length === 0) {
+        throw new Error('Curso não encontrado');
+      }
+      return list[0];
+    } catch (error: unknown) {
+      console.error('Erro ao buscar curso:', error);
+      throw new Error(getErrMsg(error, 'Erro ao buscar curso'));
     }
   }
 
-  /**
-   * ➕ Criar novo curso
-   */
   async create(courseData: Course): Promise<Course> {
     try {
-      console.log('📤 Criando curso:', courseData);
-      const response = await apiClient.post('/api/cursos.php', courseData);
-      
-      // A API retorna { success: true, message: "...", data: {curso} }
-      console.log('✅ Curso criado:', response.data);
-      return response.data.data || response.data;
-    } catch (error: any) {
-      console.error('❌ Erro ao criar curso:', error);
-      console.error('❌ Resposta:', error.response?.data);
-      throw new Error(error.response?.data?.message || 'Erro ao criar curso');
+      const response = await apiClient.post<{ data?: Course } | Course>('/api/cursos.php', courseData);
+      const raw = response.data;
+      return 'data' in raw && raw.data ? raw.data : (raw as Course);
+    } catch (error: unknown) {
+      console.error('Erro ao criar curso:', error);
+      throw new Error(getErrMsg(error, 'Erro ao criar curso'));
     }
   }
 
-  /**
-   * ✏️ Atualizar curso
-   */
   async update(id: number, courseData: Partial<Course>): Promise<Course> {
     try {
-      console.log('📤 Atualizando curso ID:', id, courseData);
-      const response = await apiClient.put('/api/cursos.php', { id, ...courseData });
-      
-      // A API retorna { success: true, message: "...", data: {curso} }
-      console.log('✅ Curso atualizado:', response.data);
-      return response.data.data || response.data;
-    } catch (error: any) {
-      console.error('❌ Erro ao atualizar curso:', error);
-      console.error('❌ Resposta:', error.response?.data);
-      throw new Error(error.response?.data?.message || 'Erro ao atualizar curso');
+      const response = await apiClient.put<{ data?: Course } | Course>('/api/cursos.php', { id, ...courseData });
+      const raw = response.data;
+      return 'data' in raw && raw.data ? raw.data : (raw as Course);
+    } catch (error: unknown) {
+      console.error('Erro ao atualizar curso:', error);
+      throw new Error(getErrMsg(error, 'Erro ao atualizar curso'));
     }
   }
-
 
   async delete(id: number): Promise<{ success: boolean; message: string }> {
     try {
-      console.log('🗑️ Deletando curso ID:', id);
-      const response = await apiClient.delete('/api/cursos.php', { data: { id } });
-      
-      console.log('✅ Curso deletado:', response.data);
+      const response = await apiClient.delete<{ success: boolean; message: string }>('/api/cursos.php', {
+        data: { id },
+      });
       return response.data;
-    } catch (error: any) {
-      console.error('❌ Erro ao deletar curso:', error);
-      console.error('❌ Resposta:', error.response?.data);
-      throw new Error(error.response?.data?.message || 'Erro ao deletar curso');
+    } catch (error: unknown) {
+      console.error('Erro ao deletar curso:', error);
+      throw new Error(getErrMsg(error, 'Erro ao deletar curso'));
     }
   }
 }

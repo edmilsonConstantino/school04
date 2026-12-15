@@ -266,8 +266,7 @@ export const usePaymentData = () => {
       description: description || `Mensalidade ${monthReference}`,
       receiptNumber: `REC-${Date.now()}`
     });
-    
-    console.log('Pagamento registrado:', payment);
+
     return payment;
   };
 

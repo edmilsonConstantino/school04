@@ -113,7 +113,6 @@ class ClassService {
       mapped.dias_semana = data.schedule_days;
     }
 
-    console.log('🔄 Mapeamento React → API:', { original: data, mapped });
     return mapped;
   }
 
@@ -162,13 +161,8 @@ class ClassService {
    */
   async getAll(): Promise<Class[]> {
     try {
-      console.log('📤 Buscando todas as turmas...');
       const response = await apiClient.get('/api/turmas.php');
-      
-      // A API retorna direto o array ou dentro de { data }
       const turmas = response.data.data || response.data || [];
-      
-      console.log('✅ Turmas recebidas:', turmas);
       return turmas.map((t: any) => this.mapAPIToReact(t));
     } catch (error: any) {
       console.error('❌ Erro ao buscar turmas:', error);
@@ -181,11 +175,8 @@ class ClassService {
    */
   async getById(id: number): Promise<Class> {
     try {
-      console.log('📤 Buscando turma ID:', id);
       const response = await apiClient.get(`/api/turmas.php/${id}`);
       const turma = response.data.data || response.data;
-      
-      console.log('✅ Turma recebida:', turma);
       return this.mapAPIToReact(turma);
     } catch (error: any) {
       console.error('❌ Erro ao buscar turma:', error);
@@ -198,8 +189,6 @@ class ClassService {
    */
   async create(classData: Partial<Class>): Promise<Class> {
     try {
-      console.log('📤 Criando turma (dados do modal):', classData);
-      
       // Mapear React → API
       const apiData = this.mapReactToAPI(classData);
       
@@ -211,12 +200,9 @@ class ClassService {
         ano_letivo: apiData.ano_letivo || new Date().getFullYear()
       };
       
-      console.log('📤 Dados enviados para API:', dataToSend);
-      
       const response = await apiClient.post('/api/turmas.php', dataToSend);
       const turma = response.data.data || response.data;
       
-      console.log('✅ Turma criada:', turma);
       return this.mapAPIToReact(turma);
     } catch (error: any) {
       console.error('❌ Erro ao criar turma:', error);
@@ -230,17 +216,12 @@ class ClassService {
    */
   async update(id: number, classData: Partial<Class>): Promise<Class> {
     try {
-      console.log('📤 Atualizando turma ID:', id, classData);
-      
       // Mapear React → API
       const apiData = this.mapReactToAPI(classData);
-      
-      console.log('📤 Dados enviados para API:', apiData);
       
       const response = await apiClient.put(`/api/turmas.php/${id}`, apiData);
       const turma = response.data.data || response.data;
       
-      console.log('✅ Turma atualizada:', turma);
       return this.mapAPIToReact(turma);
     } catch (error: any) {
       console.error('❌ Erro ao atualizar turma:', error);
@@ -253,9 +234,7 @@ class ClassService {
    */
   async delete(id: number): Promise<{ success: boolean; message: string }> {
     try {
-      console.log('🗑️ Deletando turma ID:', id);
       const response = await apiClient.delete(`/api/turmas.php/${id}`);
-      console.log('✅ Turma deletada');
       return response.data;
     } catch (error: any) {
       console.error('❌ Erro ao deletar turma:', error);
@@ -278,12 +257,10 @@ class ClassService {
 
   async enrollStudent(turmaId: number, studentId: number): Promise<{ success: boolean; message: string; students_count: number }> {
     try {
-      console.log('📤 Matriculando estudante:', { turmaId, studentId });
       const response = await apiClient.post(
         `/api/turmas.php/${turmaId}/enroll_student`,
         { student_id: studentId }
       );
-      console.log('✅ Estudante matriculado');
       return response.data;
     } catch (error: any) {
       console.error('❌ Erro ao matricular estudante:', error);

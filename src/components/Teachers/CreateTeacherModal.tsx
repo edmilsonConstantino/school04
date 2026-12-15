@@ -154,7 +154,6 @@ export function CreateTeacherModal({
           status: 'ativo'
         };
 
-        console.log('📤 Enviando dados do docente:', teacherData);
         const response = await teacherService.create(teacherData);
 
         toast.success(response.message || "Docente cadastrado com sucesso!");

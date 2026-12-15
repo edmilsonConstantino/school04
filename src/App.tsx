@@ -82,9 +82,7 @@ function ProfileRedirect() {
   useEffect(() => {
     if (!isLoading && isAuthenticated && user) {
       const userRole = user.profile || user.role;
-      
-      console.log('🔀 Redirecionando usuário com role:', userRole);
-      
+
       switch (userRole) {
         case 'aluno':
           navigate('/student/dashboard', { replace: true });

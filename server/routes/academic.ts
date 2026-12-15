@@ -1,6 +1,7 @@
 import { one, query, tx } from '../db';
 import { hashPassword } from '../auth';
 import { HttpError, num, ok, register, send, str } from '../http';
+import { resolveEffectiveGradePeriods } from './calendar';
 
 function nullable(value: any) {
   const s = value === null || value === undefined ? '' : String(value).trim();
@@ -372,6 +373,21 @@ register('POST', '/api/grades.php', async ({ url, body, res, user }) => {
   const studentId = Number(body.student_id);
   const periodNumber = Number(body.period_number || 1);
   if (!classId || !studentId) throw new HttpError(422, 'class_id e student_id são obrigatórios');
+
+  if (user?.role === 'teacher') {
+    const resolved = await resolveEffectiveGradePeriods(classId);
+    const periodRule = resolved.periods.find((p) => p.period_number === periodNumber);
+    if (
+      periodRule &&
+      periodRule.source !== 'none' &&
+      (periodRule.status === 'locked' || periodRule.status === 'expired' || periodRule.status === 'upcoming')
+    ) {
+      throw new HttpError(
+        403,
+        'Período de lançamento de notas fechado ou bloqueado para esta turma. Solicite uma exceção à coordenação.'
+      );
+    }
+  }
 
   const values: Record<string, any> = {};
   for (const column of GRADE_COLUMNS) {

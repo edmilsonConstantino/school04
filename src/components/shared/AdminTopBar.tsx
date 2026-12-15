@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { LogOut, Bell, ChevronDown, MessageCircle, Settings, Shield } from "lucide-react";
+import { Bell } from "lucide-react";
 import { AdminView, menuItems } from "./AdminSidebar";
 import {
   DropdownMenu,
@@ -13,31 +13,17 @@ import userService, { AccessLog } from "@/services/userService";
 
 interface AdminTopBarProps {
   activeView: AdminView;
-  displayName: string;
-  onLogout: () => Promise<void>;
+  displayName?: string;
+  onLogout?: () => Promise<void>;
   onSendMessage?: () => void;
   onOpenSettings?: () => void;
   onOpenAudit?: () => void;
   userRole?: string;
 }
 
-const roleLabelMap: Record<string, string> = {
-  admin: "Super Admin",
-  academic_admin: "Academic Admin",
-  teacher: "Docente",
-  docente: "Docente",
-  student: "Estudante",
-  aluno: "Estudante",
-};
-
 export function AdminTopBar({
   activeView,
-  displayName,
-  onLogout,
-  onSendMessage,
-  onOpenSettings,
   onOpenAudit,
-  userRole,
 }: AdminTopBarProps) {
   const currentMenuItem =
     menuItems.find((m) => m.id === activeView) ||
@@ -167,71 +153,6 @@ export function AdminTopBar({
                   </DropdownMenuItem>
                 ))
               )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {/* User Profile Menu */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 bg-slate-50 rounded-xl border border-slate-200 hover:border-[#004B87]/40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#004B87]/40"
-                title="Opções da conta"
-              >
-                <div className="h-8 w-8 bg-[#004B87] rounded-full flex items-center justify-center font-bold text-white text-sm shrink-0">
-                  {displayName.charAt(0).toUpperCase()}
-                </div>
-
-                <div className="hidden sm:flex flex-col items-start text-left">
-                  <span className="text-xs font-bold text-slate-800 leading-tight whitespace-nowrap">
-                    {displayName}
-                  </span>
-                  <span className="text-[11px] text-slate-500 font-medium leading-tight whitespace-nowrap">
-                    {roleLabelMap[userRole || "admin"] || "Admin"}
-                  </span>
-                </div>
-
-                <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel className="py-2.5">
-                <div className="flex flex-col">
-                  <span className="text-sm font-bold text-[#004B87]">{displayName}</span>
-                  <span className="text-xs text-slate-500 font-medium">
-                    {roleLabelMap[userRole || "admin"] || "Admin"}
-                  </span>
-                </div>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {onOpenAudit && (
-                <DropdownMenuItem onSelect={onOpenAudit} className="gap-2 cursor-pointer">
-                  <Shield className="h-4 w-4 text-[#004B87]" />
-                  Administração & Permissões
-                </DropdownMenuItem>
-              )}
-              {onOpenSettings && (
-                <DropdownMenuItem onSelect={onOpenSettings} className="gap-2 cursor-pointer">
-                  <Settings className="h-4 w-4 text-[#004B87]" />
-                  Definições do Sistema
-                </DropdownMenuItem>
-              )}
-              {onSendMessage && (
-                <DropdownMenuItem onSelect={onSendMessage} className="gap-2 cursor-pointer">
-                  <MessageCircle className="h-4 w-4 text-[#004B87]" />
-                  Enviar Mensagem
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onSelect={() => {
-                  void onLogout();
-                }}
-                className="gap-2 cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50"
-              >
-                <LogOut className="h-4 w-4" />
-                Sair do Sistema
-              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

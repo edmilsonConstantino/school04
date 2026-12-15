@@ -8,8 +8,16 @@ import {
   CheckCircle, ChevronRight, Calendar, Loader2,
   CreditCard, Receipt, Phone, MapPin, Mic, Eye,
   BookMarked, MessageCircle, BarChart3, Shield,
-  TrendingUp, Zap,
+  TrendingUp, Zap, ChevronDown,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 
 import { useStudentData } from "@/hooks/useData";
 import { usePaymentData } from "@/hooks/usePaymentData";
@@ -134,51 +142,96 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
 
-      {/* ── Fixed Header ─────────────────────────────────────────────────────── */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-[#004B87] via-[#003868] to-[#004B87] border-b border-blue-900/50 shadow-2xl">
-        <div className="max-w-2xl mx-auto px-4 flex items-center justify-between h-16">
-
-          {/* Logo */}
-          <div className="flex items-center gap-3">
-            <div className="relative group">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] rounded-xl blur-md opacity-70 group-hover:opacity-100 transition-opacity duration-300" />
-              <div className="relative h-10 w-10 bg-white rounded-xl flex items-center justify-center overflow-hidden shadow-lg transform group-hover:scale-105 transition-transform duration-300">
-                <img src="/logo-mark.png" alt="Bright Minds" className="h-full w-full object-contain" />
-              </div>
+      {/* ── Top Bar ──────────────────────────────────────────────────────────── */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90">
+        <div className="max-w-2xl mx-auto px-4 flex items-center justify-between gap-3 h-14 sm:h-16">
+          {/* Brand */}
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl border border-slate-200/80 bg-white flex items-center justify-center overflow-hidden shadow-xs shrink-0">
+              <img src="/logo-mark.png" alt="Bright Minds" className="h-full w-full object-contain" />
             </div>
-            <div>
-              <h1 className="text-lg font-bold bg-gradient-to-r from-[#FDA803] to-[#FFC24D] bg-clip-text text-transparent leading-none">Bright Minds</h1>
-              <p className="text-[11px] text-slate-300 font-medium tracking-wide leading-none mt-0.5">Portal do Estudante</p>
+            <div className="min-w-0">
+              <h1 className="text-sm sm:text-base font-extrabold text-[#004B87] tracking-tight leading-none truncate">
+                Bright Minds
+              </h1>
+              <p className="text-[11px] sm:text-xs text-slate-500 font-medium leading-none mt-1 truncate">
+                Portal do Estudante
+              </p>
             </div>
           </div>
 
           {/* Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
+              type="button"
               onClick={() => setActiveTab("finance")}
-              className="relative h-9 w-9 bg-[#003868] hover:bg-[#002850] rounded-lg flex items-center justify-center transition-colors"
+              aria-label="Notificações financeiras"
+              title="Finanças e notificações"
+              className="relative h-9 w-9 rounded-xl border border-slate-200/90 bg-slate-50/70 hover:bg-slate-100 text-slate-600 hover:text-[#004B87] flex items-center justify-center transition-colors"
             >
-              <Bell className="h-4 w-4 text-slate-200" />
+              <Bell className="h-4 w-4" />
               {hasOverdue && (
-                <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full text-[9px] text-white flex items-center justify-center font-bold">
+                <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 bg-red-600 rounded-full text-[9px] text-white flex items-center justify-center font-bold tabular-nums ring-2 ring-white">
                   {paymentInfo.overduePayments.length}
                 </span>
               )}
             </button>
-            <button
-              onClick={async () => { try { await logout(); if (onLogout) onLogout(); } catch (e) { console.error(e); } }}
-              className="h-9 w-9 bg-[#003868] hover:bg-red-600/20 rounded-lg flex items-center justify-center text-slate-200 hover:text-red-400 transition-colors"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Menu da conta"
+                  className="flex items-center gap-2 rounded-full border border-slate-200/90 bg-white hover:bg-slate-50 pl-1 pr-2.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#004B87]/30"
+                >
+                  <span className="h-7 w-7 rounded-full bg-[#004B87] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                    {firstName.charAt(0).toUpperCase()}
+                  </span>
+                  <span className="hidden sm:flex flex-col items-start text-left max-w-[120px]">
+                    <span className="text-xs font-semibold text-slate-800 leading-tight truncate w-full">
+                      {firstName}
+                    </span>
+                    <span className="text-[10px] text-slate-500 leading-tight">Estudante</span>
+                  </span>
+                  <ChevronDown className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="py-2">
+                  <p className="text-xs font-bold text-slate-800 truncate">{fullName}</p>
+                  <p className="text-[11px] font-normal text-slate-500 truncate">
+                    {user?.email || "Portal do Estudante"}
+                  </p>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => setActiveTab("profile")} className="cursor-pointer gap-2 text-xs">
+                  <User className="h-3.5 w-3.5 text-[#004B87]" />
+                  <span>Meu Perfil</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => openSettings("seguranca")} className="cursor-pointer gap-2 text-xs">
+                  <Shield className="h-3.5 w-3.5 text-slate-600" />
+                  <span>Alterar Senha</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onSelect={async () => {
+                    try {
+                      await logout();
+                      if (onLogout) onLogout();
+                    } catch (e) {
+                      console.error(e);
+                    }
+                  }}
+                  className="cursor-pointer gap-2 text-xs text-red-600 focus:text-red-600 focus:bg-red-50"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span>Terminar Sessão</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
-        {/* Linha laranja em baixo */}
-        <div className="h-0.5 bg-gradient-to-r from-[#FDA803] via-[#FFC24D] to-[#FDA803]" />
       </header>
-
-      {/* Spacer */}
-      <div className="h-[66px]" />
 
       {/* ── Main Content ─────────────────────────────────────────────────────── */}
       <main className="flex-1 pb-20 max-w-2xl mx-auto w-full">

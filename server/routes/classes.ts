@@ -1,5 +1,6 @@
 import { one, query, tx } from '../db';
 import { HttpError, ok, register, send, str } from '../http';
+import { resolveEffectiveGradePeriods } from './calendar';
 
 function nullable(value: any) {
   const s = value === null || value === undefined ? '' : String(value).trim();
@@ -125,11 +126,8 @@ register('GET', '/api/turmas.php', async ({ url, res }) => {
   if (action === 'get_grade_periods') {
     const turmaId = Number(url.searchParams.get('turma_id'));
     if (!turmaId) throw new HttpError(422, 'turma_id é obrigatório');
-    const rows = await query<any>(
-      `SELECT * FROM grade_periods WHERE turma_id = $1 ORDER BY period_number ASC`,
-      [turmaId]
-    );
-    return ok(res, { data: rows });
+    const resolved = await resolveEffectiveGradePeriods(turmaId);
+    return ok(res, { data: resolved.periods });
   }
 
   const conditions: string[] = [];
@@ -285,6 +283,7 @@ const CLASS_WRITABLE = [
   'codigo',
   'nome',
   'curso_id',
+  'edition_id',
   'nivel_id',
   'professor_id',
   'semestre',
@@ -315,7 +314,7 @@ async function updateClass(id: number, body: any) {
       value = nullable(value);
     }
     if (['horario_inicio', 'horario_fim'].includes(column)) value = timeOrZero(value);
-    if (['ano_letivo', 'duracao_meses', 'capacidade_maxima', 'carga_horaria', 'creditos', 'nivel_id', 'professor_id'].includes(column)) {
+    if (['ano_letivo', 'duracao_meses', 'capacidade_maxima', 'carga_horaria', 'creditos', 'nivel_id', 'professor_id', 'edition_id'].includes(column)) {
       value = value === null || value === '' ? null : Number(value);
     }
     params.push(value);

@@ -1,6 +1,5 @@
+import { AxiosError } from 'axios';
 import apiClient from './api';
-
-// ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface StudentGrade {
   id?: number;
@@ -55,91 +54,79 @@ export interface FinalizeResult {
   message: string;
 }
 
-// ─── Service ──────────────────────────────────────────────────────────────────
+function getErrMsg(error: unknown, fallback: string): string {
+  const axiosErr = error as AxiosError<{ message?: string }>;
+  return axiosErr?.response?.data?.message || (error instanceof Error ? error.message : fallback);
+}
 
 class GradeService {
-  /**
-   * Get all grades for a class (optionally filtered by period)
-   */
   async getByClass(classId: number, period?: number): Promise<StudentGrade[]> {
     try {
       const params = new URLSearchParams({ class_id: String(classId) });
       if (period !== undefined) params.set('period', String(period));
-      const response = await apiClient.get(`/api/grades.php?${params}`);
+      const response = await apiClient.get<{ data?: StudentGrade[] }>(`/api/grades.php?${params}`);
       return response.data?.data ?? [];
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching class grades:', error);
       return [];
     }
   }
 
-  /**
-   * Get all grades of a student in a specific class
-   */
   async getByStudent(classId: number, studentId: number): Promise<StudentGrade[]> {
     try {
-      const response = await apiClient.get(
+      const response = await apiClient.get<{ data?: StudentGrade[] }>(
         `/api/grades.php?class_id=${classId}&student_id=${studentId}`
       );
       return response.data?.data ?? [];
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching student grades:', error);
       return [];
     }
   }
 
-  /**
-   * Get all grades of a student across all classes
-   */
   async getAllByStudent(studentId: number): Promise<StudentGrade[]> {
     try {
-      const response = await apiClient.get(`/api/grades.php?student_id=${studentId}`);
+      const response = await apiClient.get<{ data?: StudentGrade[] }>(`/api/grades.php?student_id=${studentId}`);
       return response.data?.data ?? [];
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching all student grades:', error);
       return [];
     }
   }
 
-  /**
-   * Save or update grades for a student in a period (UPSERT)
-   */
   async save(data: Partial<StudentGrade>): Promise<StudentGrade> {
     try {
-      const response = await apiClient.post('/api/grades.php', data);
+      const response = await apiClient.post<{ success?: boolean; message?: string; data: StudentGrade }>(
+        '/api/grades.php',
+        data
+      );
       if (!response.data?.success) {
         throw new Error(response.data?.message || 'Error saving grades');
       }
       return response.data.data;
-    } catch (error: any) {
-      const msg = error.response?.data?.message || error.message || 'Error saving grades';
-      throw new Error(msg);
+    } catch (error: unknown) {
+      throw new Error(getErrMsg(error, 'Error saving grades'));
     }
   }
 
-  /**
-   * Finalize the level for a student in a class.
-   * Calculates final_grade from all periods, updates student_level_progress.
-   */
   async finalizeLevel(classId: number, studentId: number): Promise<FinalizeResult> {
     try {
-      const response = await apiClient.post('/api/grades.php?action=finalize_level', {
-        class_id: classId,
-        student_id: studentId,
-      });
+      const response = await apiClient.post<FinalizeResult & { message?: string }>(
+        '/api/grades.php?action=finalize_level',
+        {
+          class_id: classId,
+          student_id: studentId,
+        }
+      );
       if (!response.data?.success) {
         throw new Error(response.data?.message || 'Error finalizing level');
       }
-      return response.data as FinalizeResult;
-    } catch (error: any) {
-      const msg = error.response?.data?.message || error.message || 'Error finalizing level';
-      throw new Error(msg);
+      return response.data;
+    } catch (error: unknown) {
+      throw new Error(getErrMsg(error, 'Error finalizing level'));
     }
   }
 
-  /**
-   * Helper: Get status label
-   */
   getStatusLabel(status: StudentGrade['status']): string {
     const map: Record<string, string> = {
       passed: 'Passed',
@@ -149,9 +136,6 @@ class GradeService {
     return status ? (map[status] ?? status) : '—';
   }
 
-  /**
-   * Helper: Get status color class (Tailwind)
-   */
   getStatusColor(status: StudentGrade['status']): string {
     const map: Record<string, string> = {
       passed: 'text-emerald-600',
@@ -161,14 +145,11 @@ class GradeService {
     return status ? (map[status] ?? 'text-slate-500') : 'text-slate-400';
   }
 
-  /**
-   * Helper: Get status badge classes (Tailwind)
-   */
   getStatusBadge(status: StudentGrade['status']): string {
     const map: Record<string, string> = {
-      passed:   'bg-emerald-100 text-emerald-700 border border-emerald-200',
+      passed: 'bg-emerald-100 text-emerald-700 border border-emerald-200',
       recovery: 'bg-yellow-100 text-yellow-700 border border-yellow-200',
-      failed:   'bg-red-100 text-red-700 border border-red-200',
+      failed: 'bg-red-100 text-red-700 border border-red-200',
     };
     return status ? (map[status] ?? 'bg-slate-100 text-slate-600 border border-slate-200') : '';
   }

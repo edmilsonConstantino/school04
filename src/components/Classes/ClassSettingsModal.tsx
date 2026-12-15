@@ -13,11 +13,12 @@ import {
   X, Sun, Sunset, Moon, Clock, MapPin, Users,
   Calendar, Hash, CheckCircle, XCircle, Pause,
   Trophy, AlertTriangle, Lock, Unlock, Save,
-  ChevronDown, Loader2, RefreshCw
+  ChevronDown, Loader2, RefreshCw, ShieldAlert, RotateCcw
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import teacherService from "@/services/teacherService";
+import academicCalendarService from "@/services/academicCalendarService";
 
 // ============ INTERFACES ============
 
@@ -28,7 +29,10 @@ interface GradePeriod {
   start_date: string;
   end_date: string;
   is_locked: number;
-  status?: 'open' | 'closed' | 'scheduled' | 'locked';
+  source?: 'exception' | 'edition' | 'course' | 'turma' | 'none';
+  is_exception?: boolean;
+  exception_reason?: string | null;
+  status?: 'open' | 'closed' | 'scheduled' | 'locked' | 'upcoming' | 'expired' | 'unconfigured';
 }
 
 interface Teacher {
@@ -75,6 +79,7 @@ export function ClassSettingsModal({
   const [currentStatus, setCurrentStatus] = useState<string>('ativo');
 
   const isAdmin = currentUserRole === 'admin';
+  const canManageExceptions = currentUserRole === 'admin' || currentUserRole === 'academic_admin';
   const API_URL = '/api-login/api';
 
   // ============ DATA LOADING ============
@@ -251,44 +256,50 @@ export function ClassSettingsModal({
       return;
     }
 
-    // Validar datas
     for (const p of validPeriods) {
       if (p.start_date > p.end_date) {
-        toast.error(`${p.period_number}ª Avaliação: data de início deve ser antes da data de fim`);
+        const label = p.period_number === 5 ? 'Avaliação Final' : `${p.period_number}ª Avaliação`;
+        toast.error(`${label}: data de início deve ser antes da data limite`);
         return;
       }
     }
 
     setIsSaving(true);
     try {
-      const response = await fetch(`${API_URL}/turmas.php?action=save_grade_periods`, {
-        method: 'POST',
-        headers: getAuthHeaders(),
-        body: JSON.stringify({
+      for (const p of validPeriods) {
+        await academicCalendarService.saveTurmaException({
           turma_id: classData.id,
-          periods: validPeriods.map(p => ({
-            period_number: p.period_number,
-            start_date: p.start_date,
-            end_date: p.end_date,
-            is_locked: p.is_locked || 0
-          }))
-        })
-      });
-      const result = await response.json();
-      if (result.success) {
-        toast.success(result.message || 'Períodos guardados!');
-        loadGradePeriods();
-      } else {
-        toast.error(result.message || 'Erro ao guardar períodos');
+          period_number: p.period_number,
+          start_date: p.start_date || null,
+          end_date: p.end_date,
+          is_locked: p.is_locked || 0,
+          exception_reason: p.exception_reason || 'Ajuste individual por atraso da turma',
+        });
       }
-    } catch (error) {
-      toast.error('Erro ao conectar com o servidor');
+      toast.success('Exceções/períodos da turma guardados!');
+      await loadGradePeriods();
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : 'Erro ao guardar períodos');
     } finally {
       setIsSaving(false);
     }
   };
 
-  const updatePeriod = (periodNumber: number, field: string, value: any) => {
+  const handleRevertPeriodToStandard = async (periodNumber: number) => {
+    if (!classData?.id) return;
+    setIsSaving(true);
+    try {
+      await academicCalendarService.clearTurmaException(classData.id, periodNumber);
+      toast.success('Exceção removida — a avaliação voltou ao padrão do curso.');
+      await loadGradePeriods();
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : 'Erro ao remover exceção');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const updatePeriod = (periodNumber: number, field: string, value: string | number) => {
     setGradePeriods(prev => {
       const existing = prev.find(p => p.period_number === periodNumber);
       if (existing) {
@@ -358,20 +369,20 @@ export function ClassSettingsModal({
   };
 
   const getPeriodStatus = (period: GradePeriod | undefined) => {
-    if (!period || !period.start_date || !period.end_date) {
-      return { label: 'Não configurado', color: 'text-slate-500', bg: 'bg-slate-100', icon: Clock };
-    }
-    if (period.is_locked) {
+    if (period?.is_locked) {
       return { label: 'Bloqueado', color: 'text-red-700', bg: 'bg-red-100', icon: Lock };
     }
+    if (!period || (!period.start_date && !period.end_date)) {
+      return { label: 'Não configurado', color: 'text-slate-500', bg: 'bg-slate-100', icon: Clock };
+    }
     const today = new Date().toISOString().split('T')[0];
-    if (today < period.start_date) {
+    if (period.start_date && today < period.start_date) {
       return { label: 'Agendado', color: 'text-blue-700', bg: 'bg-blue-100', icon: Calendar };
     }
-    if (today >= period.start_date && today <= period.end_date) {
-      return { label: 'Aberto', color: 'text-green-700', bg: 'bg-green-100', icon: Unlock };
+    if (period.end_date && today > period.end_date) {
+      return { label: 'Fechado', color: 'text-red-700', bg: 'bg-red-100', icon: Lock };
     }
-    return { label: 'Fechado', color: 'text-red-700', bg: 'bg-red-100', icon: Lock };
+    return { label: 'Aberto', color: 'text-green-700', bg: 'bg-green-100', icon: Unlock };
   };
 
   const formatDate = (dateStr: string) => {
@@ -438,6 +449,7 @@ export function ClassSettingsModal({
     <>
     <Dialog open={isOpen} onOpenChange={onClose} modal={!statusConfirmModal?.isOpen}>
       <DialogContent
+        hideCloseButton
         className="max-w-[900px] p-0 gap-0 overflow-hidden rounded-2xl border-0 shadow-2xl max-h-[90vh]"
         style={statusConfirmModal?.isOpen ? { pointerEvents: 'none' } : undefined}
       >
@@ -819,66 +831,106 @@ export function ClassSettingsModal({
                 <div className="space-y-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="font-bold text-slate-800">Períodos de Avaliação</h3>
+                      <h3 className="font-bold text-slate-800">Períodos de Lançamento de Notas</h3>
                       <p className="text-xs text-slate-500">
-                        {isAdmin
-                          ? 'Defina os períodos em que os docentes podem lançar notas'
-                          : 'Visualize os períodos de lançamento de notas'}
+                        {canManageExceptions
+                          ? 'Esta turma herda os prazos do curso/edição. Altere abaixo apenas para abrir uma exceção de atraso.'
+                          : 'Visualize os períodos de lançamento de notas aplicáveis a esta turma'}
                       </p>
                     </div>
                     {isLoadingPeriods && <Loader2 className="h-5 w-5 animate-spin text-slate-400" />}
                   </div>
 
-                  {/* 4 period cards */}
+                  {/* 5 period cards (1..4 + Final) */}
                   <div className="space-y-4">
-                    {[1, 2, 3, 4].map(num => {
+                    {[1, 2, 3, 4, 5].map(num => {
                       const period = gradePeriods.find(p => p.period_number === num);
                       const pStatus = getPeriodStatus(period);
                       const PIcon = pStatus.icon;
+                      const periodLabel = num === 5 ? 'Avaliação Final' : `${num}ª Avaliação`;
 
                       return (
-                        <div key={num} className="border-2 border-slate-200 rounded-xl overflow-hidden">
+                        <div
+                          key={num}
+                          className={cn(
+                            "border-2 rounded-xl overflow-hidden",
+                            period?.is_exception ? "border-amber-300" : "border-slate-200"
+                          )}
+                        >
                           {/* Period header */}
-                          <div className="flex items-center justify-between px-5 py-3 bg-slate-50 border-b border-slate-200">
+                          <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 bg-slate-50 border-b border-slate-200">
                             <div className="flex items-center gap-3">
                               <div className="h-8 w-8 bg-[#004B87] rounded-lg flex items-center justify-center">
-                                <span className="text-white font-bold text-sm">{num}</span>
+                                <span className="text-white font-bold text-sm">{num === 5 ? 'F' : num}</span>
                               </div>
-                              <h4 className="font-bold text-sm text-slate-800">{num}ª Avaliação</h4>
+                              <div>
+                                <h4 className="font-bold text-sm text-slate-800">{periodLabel}</h4>
+                                <span className="text-[11px] text-slate-500">
+                                  {period?.is_exception
+                                    ? 'Exceção individual da turma'
+                                    : period?.source === 'edition'
+                                      ? 'Herdado da edição do curso'
+                                      : period?.source === 'course'
+                                        ? 'Herdado do padrão do curso'
+                                        : 'Sem regra padrão configurada'}
+                                </span>
+                              </div>
                             </div>
-                            <div className={cn("flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold", pStatus.bg)}>
-                              <PIcon className={cn("h-3.5 w-3.5", pStatus.color)} />
-                              <span className={pStatus.color}>{pStatus.label}</span>
+                            <div className="flex items-center gap-2">
+                              {period?.is_exception && (
+                                <div className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                                  <ShieldAlert className="h-3 w-3" />
+                                  Exceção
+                                </div>
+                              )}
+                              <div className={cn("flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold", pStatus.bg)}>
+                                <PIcon className={cn("h-3.5 w-3.5", pStatus.color)} />
+                                <span className={pStatus.color}>{pStatus.label}</span>
+                              </div>
                             </div>
                           </div>
 
                           {/* Period body */}
-                          <div className="p-5">
-                            {isAdmin ? (
-                              <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                  <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1.5">
-                                    Data de Início
-                                  </label>
-                                  <input
-                                    type="date"
-                                    value={period?.start_date || ''}
-                                    onChange={e => updatePeriod(num, 'start_date', e.target.value)}
-                                    className="w-full h-10 px-3 border-2 border-slate-200 rounded-lg text-sm focus:border-[#FDA803] focus:outline-none focus:ring-2 focus:ring-[#FDA803]/20"
-                                  />
+                          <div className="p-5 space-y-3">
+                            {canManageExceptions ? (
+                              <>
+                                <div className="grid grid-cols-2 gap-4">
+                                  <div>
+                                    <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1.5">
+                                      Data de Início
+                                    </label>
+                                    <input
+                                      type="date"
+                                      value={period?.start_date || ''}
+                                      onChange={e => updatePeriod(num, 'start_date', e.target.value)}
+                                      className="w-full h-10 px-3 border-2 border-slate-200 rounded-lg text-sm focus:border-[#FDA803] focus:outline-none focus:ring-2 focus:ring-[#FDA803]/20"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1.5">
+                                      Data Limite
+                                    </label>
+                                    <input
+                                      type="date"
+                                      value={period?.end_date || ''}
+                                      onChange={e => updatePeriod(num, 'end_date', e.target.value)}
+                                      className="w-full h-10 px-3 border-2 border-slate-200 rounded-lg text-sm focus:border-[#FDA803] focus:outline-none focus:ring-2 focus:ring-[#FDA803]/20"
+                                    />
+                                  </div>
                                 </div>
                                 <div>
                                   <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1.5">
-                                    Data Limite
+                                    Motivo da Exceção (opcional)
                                   </label>
                                   <input
-                                    type="date"
-                                    value={period?.end_date || ''}
-                                    onChange={e => updatePeriod(num, 'end_date', e.target.value)}
-                                    className="w-full h-10 px-3 border-2 border-slate-200 rounded-lg text-sm focus:border-[#FDA803] focus:outline-none focus:ring-2 focus:ring-[#FDA803]/20"
+                                    type="text"
+                                    value={period?.exception_reason || ''}
+                                    onChange={e => updatePeriod(num, 'exception_reason', e.target.value)}
+                                    placeholder="Ex: Turma em atraso no módulo prático"
+                                    className="w-full h-9 px-3 border border-slate-200 rounded-lg text-xs focus:border-[#FDA803] focus:outline-none"
                                   />
                                 </div>
-                              </div>
+                              </>
                             ) : (
                               <div className="grid grid-cols-2 gap-4">
                                 <div>
@@ -896,10 +948,11 @@ export function ClassSettingsModal({
                               </div>
                             )}
 
-                            {/* Lock toggle - admin only */}
-                            {isAdmin && period?.start_date && period?.end_date && (
-                              <div className="mt-4 pt-3 border-t border-slate-100">
+                            {/* Lock toggle & revert button */}
+                            {canManageExceptions && period?.start_date && period?.end_date && (
+                              <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                                 <button
+                                  type="button"
                                   onClick={() => updatePeriod(num, 'is_locked', period?.is_locked ? 0 : 1)}
                                   className={cn(
                                     "flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-bold transition-all",
@@ -913,6 +966,18 @@ export function ClassSettingsModal({
                                     : <><Unlock className="h-3.5 w-3.5" /> Desbloqueado - Clique para bloquear</>
                                   }
                                 </button>
+
+                                {period?.is_exception && (
+                                  <button
+                                    type="button"
+                                    disabled={isSaving}
+                                    onClick={() => handleRevertPeriodToStandard(num)}
+                                    className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-red-50 hover:text-red-700 transition-colors"
+                                  >
+                                    <RotateCcw className="h-3.5 w-3.5" />
+                                    Voltar ao Padrão do Curso
+                                  </button>
+                                )}
                               </div>
                             )}
                           </div>
@@ -921,23 +986,23 @@ export function ClassSettingsModal({
                     })}
                   </div>
 
-                  {/* Save button - admin only */}
-                  {isAdmin && (
+                  {/* Save button */}
+                  {canManageExceptions && (
                     <Button
                       onClick={handleSaveGradePeriods}
                       disabled={isSaving}
                       className="w-full h-12 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] font-bold rounded-xl shadow-lg"
                     >
                       {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
-                      Guardar Períodos de Avaliação
+                      Guardar Exceções desta Turma
                     </Button>
                   )}
 
-                  {!isAdmin && (
+                  {!canManageExceptions && (
                     <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
                       <p className="text-xs text-yellow-700 flex items-center gap-2">
                         <Lock className="h-4 w-4" />
-                        Apenas o Super Admin pode configurar os períodos de lançamento de notas.
+                        Apenas a administração académica pode abrir exceções ou alterar prazos de lançamento.
                       </p>
                     </div>
                   )}
@@ -978,14 +1043,29 @@ export function ClassSettingsModal({
             statusConfirmModal.color === 'blue' && "bg-gradient-to-r from-blue-500 to-blue-600",
             statusConfirmModal.color === 'red' && "bg-gradient-to-r from-red-500 to-red-600"
           )}>
-            <div className="flex items-center gap-3">
-              <div className="h-12 w-12 bg-white/20 rounded-full flex items-center justify-center">
-                <AlertTriangle className="h-7 w-7 text-white" />
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="h-12 w-12 bg-white/20 rounded-full flex items-center justify-center">
+                  <AlertTriangle className="h-7 w-7 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold">{statusConfirmModal.title}</h3>
+                  <p className="text-white/80 text-sm">Confirmar alteração de status</p>
+                </div>
               </div>
-              <div>
-                <h3 className="text-xl font-bold">{statusConfirmModal.title}</h3>
-                <p className="text-white/80 text-sm">Confirmar alteração de status</p>
-              </div>
+              <button
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setStatusConfirmModal(null);
+                }}
+                aria-label="Fechar"
+                className="h-8 w-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors"
+                style={{ pointerEvents: 'auto' }}
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
           </div>
 

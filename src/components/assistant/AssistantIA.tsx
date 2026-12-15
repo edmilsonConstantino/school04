@@ -20,7 +20,7 @@ export function AssistantIA() {
         <section
           role="dialog"
           aria-label="Assistente IA"
-          className="fixed z-[70] right-3 left-3 sm:left-auto sm:right-6 bottom-[5.5rem] flex h-[min(540px,calc(100dvh-7rem))] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_25px_60px_-15px_rgba(0,31,94,0.45)] ring-1 ring-[#023F96]/15 sm:w-[390px]"
+          className="fixed z-[70] right-3 left-3 sm:left-auto sm:right-6 bottom-[8.5rem] sm:bottom-[5.5rem] flex h-[min(540px,calc(100dvh-10rem))] sm:h-[min(540px,calc(100dvh-7rem))] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_25px_60px_-15px_rgba(0,31,94,0.45)] ring-1 ring-[#023F96]/15 sm:w-[390px]"
         >
           <header className="flex items-center gap-3 bg-gradient-to-r from-[#001F5E] to-[#023F96] px-4 py-3">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#FDA803] text-[#001F5E]">
@@ -51,12 +51,15 @@ export function AssistantIA() {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label="Abrir chat do Assistente IA"
-        className="group fixed z-[65] bottom-6 right-4 flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#001F5E] to-[#023F96] py-1.5 pl-1.5 pr-5 text-white shadow-[0_12px_30px_-10px_rgba(0,31,94,0.75)] ring-1 ring-[#FDA803]/40 transition-transform duration-200 hover:scale-[1.03] active:scale-95 sm:right-6"
+        title="Assistente IA"
+        className="group fixed z-[65] bottom-20 right-4 sm:bottom-6 sm:right-6 flex h-12 w-12 sm:h-auto sm:w-auto items-center justify-center sm:gap-2.5 rounded-full bg-gradient-to-r from-[#001F5E] to-[#023F96] p-0 sm:py-1.5 sm:pl-1.5 sm:pr-5 text-white shadow-[0_12px_30px_-10px_rgba(0,31,94,0.75)] ring-1 ring-[#FDA803]/40 transition-transform duration-200 hover:scale-[1.03] active:scale-95"
       >
         <span className="grid h-9 w-9 place-items-center rounded-full bg-[#FDA803] text-[#001F5E] transition-transform duration-200 group-hover:scale-105">
           <MessageCircle className="h-[18px] w-[18px]" strokeWidth={2.5} />
         </span>
-        <span className="text-sm font-bold tracking-wide">Assistente IA</span>
+        <span className="hidden sm:inline text-sm font-bold tracking-wide whitespace-nowrap">
+          Assistente IA
+        </span>
       </button>
     </>
   );

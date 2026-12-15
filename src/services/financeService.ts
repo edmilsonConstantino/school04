@@ -6,21 +6,20 @@ import {
   RecordPaymentPayload,
   RecordPaymentResponse,
   PaymentPlanItem,
-  PaymentTransaction
 } from '@/types/finance';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api-login/api';
 
 const getAuthHeaders = () => ({
   'Authorization': `Bearer ${localStorage.getItem('access_token') || ''}`,
-  'Content-Type': 'application/json'
+  'Content-Type': 'application/json',
 });
 
 class FinanceService {
   // Buscar dados financeiros completos do estudante
   async getStudentFinance(studentId: number): Promise<StudentFinanceResponse> {
     const response = await fetch(`${API_URL}/student-finance.php?student_id=${studentId}`, {
-      headers: getAuthHeaders()
+      headers: getAuthHeaders(),
     });
 
     const data = await response.json();
@@ -44,8 +43,8 @@ class FinanceService {
         payment_type_id: this.getPaymentTypeId(payload.payment_method),
         paid_date: payload.paid_date,
         month_reference: payload.month_reference,
-        observacoes: payload.observacoes
-      })
+        observacoes: payload.observacoes,
+      }),
     });
 
     const data = await response.json();
@@ -62,7 +61,7 @@ class FinanceService {
     const response = await fetch(`${API_URL}/student-payments/reverse.php`, {
       method: 'POST',
       headers: getAuthHeaders(),
-      body: JSON.stringify({ payment_id: paymentId, reason })
+      body: JSON.stringify({ payment_id: paymentId, reason }),
     });
 
     const data = await response.json();
@@ -79,7 +78,7 @@ class FinanceService {
     const response = await fetch(`${API_URL}/student-payment-plans/generate.php`, {
       method: 'POST',
       headers: getAuthHeaders(),
-      body: JSON.stringify({ registration_id: registrationId })
+      body: JSON.stringify({ registration_id: registrationId }),
     });
 
     const data = await response.json();
@@ -92,10 +91,10 @@ class FinanceService {
   }
 
   // Gerar planos para todas as matrículas
-  async generateAllPaymentPlans(): Promise<{ success: boolean; created: number; errors: any[] }> {
+  async generateAllPaymentPlans(): Promise<{ success: boolean; created: number; errors: unknown[] }> {
     const response = await fetch(`${API_URL}/student-payment-plans/generate-all.php`, {
       method: 'POST',
-      headers: getAuthHeaders()
+      headers: getAuthHeaders(),
     });
 
     const data = await response.json();
@@ -110,7 +109,7 @@ class FinanceService {
   // Buscar todos os planos (para dashboard)
   async getAllPlans(): Promise<PaymentPlanItem[]> {
     const response = await fetch(`${API_URL}/student-payment-plans/index.php`, {
-      headers: getAuthHeaders()
+      headers: getAuthHeaders(),
     });
 
     const data = await response.json();
@@ -122,14 +121,13 @@ class FinanceService {
     return data.data || [];
   }
 
-  // Helper para converter método de pagamento para ID
   private getPaymentTypeId(method: string): number {
     const map: Record<string, number> = {
-      'cash': 1,
-      'mpesa': 2,
-      'transfer': 3,
-      'card': 4,
-      'other': 5
+      cash: 1,
+      mpesa: 2,
+      transfer: 3,
+      card: 4,
+      other: 5,
     };
     return map[method] || 1;
   }

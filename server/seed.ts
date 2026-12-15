@@ -13,22 +13,18 @@ async function main() {
   const schemaPath = path.join(here, 'schema.sql');
   const schema = fs.readFileSync(schemaPath, 'utf8');
 
-  console.log('[seed] a aplicar schema…');
   await pool.query(schema);
 
   const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'admin123';
   const existing = await query<any>('SELECT id FROM users WHERE username = $1', ['admin']);
 
-  if (existing.length) {
-    console.log('[seed] admin já existe — palavra-passe não alterada');
-  } else {
+  if (!existing.length) {
     const hash = await hashPassword(adminPassword);
     await query(
       `INSERT INTO users (nome, email, username, senha_hash, role, status, must_change_password)
        VALUES ($1,$2,$3,$4,'admin','active',FALSE)`,
       ['Administrador', 'admin@brightminds.local', 'admin', hash]
     );
-    console.log(`[seed] admin criado (utilizador: admin / palavra-passe: ${adminPassword})`);
   }
 
   const paymentTypes = [
@@ -51,8 +47,6 @@ async function main() {
   await query(
     `SELECT setval('payment_types_id_seq', GREATEST((SELECT max(id) FROM payment_types), 1))`
   );
-
-  console.log('[seed] tipos de pagamento garantidos');
 
   // ─── Utilizadores demo (desenvolvimento) ──────────────────────────────────
   const demoEnabled = process.env.NODE_ENV !== 'production' && process.env.SEED_DEMO !== 'false';
@@ -81,9 +75,7 @@ async function main() {
     },
   ];
 
-  if (!demoEnabled) {
-    console.log('[seed] utilizadores demo ignorados (NODE_ENV=production ou SEED_DEMO=false)');
-  } else {
+  if (demoEnabled) {
     for (const demo of demoUsers) {
       const found = await query<any>(
         'SELECT id FROM users WHERE lower(username) = lower($1)',
@@ -120,14 +112,7 @@ async function main() {
         );
       }
     }
-
-    console.log('[seed] contas demo:');
-    console.log('  admin / admin123              (admin)');
-    console.log('  academico / academico123      (academic_admin)');
-    console.log('  professor / professor123      (teacher)');
-    console.log('  aluno / aluno123              (student)');
   }
-  console.log('[seed] concluído');
 }
 
 main()

@@ -5,8 +5,14 @@
  * Gerencia requisições à API de categorias de cursos
  */
 
-import api from './api'; // ✅ USAR A INSTÂNCIA AXIOS CONFIGURADA
+import { AxiosError } from 'axios';
+import api from './api';
 import { Categoria } from '@/types/CategoryTypes';
+
+function getErrMsg(error: unknown, fallback: string): string {
+  const axiosErr = error as AxiosError<{ message?: string }>;
+  return axiosErr?.response?.data?.message || (error instanceof Error ? error.message : fallback);
+}
 
 const categoriaService = {
   /**
@@ -15,19 +21,15 @@ const categoriaService = {
   async listarCategorias(): Promise<Categoria[]> {
     try {
       const response = await api.get('/api/categorias.php');
-      
+
       if (response.data.success) {
         return response.data.data;
       }
-      
+
       throw new Error(response.data.message || 'Erro ao buscar categorias');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Erro ao listar categorias:', error);
-      throw new Error(
-        error.response?.data?.message || 
-        error.message || 
-        'Erro ao carregar categorias'
-      );
+      throw new Error(getErrMsg(error, 'Erro ao carregar categorias'));
     }
   },
 
@@ -37,19 +39,15 @@ const categoriaService = {
   async buscarCategoriaPorId(id: number): Promise<Categoria> {
     try {
       const response = await api.get(`/api/categorias.php?id=${id}`);
-      
+
       if (response.data.success && response.data.data.length > 0) {
         return response.data.data[0];
       }
-      
+
       throw new Error('Categoria não encontrada');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Erro ao buscar categoria:', error);
-      throw new Error(
-        error.response?.data?.message || 
-        error.message || 
-        'Erro ao buscar categoria'
-      );
+      throw new Error(getErrMsg(error, 'Erro ao buscar categoria'));
     }
   },
 
@@ -59,19 +57,15 @@ const categoriaService = {
   async criarCategoria(categoria: Omit<Categoria, 'id'>): Promise<Categoria> {
     try {
       const response = await api.post('/api/categorias.php', categoria);
-      
+
       if (response.data.success) {
         return response.data.data;
       }
-      
+
       throw new Error(response.data.message || 'Erro ao criar categoria');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Erro ao criar categoria:', error);
-      throw new Error(
-        error.response?.data?.message || 
-        error.message || 
-        'Erro ao criar categoria'
-      );
+      throw new Error(getErrMsg(error, 'Erro ao criar categoria'));
     }
   },
 
@@ -82,21 +76,17 @@ const categoriaService = {
     try {
       const response = await api.put('/api/categorias.php', {
         id,
-        ...categoria
+        ...categoria,
       });
-      
+
       if (response.data.success) {
         return response.data.data;
       }
-      
+
       throw new Error(response.data.message || 'Erro ao atualizar categoria');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Erro ao atualizar categoria:', error);
-      throw new Error(
-        error.response?.data?.message || 
-        error.message || 
-        'Erro ao atualizar categoria'
-      );
+      throw new Error(getErrMsg(error, 'Erro ao atualizar categoria'));
     }
   },
 
@@ -106,21 +96,17 @@ const categoriaService = {
   async deletarCategoria(id: number): Promise<void> {
     try {
       const response = await api.delete('/api/categorias.php', {
-        data: { id }
+        data: { id },
       });
-      
+
       if (!response.data.success) {
         throw new Error(response.data.message || 'Erro ao deletar categoria');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Erro ao deletar categoria:', error);
-      throw new Error(
-        error.response?.data?.message || 
-        error.message || 
-        'Erro ao deletar categoria'
-      );
+      throw new Error(getErrMsg(error, 'Erro ao deletar categoria'));
     }
-  }
+  },
 };
 
 export default categoriaService;

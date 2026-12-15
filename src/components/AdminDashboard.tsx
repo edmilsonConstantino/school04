@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import {
   Users, BookOpen, DollarSign, UserPlus, GraduationCap,
   LogOut, Shield, BarChart3, AlertTriangle, TrendingUp,
-  FileText, Copy, Key, CheckCircle
+  FileText, Copy, Key, CheckCircle, X
 } from "lucide-react";
 
 // Import dos componentes compartilhados
@@ -53,6 +53,7 @@ import { AdminSidebar, menuItems, AdminView } from "./shared/AdminSidebar";
 import { InscriptionList } from "./shared/InscriptionList";
 import { PaymentsDashboard } from "./shared/PaymentsDashboard";
 import { ClassSettingsModal } from "./Classes/ClassSettingsModal";
+import { AcademicCalendarManager } from "./shared/AcademicCalendarManager";
 import { useSettingsData, GeneralSettings } from "@/hooks/useSettingsData";
 
 
@@ -182,13 +183,11 @@ const [isLoadingRegistrations, setIsLoadingRegistrations] = useState(false);
 
   // ✅ Verificar autenticação ao montar
   useEffect(() => {
-    console.log('🔍 AdminDashboard montado - verificando autenticação...');
     checkAuth();
   }, []);
 
   useEffect(() => {
     if (!isAuthenticated) {
-      console.log('❌ Usuário não autenticado, redirecionando...');
       window.location.href = '/login';
     }
   }, [isAuthenticated]);
@@ -261,10 +260,6 @@ const [isLoadingRegistrations, setIsLoadingRegistrations] = useState(false);
 setIsLoadingStudents(true);
 const apiStudents = await studentService.getAll();
 
-console.log('📚 Estudantes carregados da API:', apiStudents);
-console.log('📚 TOTAL DE ESTUDANTES:', apiStudents.length);
-console.log('📚 PRIMEIRO ESTUDANTE (estrutura):', apiStudents[0]);
-
 const mappedStudents = apiStudents.map((student: APIStudent) => {
   const studentClass = classes.find(c => c.curso === student.curso_id);
   
@@ -289,7 +284,6 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
 });
 
 setStudents(mappedStudents);
-console.log('✅ Estudantes mapeados:', mappedStudents.length);
 
     // 5. 🆕 CARREGAR MATRÍCULAS (dependem de cursos, turmas e estudantes)
     await loadRegistrations();
@@ -368,8 +362,7 @@ loadAllData();
     };
   };
 
-  const recordPayment = (studentId: number, amount: number, monthRef: string, method: PaymentMethod, desc?: string) => {
-    console.log('Registrar pagamento:', { studentId, amount, monthRef, method, desc });
+  const recordPayment = (_studentId: number, _amount: number, _monthRef: string, _method: PaymentMethod, _desc?: string) => {
     toast.success('Pagamento registrado!');
   };
 
@@ -429,9 +422,7 @@ loadAllData();
   const loadClasses = async () => {
     try {
       setIsLoadingClasses(true);
-      console.log('📥 Carregando turmas do banco...');
       const data = await classService.getAll();
-      console.log('✅ Turmas carregadas:', data.length, data);
       setClasses(data);
     } catch (error: any) {
       console.error('❌ Erro ao carregar turmas:', error);
@@ -445,9 +436,7 @@ loadAllData();
   const loadCourses = async () => {
     try {
       setIsLoadingCourses(true);
-      console.log('📥 Carregando cursos do banco...');
       const data = await courseService.getAll();
-      console.log('✅ Cursos carregados:', data.length, data);
       setCourses(data);
     } catch (error: any) {
       console.error('❌ Erro ao carregar cursos:', error);
@@ -461,9 +450,7 @@ loadAllData();
 const loadRegistrations = async () => {
   try {
     setIsLoadingRegistrations(true);
-    console.log('📥 Carregando matrículas do banco...');
     const data = await registrationService.getAll();
-    console.log('✅ Matrículas carregadas da API:', data);
     
     // ✅ MAPEAR de INGLÊS (API) para PORTUGUÊS (estado local)
     const mappedRegistrations: Registration[] = data.map((reg: any) => {
@@ -483,13 +470,13 @@ const loadRegistrations = async () => {
         id: reg.id,
         studentId: reg.student_id,
         studentName: studentName,
-        studentCode: reg.username,
+        studentCode: reg.username || reg.enrollment_number || '',
         courseId: reg.course_id,
         courseName: courseName,
         classId: reg.class_id,
         className: className,
-        period: reg.period,
-        enrollmentDate: reg.enrollment_date,
+        period: reg.period || '',
+        enrollmentDate: reg.enrollment_date || '',
         status: reg.status || 'active',
         paymentStatus: reg.payment_status || 'pending',
         enrollmentFee: reg.enrollment_fee || 0,
@@ -501,7 +488,6 @@ const loadRegistrations = async () => {
     });
 
     setRegistrations(mappedRegistrations);
-    console.log('✅ Matrículas mapeadas:', mappedRegistrations.length);
 
   } catch (error: any) {
     console.error('❌ Erro ao carregar matrículas:', error);
@@ -524,7 +510,6 @@ const loadRegistrations = async () => {
   // ─────────────────────────────────────────────────────────────────────
 
 const handleAddRegistration = () => {
-  console.log('Abrindo modal de matrícula');
   setRegistrationModal({
     isOpen: true,
     registrationData: null,
@@ -532,7 +517,6 @@ const handleAddRegistration = () => {
   });
 };
 const handleViewRegistration = (registration: Registration) => {
-  console.log('Visualizando matrícula:', registration);
   setRegistrationModal({
     isOpen: true,
     registrationData: registration,
@@ -541,7 +525,6 @@ const handleViewRegistration = (registration: Registration) => {
 };
 
 const handleEditRegistration = (registration: Registration) => {
-  console.log('Editando matrícula:', registration);
   setRegistrationModal({
     isOpen: true,
     registrationData: registration,
@@ -551,17 +534,13 @@ const handleEditRegistration = (registration: Registration) => {
 
 const handleSaveRegistration = async (registrationData: any) => {
   try {
-    console.log('💾 Salvando matrícula (dados da API em inglês):', registrationData);
-
     if (registrationModal.isEditing && registrationModal.registrationData?.id) {
       // ✅ EDITAR matrícula existente
       await registrationService.update(registrationModal.registrationData.id, registrationData);
       toast.success('Matrícula atualizada com sucesso!');
     } else {
       // ✅ Enviar direto, já está em inglês
-      console.log('📤 Enviando para API:', registrationData);
       const result = await registrationService.create(registrationData);
-      console.log('✅ API retornou:', result);
 
       // ✅ GERAR PLANO DE PAGAMENTOS AUTOMATICAMENTE
       if (result && result.id) {
@@ -580,9 +559,7 @@ const handleSaveRegistration = async (registrationData: any) => {
 
           const planResult = await planResponse.json();
 
-          if (planResult.success) {
-            console.log('✅ Plano de pagamentos gerado:', planResult);
-          } else {
+          if (!planResult.success) {
             console.warn('⚠️ Não foi possível gerar plano de pagamentos:', planResult.message);
           }
         } catch (planError) {
@@ -785,7 +762,6 @@ const handleDeleteRegistration = async (registrationId: number) => {
   const handleDeleteClass = async (classId: number) => {
     if (confirm("Tem certeza que deseja deletar esta turma?")) {
       try {
-        console.log('🗑️ Deletando turma:', classId);
         await classService.delete(classId);
         toast.success("Turma deletada com sucesso!");
         await loadClasses();
@@ -799,17 +775,11 @@ const handleDeleteRegistration = async (registrationId: number) => {
 
   const handleSaveClass = async (classData: Partial<APIClass>) => {
     try {
-      console.log('💾 handleSaveClass chamado:', { isCreating: classModal.isCreating, classData });
-
       if (classModal.isCreating) {
-        console.log('📤 Criando turma via API...', classData);
-        const novaTurma = await classService.create(classData);
-        console.log('✅ Turma criada:', novaTurma);
+        await classService.create(classData);
         toast.success("Turma criada com sucesso!");
       } else if (classModal.classData?.id) {
-        console.log('📤 Atualizando turma via API...', classData);
-        const turmaAtualizada = await classService.update(classModal.classData.id, classData);
-        console.log('✅ Turma atualizada:', turmaAtualizada);
+        await classService.update(classModal.classData.id, classData);
         toast.success("Turma atualizada com sucesso!");
       }
 
@@ -836,18 +806,12 @@ const handleDeleteRegistration = async (registrationId: number) => {
     }
   };
 
-  const handleSendEmailToAll = () => {
-    console.log("Admin enviando email para todos os estudantes");
-  };
+  const handleSendEmailToAll = () => {};
 
 const handleCreateStudent = async (studentData: any) => {
   try {
-    console.log('📤 Criando estudante:', studentData);
-    
     // ✅ CHAMAR A API PARA CRIAR O ESTUDANTE
-    const result = await studentService.create(studentData);
-    
-    console.log('✅ Estudante criado:', result);
+    await studentService.create(studentData);
     toast.success("Estudante cadastrado com sucesso!");
     
     // ✅ RECARREGAR A LISTA ATUALIZADA DO BANCO
@@ -879,7 +843,6 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
 });
     
     setStudents(mappedStudents);
-    console.log('✅ Lista de estudantes atualizada');
     
   } catch (error: any) {
     console.error("❌ Erro ao criar estudante:", error);
@@ -923,8 +886,6 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
 
   const handleCreateCourse = async (courseData: APICourse) => {
     try {
-      console.log('📤 Criando curso:', courseData);
-
       if (createCourseModal.isEditing && createCourseModal.courseData?.id) {
         await courseService.update(createCourseModal.courseData.id, courseData);
         toast.success("Curso atualizado com sucesso!");
@@ -952,7 +913,6 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
   const handleDeleteCourse = async (courseId: number) => {
     if (confirm("Tem certeza que deseja desativar este curso?")) {
       try {
-        console.log('🗑️ Deletando curso:', courseId);
         await courseService.delete(courseId);
         toast.success("Curso desativado com sucesso!");
         await loadCourses();
@@ -963,12 +923,9 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
     }
   };
 
-  const handleGenerateReport = (reportType: string, filters: any) => {
-    console.log("Gerando relatório:", reportType, "com filtros:", filters);
-  };
+  const handleGenerateReport = (_reportType: string, _filters: any) => {};
 
   const handleAddStudentToClass = (classItem: Class) => {
-    console.log('🎯 Abrindo SelectStudentModal para turma:', classItem);
     setSelectStudentModal({
       isOpen: true,
       turmaId: classItem.id || 0,
@@ -1055,6 +1012,15 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
       onOpenSettings={() => setActiveView('settings')}
       userName={displayName}
       userEmail={user?.email}
+      userRole={user?.role}
+      onLogout={async () => {
+        try {
+          await logout();
+          if (onLogout) onLogout();
+        } catch (e) {
+          console.error('Logout falhou', e);
+        }
+      }}
     />
 
     {/* ========== MAIN CONTENT ========== */}
@@ -1435,6 +1401,10 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
               <LevelTransitionPanel />
             </div>
           </TabsContent>
+
+          <TabsContent value="calendar" className="mt-0">
+            <AcademicCalendarManager />
+          </TabsContent>
         </Tabs>
       </div>
     </main>
@@ -1583,7 +1553,17 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
     {showChatModal && (
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full">
-          <h3 className="text-2xl font-bold text-[#004B87] mb-4">Enviar Mensagem</h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-2xl font-bold text-[#004B87]">Enviar Mensagem</h3>
+            <button
+              type="button"
+              onClick={() => setShowChatModal(false)}
+              aria-label="Fechar"
+              className="h-8 w-8 rounded-full border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
           <p className="text-slate-600 mb-6">
             Envie uma mensagem para os usuários do sistema
           </p>

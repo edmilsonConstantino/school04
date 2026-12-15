@@ -1,8 +1,9 @@
-// src/services/authService.ts - VERSÃO COM DEBUG
+// src/services/authService.ts
+import { AxiosError } from 'axios';
 import apiClient from './api';
 
 export interface LoginCredentials {
-  identifier: string; // ← Aceita username OU email
+  identifier: string; // Aceita username OU email
   senha: string;
 }
 
@@ -27,95 +28,62 @@ export interface LoginResponse {
   };
 }
 
+interface DirectLoginPayload {
+  success?: boolean;
+  message?: string;
+  access_token?: string;
+  refresh_token?: string;
+  user?: User;
+}
+
 export interface ApiResponse<T> {
   success: boolean;
   message?: string;
   data?: T;
 }
 
+function getAxiosErrorMessage(error: unknown, fallback: string): string {
+  const axiosErr = error as AxiosError<{ message?: string }>;
+  return axiosErr?.response?.data?.message || (error instanceof Error ? error.message : fallback);
+}
+
 class AuthService {
   /**
-   * 🔐 Fazer login
+   * Fazer login
    */
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
     try {
-      console.log('\n🔄 === INICIANDO LOGIN ===');
-      console.log('📧 Identifier:', credentials.identifier);
-      console.log('🔒 Senha fornecida:', credentials.senha ? 'SIM' : 'NÃO');
-      
-      const response = await apiClient.post<LoginResponse>('/auth/login.php', {
-        identifier: credentials.identifier, // ← Pode ser username OU email
-        senha: credentials.senha
+      const response = await apiClient.post<LoginResponse | DirectLoginPayload>('/auth/login.php', {
+        identifier: credentials.identifier,
+        senha: credentials.senha,
       });
-      
-      console.log('\n📦 === RESPOSTA DA API ===');
-      console.log('Status:', response.status);
-      console.log('Resposta completa:', JSON.stringify(response.data, null, 2));
-      
-      // Verificar estrutura da resposta
-      console.log('\n🔍 === ANÁLISE DA ESTRUTURA ===');
-      console.log('response.data existe?', response.data !== undefined);
-      console.log('response.data.success:', response.data.success);
-      console.log('response.data.data existe?', response.data.data !== undefined);
-      
-      if (response.data.data) {
-        console.log('response.data.data.access_token existe?', response.data.data.access_token !== undefined);
-        console.log('response.data.data.user existe?', response.data.data.user !== undefined);
-      }
-      
-      // Tentar acessar de diferentes formas (compatibilidade)
+
+      const payload = response.data as LoginResponse & DirectLoginPayload;
       let accessToken: string | undefined;
       let refreshToken: string | undefined;
       let user: User | undefined;
-      
-      // Formato 1: { success, data: { access_token, user, ... } }
-      if (response.data.data?.access_token) {
-        console.log('\n✅ Formato detectado: response.data.data.access_token');
-        accessToken = response.data.data.access_token;
-        refreshToken = response.data.data.refresh_token;
-        user = response.data.data.user;
+
+      if (payload.data?.access_token) {
+        accessToken = payload.data.access_token;
+        refreshToken = payload.data.refresh_token;
+        user = payload.data.user;
+      } else if (payload.access_token) {
+        accessToken = payload.access_token;
+        refreshToken = payload.refresh_token;
+        user = payload.user;
       }
-      // Formato 2: { success, access_token, user, ... } (direto)
-      else if ((response.data as any).access_token) {
-        console.log('\n✅ Formato detectado: response.data.access_token (direto)');
-        accessToken = (response.data as any).access_token;
-        refreshToken = (response.data as any).refresh_token;
-        user = (response.data as any).user;
-      }
-      
+
       if (!accessToken) {
-        console.error('\n❌ Token não encontrado na resposta!');
-        console.error('Estrutura recebida:', Object.keys(response.data));
         throw new Error('Token não encontrado na resposta do servidor');
       }
-      
-      console.log('\n🔐 === SALVANDO TOKENS ===');
-      console.log('Token (50 primeiros chars):', accessToken.substring(0, 50) + '...');
-      console.log('User:', user?.nome, '(', user?.email, ')');
-      
-      // Salvar no localStorage
+
       localStorage.setItem('access_token', accessToken);
       localStorage.setItem('refresh_token', refreshToken || '');
       localStorage.setItem('user', JSON.stringify(user));
-      
-      console.log('\n✅ === VERIFICAÇÃO DE SALVAMENTO ===');
-      console.log('Token salvo no localStorage?', localStorage.getItem('access_token') !== null);
-      console.log('Token recuperado:', localStorage.getItem('access_token')?.substring(0, 50) + '...');
-      console.log('User salvo?', localStorage.getItem('user') !== null);
-      
-      return response.data;
-      
-    } catch (error: any) {
-      console.error('\n❌ === ERRO NO LOGIN ===');
-      console.error('Tipo de erro:', error.constructor.name);
-      console.error('Mensagem:', error.message);
-      
-      if (error.response) {
-        console.error('Status HTTP:', error.response.status);
-        console.error('Dados da resposta:', error.response.data);
-      }
-      
-      throw new Error(error.response?.data?.message || 'Erro ao fazer login');
+
+      return response.data as LoginResponse;
+    } catch (error: unknown) {
+      throw new Error(getAxiosErrorMessage(error, 'Erro ao fazer login'));
     }
   }
 
@@ -128,9 +96,8 @@ class AuthService {
       if (token) {
         await apiClient.post('/auth/logout.php');
       }
-    } catch (error) {
+    } catch {
       // Mesmo com erro no backend, limpar localStorage
-      console.error('Erro ao revogar tokens no backend:', error);
     } finally {
       localStorage.removeItem('access_token');
       localStorage.removeItem('refresh_token');
@@ -150,7 +117,11 @@ class AuthService {
   /**
    * Redefinir senha com token
    */
-  async resetPassword(token: string, password: string, confirmPassword: string): Promise<{ success: boolean; message: string }> {
+  async resetPassword(
+    token: string,
+    password: string,
+    confirmPassword: string
+  ): Promise<{ success: boolean; message: string }> {
     const response = await apiClient.post('/auth/reset-password.php', {
       token,
       password,
@@ -160,7 +131,7 @@ class AuthService {
   }
 
   /**
-   * 🔄 Obter dados actualizados do utilizador autenticado
+   * Obter dados actualizados do utilizador autenticado
    */
   async getMe(): Promise<User | null> {
     try {
@@ -172,23 +143,21 @@ class AuthService {
   }
 
   /**
-   * ✅ Verificar se está autenticado
+   * Verificar se está autenticado
    */
   isAuthenticated(): boolean {
-    const hasToken = !!localStorage.getItem('access_token');
-    return hasToken;
+    return !!localStorage.getItem('access_token');
   }
 
   /**
-   * 👤 Obter usuário atual
+   * Obter usuário atual
    */
   getCurrentUser(): User | null {
     const userStr = localStorage.getItem('user');
     if (userStr) {
       try {
-        return JSON.parse(userStr);
-      } catch (e) {
-        console.error('❌ Erro ao parsear usuário do localStorage');
+        return JSON.parse(userStr) as User;
+      } catch {
         return null;
       }
     }
@@ -196,7 +165,7 @@ class AuthService {
   }
 
   /**
-   * 🔑 Verificar se é admin
+   * Verificar se é admin
    */
   isAdmin(): boolean {
     const user = this.getCurrentUser();
@@ -204,7 +173,7 @@ class AuthService {
   }
 
   /**
-   * 🎫 Obter token de acesso
+   * Obter token de acesso
    */
   getAccessToken(): string | null {
     return localStorage.getItem('access_token');

@@ -1,6 +1,6 @@
 // src/components/shared/registration-student-modal/types/registrationModal.types.ts
 
-import { Registration } from "@/components/shared/RegistrationList";
+import { Registration } from "@/components/shared/reusable/RegistrationList";
 
 import type { LucideIcon } from "lucide-react";
 /** Tabs disponíveis no modal */
@@ -12,7 +12,7 @@ export type FormErrors = Record<string, string>;
 
 /** Status (ajusta se o teu backend usa outros valores) */
 export type RegistrationStatus = "active" | "pending" | "suspended" | "cancelled" | "completed";
-export type PaymentStatus = "paid" | "pending" | "overdue";
+export type PaymentStatus = "paid" | "pending" | "partial" | "overdue";
 export type PaymentMethod = "cash" | "transfer" | "mobile" | "check";
 
 /** Tipo de inscrição/matrícula */

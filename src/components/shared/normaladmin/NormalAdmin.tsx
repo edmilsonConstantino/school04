@@ -17,7 +17,7 @@ import { GradientButton } from "@/components/ui/gradient-button";
 import { RegistrationStudentModal } from "../reusable/RegistrationStudentModal";
 import {
   Users, BookOpen, UserPlus, GraduationCap,
-  BarChart3, FileText, CheckCircle2, Clock
+  BarChart3, FileText, CheckCircle2, Clock, X
 } from "lucide-react";
 
 // Import dos componentes compartilhados
@@ -48,6 +48,7 @@ import { AdminSidebar, AdminView } from "../AdminSidebar";
 import { InscriptionList } from "../InscriptionList";
 import { PaymentsDashboard } from "../PaymentsDashboard";
 import { ClassSettingsModal } from "../../Classes/ClassSettingsModal";
+import { AcademicCalendarManager } from "../AcademicCalendarManager";
 import { useSettingsData, GeneralSettings } from "@/hooks/useSettingsData";
 
 // Types
@@ -335,13 +336,13 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
           id: reg.id,
           studentId: reg.student_id,
           studentName: studentName,
-          studentCode: reg.username,
+          studentCode: reg.username || reg.enrollment_number || '',
           courseId: reg.course_id,
           courseName: courseName,
           classId: reg.class_id,
           className: className,
-          period: reg.period,
-          enrollmentDate: reg.enrollment_date,
+          period: reg.period || '',
+          enrollmentDate: reg.enrollment_date || '',
           status: reg.status || 'active',
           paymentStatus: reg.payment_status || 'pending',
           enrollmentFee: reg.enrollment_fee || 0,
@@ -399,8 +400,7 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
     };
   };
 
-  const recordPayment = (studentId: number, amount: number, monthRef: string, method: PaymentMethod, desc?: string) => {
-    console.log('Registrar pagamento:', { studentId, amount, monthRef, method, desc });
+  const recordPayment = (_studentId: number, _amount: number, _monthRef: string, _method: PaymentMethod, _desc?: string) => {
     toast.success('Pagamento registrado!');
   };
 
@@ -487,10 +487,7 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
               },
               body: JSON.stringify({ registration_id: result.id })
             });
-            const planResult = await planResponse.json();
-            if (planResult.success) {
-              console.log('Plano de pagamentos gerado:', planResult);
-            }
+            await planResponse.json();
           } catch (planError) {
             console.warn('Erro ao gerar plano de pagamentos:', planError);
           }
@@ -703,9 +700,7 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
     }
   };
 
-  const handleSendEmailToAll = () => {
-    console.log("Admin enviando email para todos os estudantes");
-  };
+  const handleSendEmailToAll = () => {};
 
   const handleCreateStudent = async (studentData: any) => {
     try {
@@ -804,9 +799,7 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
   };
 
   // Outros
-  const handleGenerateReport = (reportType: string, filters: any) => {
-    console.log("Gerando relatório:", reportType, "com filtros:", filters);
-  };
+  const handleGenerateReport = (_reportType: string, _filters: any) => {};
 
   const handleAddStudentToClass = (classItem: Class) => {
     setSelectStudentModal({
@@ -856,6 +849,15 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
         onOpenSettings={() => setActiveView('settings')}
         userName={displayName}
         userEmail={user?.email}
+        userRole={user?.role}
+        onLogout={async () => {
+          try {
+            await logout();
+            if (onLogout) onLogout();
+          } catch (e) {
+            console.error('Logout falhou', e);
+          }
+        }}
       />
 
       {/* ========== MAIN CONTENT ========== */}
@@ -1118,6 +1120,10 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
                 <LevelTransitionPanel />
               </div>
             </TabsContent>
+
+            <TabsContent value="calendar" className="mt-0">
+              <AcademicCalendarManager />
+            </TabsContent>
           </Tabs>
         </div>
       </main>
@@ -1260,7 +1266,17 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
       {showChatModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full">
-            <h3 className="text-2xl font-bold text-[#004B87] mb-4">Enviar Mensagem</h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-2xl font-bold text-[#004B87]">Enviar Mensagem</h3>
+              <button
+                type="button"
+                onClick={() => setShowChatModal(false)}
+                aria-label="Fechar"
+                className="h-8 w-8 rounded-full border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
             <p className="text-slate-600 mb-6">
               Envie uma mensagem para os usuários do sistema
             </p>

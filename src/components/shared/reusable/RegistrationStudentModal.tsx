@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   AlertTriangle,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -449,9 +450,6 @@ export function RegistrationStudentModal({
       include_first_month: formData.includeFirstMonth || false,
     };
 
-    console.log("📋 FormData ANTES do mapeamento:", formData);
-    console.log("📤 Dados DEPOIS do mapeamento:", mappedData);
-
     setIsSaving(true);
     try {
       await onSave(mappedData as any);
@@ -540,7 +538,6 @@ export function RegistrationStudentModal({
       <DialogContent
         className="max-w-5xl p-0 overflow-hidden border-none shadow-2xl bg-white"
         preventOutsideClose={true}
-        hideCloseButton={true}
       >
         <div className="flex h-[620px] max-h-[calc(100dvh-2rem)]">
           {/* SIDEBAR (por enquanto no pai) */}
@@ -749,7 +746,15 @@ export function RegistrationStudentModal({
               <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
                 <div className="bg-white rounded-3xl shadow-2xl overflow-hidden max-w-lg w-full">
                   {/* Header azul de sucesso */}
-                  <div className="bg-gradient-to-r from-[#004B87] to-[#0066B3] px-8 py-6 text-white text-center">
+                  <div className="relative bg-gradient-to-r from-[#004B87] to-[#0066B3] px-8 py-6 text-white text-center">
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      aria-label="Fechar"
+                      className="absolute right-4 top-4 h-8 w-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
                     <div className="h-16 w-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
                       <CheckCircle2 className="h-10 w-10 text-white" />
                     </div>
@@ -809,8 +814,18 @@ export function RegistrationStudentModal({
             {/* CHAT PROMPT MODAL */}
             {showChatPrompt && (
               <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full">
-                  <h3 className="text-xl font-bold text-[#004B87] mb-4">Enviar Mensagem</h3>
+                <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full relative">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-xl font-bold text-[#004B87]">Enviar Mensagem</h3>
+                    <button
+                      type="button"
+                      onClick={() => setShowChatPrompt(false)}
+                      aria-label="Fechar"
+                      className="h-8 w-8 rounded-full border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
                   <p className="text-slate-600 mb-6">
                     Deseja enviar uma mensagem de boas-vindas ao estudante <strong>{formData.studentName}</strong>?
                   </p>
@@ -849,14 +864,24 @@ export function RegistrationStudentModal({
                 <div className="bg-white rounded-2xl shadow-2xl overflow-hidden max-w-md w-full animate-in zoom-in-95 duration-200">
                   {/* Header com ícone de alerta */}
                   <div className="bg-gradient-to-r from-[#FDA803] to-[#FFC24D] px-6 py-5 text-[#0B2B60]">
-                    <div className="flex items-center gap-3">
-                      <div className="h-12 w-12 bg-white/20 rounded-full flex items-center justify-center">
-                        <AlertTriangle className="h-7 w-7 text-white" />
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="h-12 w-12 bg-white/20 rounded-full flex items-center justify-center">
+                          <AlertTriangle className="h-7 w-7 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="text-xl font-bold">Cancelar Matrícula</h3>
+                          <p className="text-yellow-100 text-sm">Os dados não salvos serão perdidos</p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="text-xl font-bold">Cancelar Matrícula</h3>
-                        <p className="text-yellow-100 text-sm">Os dados não salvos serão perdidos</p>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowCancelConfirm(false)}
+                        aria-label="Fechar"
+                        className="h-8 w-8 rounded-full bg-white/25 hover:bg-white/40 flex items-center justify-center text-[#0B2B60] transition-colors"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
                     </div>
                   </div>
 

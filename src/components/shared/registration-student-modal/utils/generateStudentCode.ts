@@ -22,7 +22,6 @@ export async function generateStudentCode(
 
     // Se o backend retornou um código sugerido, usar ele
     if (response.suggested_code) {
-      console.log("✅ Código de matrícula gerado:", response.suggested_code);
       return response.suggested_code;
     }
 

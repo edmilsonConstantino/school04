@@ -4,6 +4,7 @@ import './routes/people';
 import './routes/catalog';
 import './routes/classes';
 import './routes/academic';
+import './routes/calendar';
 import './routes/finance';
 import './routes/chat';
 

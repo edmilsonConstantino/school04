@@ -18,7 +18,7 @@ import { InscriptionSettingsModal } from "./InscriptionSettingsModal";
 import { RegistrationStudentModal } from "./reusable/RegistrationStudentModal";
 import registrationService from "@/services/registrationService";
 import type { CreateRegistrationData } from "@/services/registrationService";
-import type { Registration } from "./RegistrationList";
+import type { Registration } from "./reusable/RegistrationList";
 import { SearchBar, ViewToggle } from "@/components/ui/search-bar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { GradientButton } from "@/components/ui/gradient-button";
@@ -89,8 +89,6 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
         return;
       }
 
-      console.log('🔑 Token encontrado, fazendo requisição...');
-
       let response = await fetch(`${API_URL}/students.php?status=inscrito&with_credentials=true`, {
         headers: getAuthHeaders()
       });
@@ -123,7 +121,6 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
           s && s.username && s.username.trim().length > 0
         );
 
-        console.log('✅ Estudantes Inscritos:', inscribed);
         setStudents(inscribed);
         setFilteredStudents(inscribed);
       } else {
@@ -151,10 +148,10 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
     if (searchTerm) {
       const term = searchTerm.toLowerCase();
       filtered = filtered.filter(s =>
-        s.name.toLowerCase().includes(term) ||
-        s.email.toLowerCase().includes(term) ||
-        s.username.toLowerCase().includes(term) ||
-        s.bi_number.toLowerCase().includes(term)
+        (s.name || '').toLowerCase().includes(term) ||
+        (s.email || '').toLowerCase().includes(term) ||
+        (s.username || '').toLowerCase().includes(term) ||
+        (s.bi_number || '').toLowerCase().includes(term)
       );
     }
 
@@ -306,15 +303,15 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
 ║                                                                ║
 ║  DADOS DO ESTUDANTE                                            ║
 ║  ─────────────────────────────────────────────────────────     ║
-║  Nome Completo: ${student.name.padEnd(45)}║
-║  Nº de BI:      ${student.bi_number.padEnd(45)}║
-║  Email:         ${student.email.padEnd(45)}║
+║  Nome Completo: ${(student.name || 'N/A').padEnd(45)}║
+║  Nº de BI:      ${(student.bi_number || 'N/A').padEnd(45)}║
+║  Email:         ${(student.email || 'N/A').padEnd(45)}║
 ║  Telefone:      ${(student.phone || 'N/A').padEnd(45)}║
 ║  Género:        ${(student.gender === 'M' ? 'Masculino' : 'Feminino').padEnd(45)}║
 ║                                                                ║
 ║  DADOS DA INSCRIÇÃO                                            ║
 ║  ─────────────────────────────────────────────────────────     ║
-║  Username:      ${student.username.padEnd(45)}║
+║  Username:      ${(student.username || 'N/A').padEnd(45)}║
 ║  Data Inscrição: ${formatDate(student.created_at).padEnd(44)}║
 ║  Status:        ${(student.status === 'ativo' ? 'Activo' : 'Inactivo').padEnd(45)}║
 ║                                                                ║
@@ -331,7 +328,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `recibo_inscricao_${student.username}_${student.name.replace(/\s+/g, '_')}.txt`;
+    link.download = `recibo_inscricao_${student.username || student.id}_${(student.name || 'estudante').replace(/\s+/g, '_')}.txt`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -499,7 +496,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
                         ? "bg-gradient-to-br from-[#004B87] to-[#0066B3]"
                         : "bg-gradient-to-br from-[#FDA803] to-[#FFC24D]"
                     )}>
-                      {student.name.charAt(0).toUpperCase()}
+                      {(student.name || 'E').charAt(0).toUpperCase()}
                     </div>
                     {/* Indicador de status */}
                     <div className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white shadow-sm ${
@@ -661,7 +658,7 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
                       "h-11 w-11 rounded-lg flex items-center justify-center text-white font-bold text-sm shadow-md flex-shrink-0",
                       student.gender === 'M' ? "bg-gradient-to-br from-blue-500 to-blue-600" : "bg-gradient-to-br from-pink-500 to-pink-600"
                     )}>
-                      {student.name.charAt(0).toUpperCase()}
+                      {(student.name || 'E').charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
                       <p className="font-semibold text-sm text-slate-800 truncate">{student.name}</p>
@@ -791,14 +788,24 @@ export function InscriptionList({ onProceedToRegistration }: InscriptionListProp
           <div className="bg-white rounded-2xl shadow-2xl overflow-hidden max-w-md w-full animate-in zoom-in-95 duration-200">
             {/* Header com ícone de alerta */}
             <div className="bg-gradient-to-r from-red-500 to-red-600 px-6 py-5 text-white">
-              <div className="flex items-center gap-3">
-                <div className="h-12 w-12 bg-white/20 rounded-full flex items-center justify-center">
-                  <AlertTriangle className="h-7 w-7 text-white" />
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="h-12 w-12 bg-white/20 rounded-full flex items-center justify-center">
+                    <AlertTriangle className="h-7 w-7 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold">Rejeitar Inscrição</h3>
+                    <p className="text-red-100 text-sm">Esta ação não pode ser desfeita</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-xl font-bold">Rejeitar Inscrição</h3>
-                  <p className="text-red-100 text-sm">Esta ação não pode ser desfeita</p>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setRejectModal({ isOpen: false, student: null })}
+                  aria-label="Fechar"
+                  className="h-8 w-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
             </div>
 

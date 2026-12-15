@@ -63,12 +63,18 @@ export interface Student {
   classId: number;
   className: string;
   grade: number;
-  status: 'active' | 'inactive' | 'graduated' | 'dropped';
+  status: 'active' | 'inactive' | 'suspended' | 'graduated' | 'dropped';
   attendance?: number;
   enrollmentDate?: string;
   birthDate?: string;
   address?: string;
   emergencyContact?: string;
+  emergencyPhone?: string;
+  parentName?: string;
+  parentPhone?: string;
+  level?: string;
+  cursoId?: string;
+  biNumber?: string;
   notes?: string;
   avatar?: string;
 }
@@ -190,7 +196,7 @@ export interface CalendarEvent {
 // ============================
 // TIPOS DE FORMULÁRIOS/MODAIS
 // ============================
-export interface ModalState<T = any> {
+export interface ModalState<T = unknown> {
   isOpen: boolean;
   data?: T;
   isCreating?: boolean;
@@ -205,14 +211,14 @@ export interface FormValidation {
 // ============================
 // TIPOS DE API/DADOS
 // ============================
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   success: boolean;
   data?: T;
   message?: string;
   errors?: string[];
 }
 
-export interface PaginatedData<T = any> {
+export interface PaginatedData<T = unknown> {
   data: T[];
   currentPage: number;
   totalPages: number;

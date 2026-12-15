@@ -34,6 +34,8 @@ interface Store {
   turmas: any[];
   turma_estudantes: any[];
   grade_periods: any[];
+  course_editions: any[];
+  course_grade_periods: any[];
   registrations: any[];
   grades: any[];
   student_level_progress: any[];
@@ -422,6 +424,8 @@ function createInitialStore(): Store {
       turmas: 2,
       turma_estudantes: 3,
       grade_periods: 0,
+      course_editions: 3,
+      course_grade_periods: 3,
       registrations: 2,
       grades: 1,
       student_level_progress: 1,
@@ -834,6 +838,7 @@ function createInitialStore(): Store {
         codigo: 'TUR-ING-M1',
         nome: 'Inglês Nível 1 - Manhã',
         curso_id: 'ING-01',
+        edition_id: 1,
         nivel_id: 1,
         professor_id: 3,
         semestre: '1º Semestre',
@@ -859,6 +864,7 @@ function createInitialStore(): Store {
         codigo: 'TUR-ING-T1',
         nome: 'Inglês Nível 2 - Tarde',
         curso_id: 'ING-01',
+        edition_id: 2,
         nivel_id: 2,
         professor_id: 3,
         semestre: '1º Semestre',
@@ -890,6 +896,70 @@ function createInitialStore(): Store {
       },
     ],
     grade_periods: [],
+    course_editions: [
+      {
+        id: 1,
+        course_id: 'ING-01',
+        name: `Edição Março/${new Date().getFullYear()}`,
+        duration_label: '6 meses',
+        status: 'active',
+        observations: 'Ciclo regular de Inglês Geral',
+        created_at: ts,
+        updated_at: ts,
+      },
+      {
+        id: 2,
+        course_id: 'ING-01',
+        name: 'Intensivo 2 Meses',
+        duration_label: '2 meses',
+        status: 'active',
+        observations: 'Modalidade intensiva de curta duração',
+        created_at: ts,
+        updated_at: ts,
+      },
+      {
+        id: 3,
+        course_id: 'GES-01',
+        name: `Ciclo ${new Date().getFullYear()}-A`,
+        duration_label: '6 meses',
+        status: 'active',
+        observations: 'Edição principal de Gestão Empresarial',
+        created_at: ts,
+        updated_at: ts,
+      },
+    ],
+    course_grade_periods: [
+      {
+        id: 1,
+        course_id: 'ING-01',
+        edition_id: 1,
+        period_number: 1,
+        start_date: `${new Date().getFullYear()}-01-01`,
+        end_date: `${new Date().getFullYear()}-12-31`,
+        is_locked: 0,
+        updated_at: ts,
+      },
+      {
+        id: 2,
+        course_id: 'ING-01',
+        edition_id: 1,
+        period_number: 2,
+        start_date: `${new Date().getFullYear()}-01-01`,
+        end_date: `${new Date().getFullYear()}-02-15`,
+        is_locked: 0,
+        updated_at: ts,
+      },
+      {
+        id: 3,
+        course_id: 'ING-01',
+        edition_id: null,
+        period_number: 1,
+        start_date: `${new Date().getFullYear()}-01-01`,
+        end_date: `${new Date().getFullYear()}-12-31`,
+        is_locked: 0,
+        updated_at: ts,
+      },
+    ],
     registrations: [
       {
         id: 1,
@@ -1945,6 +2015,16 @@ export async function mockExecute(
   }
 
   if (sql.startsWith('UPDATE turmas')) {
+    if (sql.includes('SET edition_id = $1')) {
+      const t = store.turmas.find((x) => x.id === Number(params[1]));
+      if (t) { t.edition_id = params[0] ? Number(params[0]) : null; t.updated_at = nowIso(); }
+      return { rows: t ? [t] : [], rowCount: t ? 1 : 0 };
+    }
+    if (sql.includes('SET edition_id = NULL WHERE edition_id = $1')) {
+      const edId = Number(params[0]);
+      store.turmas.filter((x) => Number(x.edition_id) === edId).forEach((x) => { x.edition_id = null; });
+      return { rows: [], rowCount: 1 };
+    }
     if (sql.includes('SET professor_id = $1')) {
       const t = store.turmas.find((x) => x.id === Number(params[1]));
       if (t) { t.professor_id = params[0]; t.updated_at = nowIso(); }
@@ -2025,6 +2105,14 @@ export async function mockExecute(
   }
 
   if (sql.includes('FROM grade_periods')) {
+    if (sql.startsWith('DELETE FROM grade_periods')) {
+      const turmaId = Number(params[0]);
+      const periodNumber = Number(params[1]);
+      store.grade_periods = store.grade_periods.filter(
+        (gp) => !(gp.turma_id === turmaId && gp.period_number === periodNumber)
+      );
+      return { rows: [], rowCount: 1 };
+    }
     const rows = store.grade_periods
       .filter((gp) => gp.turma_id === Number(params[0]))
       .sort((a, b) => a.period_number - b.period_number);
@@ -2032,7 +2120,8 @@ export async function mockExecute(
   }
 
   if (sql.startsWith('INSERT INTO grade_periods')) {
-    const [turma_id, period_number, start_date, end_date, is_locked] = params;
+    const isExceptionInsert = sql.includes('is_exception');
+    const [turma_id, period_number, start_date, end_date, is_locked, exception_reason, granted_by] = params;
     const existing = store.grade_periods.find(
       (gp) => gp.turma_id === Number(turma_id) && gp.period_number === Number(period_number)
     );
@@ -2040,10 +2129,106 @@ export async function mockExecute(
       existing.start_date = start_date;
       existing.end_date = end_date;
       existing.is_locked = is_locked;
+      if (isExceptionInsert) {
+        existing.is_exception = true;
+        existing.exception_reason = exception_reason ?? null;
+        existing.granted_by = granted_by ?? null;
+      }
+      existing.updated_at = nowIso();
       return { rows: [existing], rowCount: 1 };
     }
-    const row = { id: nextId('grade_periods'), turma_id, period_number, start_date, end_date, is_locked };
+    const row = {
+      id: nextId('grade_periods'),
+      turma_id: Number(turma_id),
+      period_number: Number(period_number),
+      start_date,
+      end_date,
+      is_locked,
+      is_exception: isExceptionInsert,
+      exception_reason: isExceptionInsert ? (exception_reason ?? null) : null,
+      granted_by: isExceptionInsert ? (granted_by ?? null) : null,
+      updated_at: nowIso(),
+    };
     store.grade_periods.push(row);
+    return { rows: [row], rowCount: 1 };
+  }
+
+  // ─── COURSE EDITIONS & COURSE GRADE PERIODS ───────────────────────────────
+  if (sql.includes('FROM course_editions')) {
+    if (sql.startsWith('DELETE FROM course_editions')) {
+      const id = Number(params[0]);
+      store.course_editions = store.course_editions.filter((e) => e.id !== id);
+      return { rows: [], rowCount: 1 };
+    }
+    let rows = [...store.course_editions];
+    if (sql.includes('WHERE course_id = $1')) {
+      rows = rows.filter((e) => e.course_id === params[0]);
+    }
+    rows.sort((a, b) => b.id - a.id);
+    return { rows, rowCount: rows.length };
+  }
+
+  if (sql.startsWith('INSERT INTO course_editions')) {
+    const [course_id, name, duration_label, status, observations] = params;
+    const row = {
+      id: nextId('course_editions'),
+      course_id,
+      name,
+      duration_label,
+      status: status || 'active',
+      observations,
+      created_at: nowIso(),
+      updated_at: nowIso(),
+    };
+    store.course_editions.push(row);
+    return { rows: [row], rowCount: 1 };
+  }
+
+  if (sql.startsWith('UPDATE course_editions')) {
+    const [name, duration_label, status, observations, id] = params;
+    const row = store.course_editions.find((e) => e.id === Number(id));
+    if (!row) return { rows: [], rowCount: 0 };
+    Object.assign(row, { name, duration_label, status, observations, updated_at: nowIso() });
+    return { rows: [row], rowCount: 1 };
+  }
+
+  if (sql.includes('FROM course_grade_periods')) {
+    if (sql.startsWith('DELETE FROM course_grade_periods')) {
+      if (sql.includes('WHERE edition_id = $1')) {
+        const edId = Number(params[0]);
+        store.course_grade_periods = store.course_grade_periods.filter((p) => Number(p.edition_id) !== edId);
+      } else if (sql.includes('edition_id = $2')) {
+        const [courseId, edId] = params;
+        store.course_grade_periods = store.course_grade_periods.filter(
+          (p) => !(p.course_id === courseId && Number(p.edition_id) === Number(edId))
+        );
+      } else if (sql.includes('edition_id IS NULL')) {
+        const [courseId] = params;
+        store.course_grade_periods = store.course_grade_periods.filter(
+          (p) => !(p.course_id === courseId && (p.edition_id === null || p.edition_id === undefined))
+        );
+      }
+      return { rows: [], rowCount: 1 };
+    }
+    const rows = store.course_grade_periods
+      .filter((p) => p.course_id === params[0])
+      .sort((a, b) => a.period_number - b.period_number);
+    return { rows, rowCount: rows.length };
+  }
+
+  if (sql.startsWith('INSERT INTO course_grade_periods')) {
+    const [course_id, edition_id, period_number, start_date, end_date, is_locked] = params;
+    const row = {
+      id: nextId('course_grade_periods'),
+      course_id,
+      edition_id: edition_id ? Number(edition_id) : null,
+      period_number: Number(period_number),
+      start_date,
+      end_date,
+      is_locked: Number(is_locked) ? 1 : 0,
+      updated_at: nowIso(),
+    };
+    store.course_grade_periods.push(row);
     return { rows: [row], rowCount: 1 };
   }
 

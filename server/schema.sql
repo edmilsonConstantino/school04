@@ -153,11 +153,34 @@ CREATE TABLE IF NOT EXISTS niveis (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS course_editions (
+  id SERIAL PRIMARY KEY,
+  course_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  duration_label TEXT,
+  status TEXT NOT NULL DEFAULT 'active',
+  observations TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS course_grade_periods (
+  id SERIAL PRIMARY KEY,
+  course_id TEXT NOT NULL,
+  edition_id INTEGER REFERENCES course_editions(id) ON DELETE CASCADE,
+  period_number INTEGER NOT NULL,
+  start_date DATE,
+  end_date DATE,
+  is_locked INTEGER NOT NULL DEFAULT 0,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS turmas (
   id SERIAL PRIMARY KEY,
   codigo TEXT UNIQUE,
   nome TEXT NOT NULL,
   curso_id TEXT,
+  edition_id INTEGER REFERENCES course_editions(id) ON DELETE SET NULL,
   nivel_id INTEGER REFERENCES niveis(id) ON DELETE SET NULL,
   professor_id INTEGER REFERENCES teachers(id) ON DELETE SET NULL,
   semestre TEXT,
@@ -195,8 +218,18 @@ CREATE TABLE IF NOT EXISTS grade_periods (
   start_date DATE,
   end_date DATE,
   is_locked INTEGER NOT NULL DEFAULT 0,
+  is_exception BOOLEAN NOT NULL DEFAULT FALSE,
+  exception_reason TEXT,
+  granted_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (turma_id, period_number)
 );
+
+ALTER TABLE turmas ADD COLUMN IF NOT EXISTS edition_id INTEGER REFERENCES course_editions(id) ON DELETE SET NULL;
+ALTER TABLE grade_periods ADD COLUMN IF NOT EXISTS is_exception BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE grade_periods ADD COLUMN IF NOT EXISTS exception_reason TEXT;
+ALTER TABLE grade_periods ADD COLUMN IF NOT EXISTS granted_by INTEGER REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE grade_periods ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
 
 CREATE TABLE IF NOT EXISTS registrations (
   id SERIAL PRIMARY KEY,

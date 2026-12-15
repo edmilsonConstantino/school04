@@ -1,4 +1,5 @@
 // src/services/teacherService.ts
+import { AxiosError } from 'axios';
 import apiClient from './api';
 import { ApiResponse } from './authService';
 
@@ -41,95 +42,89 @@ export interface CreateTeacherData {
   status?: string;
 }
 
+function getErrMsg(error: unknown, fallback: string): string {
+  const axiosErr = error as AxiosError<{ message?: string }>;
+  return axiosErr?.response?.data?.message || (error instanceof Error ? error.message : fallback);
+}
+
 class TeacherService {
-  /**
-   * Listar todos os professores
-   */
   async getAll(): Promise<Teacher[]> {
     try {
       const response = await apiClient.get<ApiResponse<Teacher[]>>('/api/professores.php');
       return response.data.data || [];
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Erro ao buscar professores:', error);
-      throw new Error(error.response?.data?.message || 'Erro ao buscar professores');
+      throw new Error(getErrMsg(error, 'Erro ao buscar professores'));
     }
   }
 
-  /**
-   * Buscar professor por ID
-   */
   async getById(id: number): Promise<Teacher> {
     try {
       const response = await apiClient.get<ApiResponse<Teacher[]>>(`/api/professores.php?id=${id}`);
       const teachers = response.data.data || [];
-      
+
       if (teachers.length === 0) {
         throw new Error('Professor não encontrado');
       }
-      
+
       return teachers[0];
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Erro ao buscar professor:', error);
-      throw new Error(error.response?.data?.message || 'Erro ao buscar professor');
+      throw new Error(getErrMsg(error, 'Erro ao buscar professor'));
     }
   }
 
-  /**
-   * Criar novo professor (apenas Admin)
-   */
   async create(teacherData: CreateTeacherData): Promise<{ success: boolean; message: string; id?: number }> {
     try {
-      const response = await apiClient.post<ApiResponse<any>>('/api/professores.php', teacherData);
+      const response = await apiClient.post<ApiResponse<{ id?: number }>>('/api/professores.php', teacherData);
       return {
         success: response.data.success,
         message: response.data.message || 'Professor criado com sucesso',
-        id: response.data.data?.id
+        id: response.data.data?.id,
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Erro ao criar professor:', error);
-      const errData = error.response?.data;
-      const err: any = new Error(errData?.message || 'Erro ao criar professor');
+      const axiosErr = error as AxiosError<{ message?: string; field?: string }>;
+      const errData = axiosErr.response?.data;
+      const err = new Error(errData?.message || 'Erro ao criar professor') as Error & { field?: string };
       if (errData?.field) err.field = errData.field;
       throw err;
     }
   }
 
-  /**
-   * Atualizar professor (apenas Admin)
-   */
-  async update(id: number, teacherData: Partial<CreateTeacherData>): Promise<{ success: boolean; message: string }> {
+  async update(
+    id: number,
+    teacherData: Partial<CreateTeacherData>
+  ): Promise<{ success: boolean; message: string }> {
     try {
-      const response = await apiClient.put<ApiResponse<any>>('/api/professores.php', {
+      const response = await apiClient.put<ApiResponse<unknown>>('/api/professores.php', {
         id,
-        ...teacherData
+        ...teacherData,
       });
-      
+
       return {
         success: response.data.success,
-        message: response.data.message || 'Professor atualizado com sucesso'
+        message: response.data.message || 'Professor atualizado com sucesso',
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Erro ao atualizar professor:', error);
-      throw new Error(error.response?.data?.message || 'Erro ao atualizar professor');
+      throw new Error(getErrMsg(error, 'Erro ao atualizar professor'));
     }
   }
 
-  /**
-   * Deletar professor (apenas Admin)
-   */
   async delete(id: number): Promise<{ success: boolean; message: string }> {
     try {
-      const response = await apiClient.delete<ApiResponse<any>>('/api/professores.php', {
-        data: { id }
+      const response = await apiClient.delete<ApiResponse<unknown>>('/api/professores.php', {
+        data: { id },
       });
-      
+
       return {
         success: response.data.success,
-        message: response.data.message || 'Professor deletado com sucesso'
+        message: response.data.message || 'Professor deletado com sucesso',
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Erro ao deletar professor:', error);
-      throw new Error(error.response?.data?.message || 'Erro ao deletar professor');
+      throw new Error(getErrMsg(error, 'Erro ao deletar professor'));
     }
   }
 }

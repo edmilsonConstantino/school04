@@ -115,33 +115,33 @@ export function UserCredentialsModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="max-w-lg p-0 overflow-hidden rounded-2xl border-0 shadow-2xl">
+      <DialogContent className="max-w-md max-h-[85vh] p-0 overflow-hidden rounded-2xl border-0 shadow-2xl flex flex-col">
         {/* Header */}
-        <div className={`bg-gradient-to-r ${roleInfo.gradient} px-6 pt-6 pb-8 relative`}>
+        <div className={`bg-gradient-to-r ${roleInfo.gradient} px-5 pt-4 pb-5 relative shrink-0`}>
           <div className="absolute inset-0 bg-black/10" />
           <div className="relative">
             <DialogHeader>
-              <DialogTitle className="text-xl font-bold text-white flex items-center gap-2">
-                <Key className="h-5 w-5" />
+              <DialogTitle className="text-base font-bold text-white flex items-center gap-2">
+                <Key className="h-4 w-4" />
                 Credenciais de Acesso
               </DialogTitle>
             </DialogHeader>
 
-            <div className="mt-4 flex items-center gap-4">
-              <div className="h-14 w-14 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg border border-white/30">
-                <span className="text-white font-bold text-2xl">
+            <div className="mt-3 flex items-center gap-3">
+              <div className="h-11 w-11 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow border border-white/30 shrink-0">
+                <span className="text-white font-bold text-lg">
                   {user.name.charAt(0).toUpperCase()}
                 </span>
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-lg font-bold text-white truncate">{user.name}</h3>
-                <p className="text-white/80 text-sm truncate">{user.username || user.email || 'Sem identificador'}</p>
-                <div className="flex items-center gap-2 mt-1.5">
-                  <Badge className="bg-white/20 text-white border-white/30 text-xs backdrop-blur-sm">
+                <h3 className="text-base font-bold text-white truncate leading-tight">{user.name}</h3>
+                <p className="text-white/85 text-xs truncate">{user.username || user.email || 'Sem identificador'}</p>
+                <div className="flex items-center gap-1.5 mt-1">
+                  <Badge className="bg-white/20 text-white border-white/30 text-[11px] py-0 px-2 backdrop-blur-sm">
                     <RoleIcon className="h-3 w-3 mr-1" />
                     {roleInfo.label}
                   </Badge>
-                  <Badge className={`text-xs ${
+                  <Badge className={`text-[11px] py-0 px-2 ${
                     user.status === "active"
                       ? "bg-green-400/30 text-green-100 border-green-400/40"
                       : "bg-gray-400/30 text-gray-200 border-gray-400/40"
@@ -154,13 +154,13 @@ export function UserCredentialsModal({
           </div>
         </div>
 
-        {/* Content */}
-        <div className="px-6 pb-6 -mt-3 space-y-4">
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto px-5 py-3.5 space-y-2.5 bg-white">
           {/* Username / Login */}
-          <div className="bg-white rounded-xl border-2 border-slate-200 p-4 shadow-sm hover:border-slate-300 transition-colors">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                <div className="h-7 w-7 bg-blue-100 rounded-lg flex items-center justify-center">
+          <div className="bg-white rounded-xl border border-slate-200 p-3 shadow-sm hover:border-slate-300 transition-colors">
+            <div className="flex items-center justify-between mb-1.5">
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                <div className="h-6 w-6 bg-blue-100 rounded-md flex items-center justify-center">
                   <Mail className="h-3.5 w-3.5 text-blue-600" />
                 </div>
                 {user.username ? 'Username / Login' : 'Email / Login'}
@@ -169,39 +169,39 @@ export function UserCredentialsModal({
                 variant="ghost"
                 size="sm"
                 onClick={() => copyToClipboard(user.username || user.email || '', user.username ? "Username" : "Email")}
-                className="h-7 px-2.5 text-xs text-slate-500 hover:text-[#004B87] hover:bg-blue-50"
+                className="h-6 px-2 text-xs text-slate-500 hover:text-[#004B87] hover:bg-blue-50"
               >
                 <Copy className="h-3 w-3 mr-1" />
                 Copiar
               </Button>
             </div>
-            <div className="font-mono text-sm bg-slate-50 px-3 py-2.5 rounded-lg border border-slate-200 text-slate-800">
+            <div className="font-mono text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-slate-800">
               {user.username || user.email || 'N/A'}
             </div>
           </div>
 
           {/* Password — criptografada, não visualizável */}
-          <div className="bg-white rounded-xl border-2 border-slate-200 p-4 shadow-sm">
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-2">
-              <div className="h-7 w-7 bg-yellow-100 rounded-lg flex items-center justify-center">
+          <div className="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 mb-1.5">
+              <div className="h-6 w-6 bg-yellow-100 rounded-md flex items-center justify-center">
                 <Lock className="h-3.5 w-3.5 text-[#8A5E00]" />
               </div>
               Senha
             </div>
-            <div className="font-mono text-sm bg-slate-50 px-3 py-2.5 rounded-lg border border-slate-200 text-slate-400 tracking-widest select-none">
+            <div className="font-mono text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-slate-400 tracking-widest select-none">
               ••••••••••••
             </div>
           </div>
 
           {/* Security notice */}
-          <div className="bg-slate-50 rounded-xl border border-slate-200 p-4">
-            <div className="flex items-start gap-3">
-              <div className="h-8 w-8 bg-slate-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                <AlertTriangle className="h-4 w-4 text-slate-500" />
+          <div className="bg-slate-50 rounded-xl border border-slate-200 p-3">
+            <div className="flex items-start gap-2.5">
+              <div className="h-7 w-7 bg-slate-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                <AlertTriangle className="h-3.5 w-3.5 text-slate-500" />
               </div>
               <div>
-                <h4 className="font-semibold text-sm text-slate-700 mb-0.5">Segurança</h4>
-                <p className="text-xs text-slate-500 leading-relaxed">
+                <h4 className="font-semibold text-xs text-slate-700 mb-0.5">Segurança</h4>
+                <p className="text-[11px] text-slate-500 leading-snug">
                   As senhas são cifradas e não podem ser visualizadas.
                   {hasFirstAccess
                     ? " Ao resetar, a senha temporária será o username. No próximo acesso, o utilizador será obrigado a definir uma nova senha pessoal."
@@ -213,12 +213,12 @@ export function UserCredentialsModal({
 
           {/* Confirmation panel — shown when confirmReset is true */}
           {confirmReset && !resetDone && (
-            <div className="bg-red-50 rounded-xl border border-red-200 p-4">
-              <div className="flex items-start gap-3 mb-3">
-                <ShieldAlert className="h-5 w-5 text-red-500 flex-shrink-0 mt-0.5" />
+            <div className="bg-red-50 rounded-xl border border-red-200 p-3">
+              <div className="flex items-start gap-2.5 mb-2.5">
+                <ShieldAlert className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-semibold text-red-800 mb-0.5">Confirmar redefinição de senha</p>
-                  <p className="text-xs text-red-700 leading-relaxed">
+                  <p className="text-xs font-semibold text-red-800 mb-0.5">Confirmar redefinição de senha</p>
+                  <p className="text-[11px] text-red-700 leading-snug">
                     A senha de <strong>{user.name}</strong> será redefinida para o seu username
                     {" "}<span className="font-mono font-bold">({user.username || user.email})</span>.
                     {hasFirstAccess && " O utilizador será obrigado a definir uma nova senha no próximo acesso ao sistema."}
@@ -230,7 +230,7 @@ export function UserCredentialsModal({
                   variant="outline"
                   size="sm"
                   onClick={() => setConfirmReset(false)}
-                  className="flex-1 h-9 text-xs border-red-200 text-red-600 hover:bg-red-100"
+                  className="flex-1 h-8 text-xs border-red-200 text-red-600 hover:bg-red-100"
                   disabled={isResetting}
                 >
                   Cancelar
@@ -239,7 +239,7 @@ export function UserCredentialsModal({
                   size="sm"
                   onClick={handleResetPassword}
                   disabled={isResetting}
-                  className="flex-1 h-9 text-xs bg-red-600 hover:bg-red-700 text-white"
+                  className="flex-1 h-8 text-xs bg-red-600 hover:bg-red-700 text-white"
                 >
                   {isResetting ? (
                     <><RefreshCw className="h-3 w-3 mr-1.5 animate-spin" />A redefinir...</>
@@ -253,9 +253,9 @@ export function UserCredentialsModal({
 
           {/* Success state */}
           {resetDone && (
-            <div className="bg-green-50 rounded-xl border border-green-200 p-4 flex items-start gap-3">
-              <CheckCircle2 className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
-              <p className="text-sm text-green-800 leading-relaxed">
+            <div className="bg-green-50 rounded-xl border border-green-200 p-3 flex items-start gap-2.5">
+              <CheckCircle2 className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" />
+              <p className="text-xs text-green-800 leading-snug">
                 Senha redefinida com sucesso. No próximo acesso, <strong>{user.name}</strong>{" "}
                 {hasFirstAccess
                   ? "será solicitado a definir uma nova senha pessoal."
@@ -265,13 +265,13 @@ export function UserCredentialsModal({
           )}
 
           {/* Access info */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
-              <div className="flex items-center gap-1.5 mb-1.5">
-                <Calendar className="h-3.5 w-3.5 text-slate-400" />
-                <span className="text-[11px] text-slate-500 font-medium uppercase tracking-wide">Criado em</span>
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+              <div className="flex items-center gap-1.5 mb-0.5">
+                <Calendar className="h-3 w-3 text-slate-400" />
+                <span className="text-[10px] text-slate-500 font-medium uppercase tracking-wide">Criado em</span>
               </div>
-              <p className="text-sm font-bold text-slate-800">
+              <p className="text-xs font-bold text-slate-800">
                 {new Date(user.createdAt).toLocaleDateString("pt-PT", {
                   day: "2-digit",
                   month: "short",
@@ -279,12 +279,12 @@ export function UserCredentialsModal({
                 })}
               </p>
             </div>
-            <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
-              <div className="flex items-center gap-1.5 mb-1.5">
-                <Clock className="h-3.5 w-3.5 text-slate-400" />
-                <span className="text-[11px] text-slate-500 font-medium uppercase tracking-wide">Último acesso</span>
+            <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+              <div className="flex items-center gap-1.5 mb-0.5">
+                <Clock className="h-3 w-3 text-slate-400" />
+                <span className="text-[10px] text-slate-500 font-medium uppercase tracking-wide">Último acesso</span>
               </div>
-              <p className="text-sm font-bold text-slate-800">
+              <p className="text-xs font-bold text-slate-800">
                 {user.lastLogin
                   ? new Date(user.lastLogin).toLocaleDateString("pt-PT", {
                       day: "2-digit",
@@ -295,27 +295,27 @@ export function UserCredentialsModal({
               </p>
             </div>
           </div>
+        </div>
 
-          {/* Action buttons */}
-          <div className="flex gap-3 pt-1">
+        {/* Footer */}
+        <div className="px-5 py-3 border-t border-slate-100 bg-slate-50/70 flex gap-2.5 shrink-0">
+          <Button
+            variant="outline"
+            onClick={handleClose}
+            className="flex-1 h-9 border border-slate-200 hover:border-slate-300 font-medium text-xs"
+          >
+            Fechar
+          </Button>
+          {!resetDone && (
             <Button
-              variant="outline"
-              onClick={handleClose}
-              className="flex-1 h-11 border-2 border-slate-200 hover:border-slate-300 font-medium"
+              onClick={() => setConfirmReset(true)}
+              disabled={isResetting || confirmReset}
+              className="flex-1 h-9 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] font-semibold text-xs shadow-sm hover:shadow transition-all disabled:opacity-60"
             >
-              Fechar
+              <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
+              Resetar Senha
             </Button>
-            {!resetDone && (
-              <Button
-                onClick={() => setConfirmReset(true)}
-                disabled={isResetting || confirmReset}
-                className="flex-1 h-11 bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] font-medium shadow-md hover:shadow-lg transition-all disabled:opacity-60"
-              >
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Resetar Senha
-              </Button>
-            )}
-          </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>

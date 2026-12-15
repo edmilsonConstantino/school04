@@ -292,9 +292,7 @@ const validateForm = () => {
       };
 
       // Chamada à API usando studentService (já inclui token de autenticação)
-      console.log('📤 Enviando dados para API:', studentData);
       const result = await studentService.create(studentData as any);
-      console.log('📥 Resposta completa da API:', JSON.stringify(result, null, 2));
 
       // Verificar se a API retornou erro explícito
       if (result.success === false) {
@@ -312,13 +310,11 @@ const validateForm = () => {
       // Sucesso - result contém o estudante criado
       const studentId = Number(result.id);
       const returnedUsername = result.credentials?.username || result.username || 'STD---';
-      console.log('✅ Estudante criado com sucesso! ID:', studentId, 'Username:', returnedUsername);
       setSavedCredentials({
         username: returnedUsername,
         password: returnedUsername, // 1º acesso: senha = username
         studentId: studentId
       });
-      console.log('✅ Mostrando modal de sucesso...');
       setShowSuccess(true);
       onSuccess(studentId, { username: returnedUsername, password: returnedUsername });
 
