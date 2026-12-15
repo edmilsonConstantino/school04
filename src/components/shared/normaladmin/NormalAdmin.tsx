@@ -41,7 +41,6 @@ import { RegistrationList, Registration } from "../reusable/RegistrationList";
 import type { SystemUser } from "@/components/Users/UsersList";
 import { AdministrationHub } from "../../Admin/AdministrationHub";
 import userService from "@/services/userService";
-import { GradesList, Grade } from "../GradesList";
 import { LaunchGradesModal } from "../LaunchGradesModal";
 import { LevelTransitionPanel } from "../LevelTransitionPanel";
 import { AdminSidebar, AdminView } from "../AdminSidebar";
@@ -156,9 +155,8 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
   const [showChatModal, setShowChatModal] = useState(false);
   const [chatMessage, setChatMessage] = useState("");
 
-  // Estados para usuários e notas
+  // Estados para usuários
   const [systemUsers, setSystemUsers] = useState<SystemUser[]>([]);
-  const [gradesData, setGradesData] = useState<Grade[]>([]);
 
   // Verificar autenticação
   useEffect(() => {
@@ -789,7 +787,7 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
       classInfo: {
         id: classItem.id,
         name: (classItem as any).nome || classItem.name || 'Turma',
-        course: (classItem as any).disciplina || (classItem as any).subject || 'Curso'
+        course: (classItem as any).disciplina || (classItem as any).subject || (classItem as any).curso || 'Curso'
       }
     });
   };
@@ -1103,10 +1101,6 @@ export function NormalAdmin({ onLogout }: NormalAdminProps) {
                 onCreateUser={() => {}}
                 onUpdateUser={() => {}}
               />
-            </TabsContent>
-
-            <TabsContent value="grades" className="mt-0">
-              <GradesList grades={gradesData} />
             </TabsContent>
 
             <TabsContent value="transitions" className="mt-0">

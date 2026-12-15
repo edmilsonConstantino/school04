@@ -6,7 +6,6 @@ import {
   Settings,
   GraduationCap,
   Shield,
-  BarChart3,
   ChevronLeft,
   ChevronRight,
   Home,
@@ -32,7 +31,6 @@ export type AdminView =
   | "registrations"
   | "inscriptions"
   | "users"
-  | "grades"
   | "transitions"
   | "settings";
 
@@ -85,7 +83,6 @@ export const menuItems: MenuItem[] = [
   { id: "courses", label: "Cursos", icon: BookOpen },
   { id: "payments", label: "Pagamentos", icon: DollarSign },
   { id: "calendar", label: "Calendário Académico", icon: CalendarDays },
-  { id: "grades", label: "Notas", icon: BarChart3 },
   { id: "transitions", label: "Transições", icon: ArrowRightCircle },
   { id: "users", label: "Administração", icon: Shield },
   { id: "settings", label: "Definições", icon: Settings },

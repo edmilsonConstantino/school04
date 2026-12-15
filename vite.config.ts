@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "0.0.0.0",
     port: 3000,
+    allowedHosts: true,
     proxy: {
       // O front chama /api-login/... ; em produção a Vercel faz o mesmo rewrite.
       "/api-login": {

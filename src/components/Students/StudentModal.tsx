@@ -24,8 +24,12 @@ import {
   XCircle,
   TrendingUp,
   GraduationCap,
+  FileDown,
+  Loader2,
 } from "lucide-react";
 import { Student, Permission } from "../../types";
+import gradeService from "@/services/gradeService";
+import { toast } from "sonner";
 
 interface StudentModalProps {
   isOpen: boolean;
@@ -55,6 +59,7 @@ export function StudentModal({
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
+  const [exportingStudentId, setExportingStudentId] = useState<number | null>(null);
 
   const getGradeColor = (grade: number) => {
     if (grade >= 14) return "text-green-600";
@@ -106,6 +111,104 @@ export function StudentModal({
     link.href = URL.createObjectURL(blob);
     link.download = `estudantes_${className.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.csv`;
     link.click();
+  };
+
+  const handleExportStudentGrades = async (student: Student) => {
+    setExportingStudentId(student.id);
+    try {
+      const studentGrades = await gradeService.getByStudent(classId, student.id);
+      const escapeCsv = (val: unknown) => {
+        const s = val === null || val === undefined ? '' : String(val);
+        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+
+      const rows: Array<Array<unknown>> = [
+        ['Boletim Individual de Notas'],
+        ['Estudante', student.name || '-'],
+        ['Email', student.email || '-'],
+        ['Turma', className],
+        ['Média na Turma', student.grade ? student.grade.toFixed(1) : '-'],
+        ['Presença', student.attendance !== undefined ? `${student.attendance}%` : '-'],
+        [],
+        [
+          'Período',
+          'Participação',
+          'TPC',
+          'Provas',
+          'Projetos',
+          'Listening',
+          'Speaking',
+          'Reading',
+          'Writing',
+          'Grammar',
+          'Vocabulary',
+          'Pronunciation',
+          'Nota Final',
+          'Presença (%)',
+          'Status',
+          'Observações',
+        ],
+      ];
+
+      if (studentGrades.length > 0) {
+        for (const g of studentGrades) {
+          const periodLabel = Number(g.period_number) === 5 ? 'Avaliação Final' : `${g.period_number}ª Avaliação`;
+          rows.push([
+            periodLabel,
+            g.grade_participation ?? '-',
+            g.grade_homework ?? '-',
+            g.grade_tests ?? '-',
+            g.grade_projects ?? '-',
+            g.grade_listening ?? '-',
+            g.grade_speaking ?? '-',
+            g.grade_reading ?? '-',
+            g.grade_writing ?? '-',
+            g.grade_grammar ?? '-',
+            g.grade_vocabulary ?? '-',
+            g.grade_pronunciation ?? '-',
+            g.final_grade ?? '-',
+            g.attendance ?? '-',
+            gradeService.getStatusLabel(g.status),
+            g.notes || g.recommendations || '-',
+          ]);
+        }
+      } else {
+        rows.push([
+          'Resumo da Turma',
+          '-',
+          '-',
+          '-',
+          '-',
+          '-',
+          '-',
+          '-',
+          '-',
+          '-',
+          '-',
+          '-',
+          student.grade ? student.grade.toFixed(1) : '-',
+          student.attendance ?? '-',
+          student.grade >= 7 ? 'Aprovado' : student.grade >= 5 ? 'Recuperação' : 'Pendente',
+          'Sem avaliações lançadas por período',
+        ]);
+      }
+
+      const csvContent = '\uFEFF' + rows.map((r) => r.map(escapeCsv).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      const safeStudent = (student.name || 'estudante').replace(/\s+/g, '_');
+      const safeClass = className.replace(/\s+/g, '_');
+      link.download = `notas_${safeStudent}_${safeClass}_${new Date().toISOString().split('T')[0]}.csv`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+
+      toast.success(`Notas de ${student.name} exportadas!`);
+    } catch {
+      toast.error('Erro ao exportar notas do estudante');
+    } finally {
+      setExportingStudentId(null);
+    }
   };
 
   return (
@@ -312,6 +415,20 @@ export function StudentModal({
 
                       {/* Actions */}
                       <div className="flex gap-1.5 ml-2">
+                        <button
+                          type="button"
+                          onClick={() => handleExportStudentGrades(student)}
+                          disabled={exportingStudentId === student.id}
+                          title={`Exportar notas de ${student.name}`}
+                          className="h-8 px-2.5 rounded-lg bg-amber-50 text-[#8A5E00] hover:bg-amber-100 border border-amber-200 transition-all text-xs font-medium flex items-center gap-1 disabled:opacity-50"
+                        >
+                          {exportingStudentId === student.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <FileDown className="h-3.5 w-3.5" />
+                          )}
+                          <span className="hidden lg:inline">Notas</span>
+                        </button>
                         {currentUserRole === 'teacher' && onChatWithStudent && (
                           <button
                             onClick={() => onChatWithStudent(student)}

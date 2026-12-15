@@ -1,5 +1,5 @@
 // src/components/shared/LaunchGradesModal.tsx
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -18,17 +18,23 @@ import {
   Edit3,
   BookOpen,
   GraduationCap,
-  TrendingUp
+  TrendingUp,
+  Loader2,
+  FileDown,
 } from "lucide-react";
+import classService from "@/services/classService";
+import gradeService, { StudentGrade as ApiStudentGrade } from "@/services/gradeService";
 
-interface StudentGrade {
+interface StudentGradeRow {
   id: number;
   name: string;
+  email: string;
   evaluation1: string;
   evaluation2: string;
   evaluation3: string;
   evaluation4: string;
   finalResult: string;
+  attendance: number;
 }
 
 interface LaunchGradesModalProps {
@@ -42,120 +48,389 @@ interface LaunchGradesModalProps {
   readOnly?: boolean;
 }
 
-const MOCK_STUDENTS: StudentGrade[] = [
-  { id: 1, name: "João Silva", evaluation1: "18", evaluation2: "17", evaluation3: "19", evaluation4: "18", finalResult: "18" },
-  { id: 2, name: "Maria Santos", evaluation1: "16", evaluation2: "15", evaluation3: "17", evaluation4: "16", finalResult: "16" },
-  { id: 3, name: "Pedro Costa", evaluation1: "14", evaluation2: "13", evaluation3: "15", evaluation4: "14", finalResult: "14" },
-  { id: 4, name: "Ana Lopes", evaluation1: "19", evaluation2: "18", evaluation3: "20", evaluation4: "19", finalResult: "19" },
-  { id: 5, name: "Carlos Mendes", evaluation1: "12", evaluation2: "11", evaluation3: "13", evaluation4: "12", finalResult: "12" },
-  { id: 6, name: "Sofia Rodrigues", evaluation1: "17", evaluation2: "16", evaluation3: "18", evaluation4: "17", finalResult: "17" },
-  { id: 7, name: "Bruno Alves", evaluation1: "15", evaluation2: "14", evaluation3: "16", evaluation4: "15", finalResult: "15" },
-  { id: 8, name: "Inês Ferreira", evaluation1: "20", evaluation2: "19", evaluation3: "20", evaluation4: "20", finalResult: "20" },
-];
+const escapeCsv = (value: unknown): string => {
+  const s = value === null || value === undefined ? "" : String(value);
+  if (/[",\n]/.test(s)) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+};
+
+const downloadCsv = (filename: string, rows: Array<Array<unknown>>) => {
+  const csvContent = "\uFEFF" + rows.map((row) => row.map(escapeCsv).join(",")).join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(link.href);
+};
 
 export function LaunchGradesModal({
   isOpen,
   onClose,
   classInfo,
-  readOnly = false
+  readOnly = false,
 }: LaunchGradesModalProps) {
-  const [students, setStudents] = useState<StudentGrade[]>(MOCK_STUDENTS);
+  const [students, setStudents] = useState<StudentGradeRow[]>([]);
+  const [initialStudents, setInitialStudents] = useState<StudentGradeRow[]>([]);
+  const [rawGrades, setRawGrades] = useState<ApiStudentGrade[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
-  const filteredStudents = students.filter(s =>
-    s.name.toLowerCase().includes(searchTerm.toLowerCase())
+  const loadClassGrades = useCallback(async () => {
+    if (!classInfo?.id) return;
+    setIsLoading(true);
+    try {
+      const [classStudents, apiGrades] = await Promise.all([
+        classService.getClassStudents(classInfo.id),
+        gradeService.getByClass(classInfo.id),
+      ]);
+
+      setRawGrades(apiGrades);
+
+      const byStudent = new Map<number, ApiStudentGrade[]>();
+      for (const g of apiGrades) {
+        const list = byStudent.get(g.student_id) || [];
+        list.push(g);
+        byStudent.set(g.student_id, list);
+      }
+
+      const studentMap = new Map<number, { id: number; name: string; email: string; attendance: number }>();
+      for (const s of classStudents) {
+        const id = Number(s.id);
+        if (!id) continue;
+        studentMap.set(id, {
+          id,
+          name: String(s.nome || s.name || `Estudante #${id}`),
+          email: String(s.email || ""),
+          attendance: Number(s.frequencia || 0),
+        });
+      }
+
+      // Include any student that has grades in this class even if inactive/transferred
+      for (const g of apiGrades) {
+        if (!studentMap.has(g.student_id)) {
+          studentMap.set(g.student_id, {
+            id: g.student_id,
+            name: g.student_name || `Estudante #${g.student_id}`,
+            email: g.student_email || "",
+            attendance: Number(g.attendance || 0),
+          });
+        }
+      }
+
+      const rows: StudentGradeRow[] = Array.from(studentMap.values()).map((st) => {
+        const stGrades = byStudent.get(st.id) || [];
+        const getPeriodVal = (period: number) => {
+          const found = stGrades.find((g) => Number(g.period_number) === period);
+          return found?.final_grade !== null && found?.final_grade !== undefined
+            ? Number(found.final_grade).toFixed(1)
+            : "";
+        };
+
+        const p5 = getPeriodVal(5);
+        const filled = [1, 2, 3, 4]
+          .map((p) => getPeriodVal(p))
+          .filter((v) => v !== "")
+          .map(Number);
+        const computedAvg =
+          filled.length > 0
+            ? (filled.reduce((a, b) => a + b, 0) / filled.length).toFixed(1)
+            : "";
+
+        return {
+          id: st.id,
+          name: st.name,
+          email: st.email,
+          evaluation1: getPeriodVal(1),
+          evaluation2: getPeriodVal(2),
+          evaluation3: getPeriodVal(3),
+          evaluation4: getPeriodVal(4),
+          finalResult: p5 || computedAvg,
+          attendance: st.attendance,
+        };
+      });
+
+      setStudents(rows);
+      setInitialStudents(rows);
+      setHasUnsavedChanges(false);
+    } catch {
+      toast.error("Erro ao carregar notas da turma");
+      setStudents([]);
+      setInitialStudents([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [classInfo?.id]);
+
+  useEffect(() => {
+    if (isOpen && classInfo?.id) {
+      setIsEditMode(false);
+      setSearchTerm("");
+      void loadClassGrades();
+    }
+  }, [isOpen, classInfo?.id, loadClassGrades]);
+
+  const filteredStudents = students.filter(
+    (s) =>
+      s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      s.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleGradeChange = (studentId: number, field: keyof StudentGrade, value: string) => {
-    if (value !== "" && (!/^\d*\.?\d{0,1}$/.test(value) || Number(value) > 20)) {
+  const handleGradeChange = (studentId: number, field: keyof StudentGradeRow, value: string) => {
+    if (value !== "" && (!/^\d*\.?\d{0,1}$/.test(value) || Number(value) > 10)) {
       return;
     }
-    setStudents(prev => prev.map(s =>
-      s.id === studentId ? { ...s, [field]: value } : s
-    ));
+    setStudents((prev) =>
+      prev.map((s) => (s.id === studentId ? { ...s, [field]: value } : s))
+    );
     setHasUnsavedChanges(true);
   };
 
-  const calculateAverage = (student: StudentGrade): number => {
+  const calculateAverage = (student: StudentGradeRow): number | null => {
     const grades = [
-      Number(student.evaluation1) || 0,
-      Number(student.evaluation2) || 0,
-      Number(student.evaluation3) || 0,
-      Number(student.evaluation4) || 0
-    ];
+      student.evaluation1,
+      student.evaluation2,
+      student.evaluation3,
+      student.evaluation4,
+    ]
+      .filter((v) => v !== "")
+      .map(Number)
+      .filter((n) => Number.isFinite(n));
+
+    if (grades.length === 0) return null;
     return Math.round((grades.reduce((a, b) => a + b, 0) / grades.length) * 10) / 10;
   };
 
-  const handleSaveGrades = () => {
-    toast.success("Notas salvas com sucesso!", {
-      description: "As notas foram registradas no sistema."
-    });
-    setHasUnsavedChanges(false);
-    setIsEditMode(false);
+  const getEffectiveFinal = (student: StudentGradeRow): number | null => {
+    if (student.finalResult !== "" && Number.isFinite(Number(student.finalResult))) {
+      return Number(student.finalResult);
+    }
+    return calculateAverage(student);
+  };
+
+  const handleSaveGrades = async () => {
+    if (!classInfo?.id) return;
+    setIsSaving(true);
+    try {
+      const periodFields: Array<{ field: keyof StudentGradeRow; period: number }> = [
+        { field: "evaluation1", period: 1 },
+        { field: "evaluation2", period: 2 },
+        { field: "evaluation3", period: 3 },
+        { field: "evaluation4", period: 4 },
+        { field: "finalResult", period: 5 },
+      ];
+
+      const savePromises: Promise<unknown>[] = [];
+
+      for (const student of students) {
+        const original = initialStudents.find((s) => s.id === student.id);
+        for (const { field, period } of periodFields) {
+          const val = String(student[field] || "").trim();
+          const prevVal = String(original?.[field] || "").trim();
+          if (val !== prevVal && val !== "") {
+            const numVal = Number(val);
+            savePromises.push(
+              gradeService.save({
+                class_id: classInfo.id,
+                student_id: student.id,
+                period_number: period,
+                grade_tests: numVal,
+                grade_participation: numVal,
+                grade_homework: numVal,
+                grade_projects: numVal,
+              })
+            );
+          }
+        }
+      }
+
+      if (savePromises.length > 0) {
+        await Promise.all(savePromises);
+      }
+
+      toast.success("Notas salvas com sucesso!", {
+        description: "As notas foram registradas nesta turma.",
+      });
+      setHasUnsavedChanges(false);
+      setIsEditMode(false);
+      await loadClassGrades();
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : "Erro ao salvar notas";
+      toast.error(msg);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleCancelEditing = () => {
-    if (hasUnsavedChanges) {
-      const confirmCancel = window.confirm("Tem alterações não salvas. Deseja cancelar?");
-      if (!confirmCancel) return;
-    }
-    setStudents(MOCK_STUDENTS);
+    setStudents(initialStudents);
     setIsEditMode(false);
     setHasUnsavedChanges(false);
   };
 
-  const handleExportGrades = () => {
-    const csvContent = [
-      ["Nome", "1ª Avaliação", "2ª Avaliação", "3ª Avaliação", "4ª Avaliação", "Média", "Resultado Final", "Status"],
-      ...students.map(s => {
-        const avg = calculateAverage(s);
-        const finalGrade = Number(s.finalResult) || avg;
-        const status = finalGrade >= 10 ? "Aprovado" : "Reprovado";
-        return [s.name, s.evaluation1 || "0", s.evaluation2 || "0", s.evaluation3 || "0", s.evaluation4 || "0", avg.toFixed(1), s.finalResult || avg.toFixed(1), status];
-      })
-    ].map(row => row.join(",")).join("\n");
+  const handleExportClassGrades = () => {
+    if (students.length === 0) {
+      toast.error("Não há estudantes nesta turma para exportar");
+      return;
+    }
 
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `notas_${classInfo.name.replace(/\s+/g, "_")}_${new Date().toISOString().split("T")[0]}.csv`;
-    link.click();
-    toast.success("Pautas exportadas com sucesso!");
+    const rows: Array<Array<unknown>> = [
+      ["Turma", "Curso", "Estudante", "Email", "1ª Aval", "2ª Aval", "3ª Aval", "4ª Aval", "Média", "Nota Final", "Presença (%)", "Status"],
+      ...students.map((s) => {
+        const avg = calculateAverage(s);
+        const finalVal = getEffectiveFinal(s);
+        const status = getGradeStatus(finalVal).label;
+        return [
+          classInfo.name,
+          classInfo.course,
+          s.name,
+          s.email || "-",
+          s.evaluation1 || "-",
+          s.evaluation2 || "-",
+          s.evaluation3 || "-",
+          s.evaluation4 || "-",
+          avg !== null ? avg.toFixed(1) : "-",
+          finalVal !== null ? finalVal.toFixed(1) : "-",
+          s.attendance ? `${s.attendance}%` : "-",
+          status,
+        ];
+      }),
+    ];
+
+    const safeClass = classInfo.name.replace(/\s+/g, "_");
+    downloadCsv(`pauta_turma_${safeClass}_${new Date().toISOString().split("T")[0]}.csv`, rows);
+    toast.success("Pauta da turma exportada com sucesso!");
+  };
+
+  const handleExportStudentGrades = (student: StudentGradeRow) => {
+    const studentDetails = rawGrades
+      .filter((g) => g.student_id === student.id)
+      .sort((a, b) => Number(a.period_number) - Number(b.period_number));
+
+    const avg = calculateAverage(student);
+    const finalVal = getEffectiveFinal(student);
+    const statusLabel = getGradeStatus(finalVal).label;
+
+    const rows: Array<Array<unknown>> = [
+      ["Boletim Individual de Notas"],
+      ["Estudante", student.name],
+      ["Email", student.email || "-"],
+      ["Turma", classInfo.name],
+      ["Curso", classInfo.course],
+      ["Média Geral", finalVal !== null ? finalVal.toFixed(1) : avg !== null ? avg.toFixed(1) : "-"],
+      ["Situação", statusLabel],
+      [],
+      [
+        "Período",
+        "Participação",
+        "TPC",
+        "Provas",
+        "Projetos",
+        "Listening",
+        "Speaking",
+        "Reading",
+        "Writing",
+        "Grammar",
+        "Vocabulary",
+        "Pronunciation",
+        "Nota Final",
+        "Presença (%)",
+        "Status",
+        "Observações",
+      ],
+    ];
+
+    if (studentDetails.length > 0) {
+      for (const g of studentDetails) {
+        const periodLabel = Number(g.period_number) === 5 ? "Avaliação Final" : `${g.period_number}ª Avaliação`;
+        rows.push([
+          periodLabel,
+          g.grade_participation ?? "-",
+          g.grade_homework ?? "-",
+          g.grade_tests ?? "-",
+          g.grade_projects ?? "-",
+          g.grade_listening ?? "-",
+          g.grade_speaking ?? "-",
+          g.grade_reading ?? "-",
+          g.grade_writing ?? "-",
+          g.grade_grammar ?? "-",
+          g.grade_vocabulary ?? "-",
+          g.grade_pronunciation ?? "-",
+          g.final_grade ?? "-",
+          g.attendance ?? "-",
+          gradeService.getStatusLabel(g.status),
+          g.notes || g.recommendations || "-",
+        ]);
+      }
+    } else {
+      rows.push([
+        "Resumo da Turma",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        finalVal !== null ? finalVal.toFixed(1) : "-",
+        student.attendance || "-",
+        statusLabel,
+        "Sem avaliações detalhadas por período",
+      ]);
+    }
+
+    const safeStudent = student.name.replace(/\s+/g, "_");
+    const safeClass = classInfo.name.replace(/\s+/g, "_");
+    downloadCsv(`notas_${safeStudent}_${safeClass}_${new Date().toISOString().split("T")[0]}.csv`, rows);
+    toast.success(`Notas de ${student.name} exportadas!`);
   };
 
   const handleClose = () => {
-    if (hasUnsavedChanges) {
-      const confirmClose = window.confirm("Tem alterações não salvas. Deseja sair?");
-      if (!confirmClose) return;
-    }
     setHasUnsavedChanges(false);
+    setIsEditMode(false);
     onClose();
   };
 
-  const getGradeColor = (grade: string): string => {
+  const getGradeColor = (grade: string | number | null): string => {
+    if (grade === "" || grade === null || grade === undefined) return "text-slate-400";
     const num = Number(grade);
-    if (num >= 18) return "text-purple-600";
-    if (num >= 14) return "text-green-600";
-    if (num >= 10) return "text-blue-600";
+    if (!Number.isFinite(num)) return "text-slate-400";
+    if (num >= 9) return "text-purple-600";
+    if (num >= 7) return "text-green-600";
+    if (num >= 5) return "text-amber-600";
     return "text-red-600";
   };
 
-  const getGradeStatus = (grade: string): { label: string; class: string } => {
+  const getGradeStatus = (grade: string | number | null): { label: string; class: string } => {
+    if (grade === "" || grade === null || grade === undefined) {
+      return { label: "Pendente", class: "bg-slate-100 text-slate-600 border-slate-200" };
+    }
     const num = Number(grade);
-    if (num >= 18) return { label: "Excelente", class: "bg-purple-50 text-purple-700 border-purple-200" };
-    if (num >= 14) return { label: "Bom", class: "bg-green-50 text-green-700 border-green-200" };
-    if (num >= 10) return { label: "Aprovado", class: "bg-blue-50 text-blue-700 border-blue-200" };
+    if (!Number.isFinite(num)) {
+      return { label: "Pendente", class: "bg-slate-100 text-slate-600 border-slate-200" };
+    }
+    if (num >= 9) return { label: "Excelente", class: "bg-purple-50 text-purple-700 border-purple-200" };
+    if (num >= 7) return { label: "Aprovado", class: "bg-green-50 text-green-700 border-green-200" };
+    if (num >= 5) return { label: "Recuperação", class: "bg-amber-50 text-amber-700 border-amber-200" };
     return { label: "Reprovado", class: "bg-red-50 text-red-700 border-red-200" };
   };
 
+  const finals = students.map(getEffectiveFinal).filter((n): n is number => n !== null);
   const stats = {
     total: students.length,
-    approved: students.filter(s => Number(s.finalResult || calculateAverage(s)) >= 10).length,
-    failed: students.filter(s => Number(s.finalResult || calculateAverage(s)) < 10).length,
-    excellent: students.filter(s => Number(s.finalResult || calculateAverage(s)) >= 18).length,
-    averageGrade: (students.reduce((sum, s) => sum + Number(s.finalResult || calculateAverage(s)), 0) / students.length).toFixed(1)
+    approved: finals.filter((n) => n >= 7).length,
+    failed: finals.filter((n) => n < 5).length,
+    excellent: finals.filter((n) => n >= 9).length,
+    averageGrade: finals.length > 0 ? (finals.reduce((sum, n) => sum + n, 0) / finals.length).toFixed(1) : "0.0",
   };
 
   return (
@@ -174,7 +449,7 @@ export function LaunchGradesModal({
               <div>
                 <DialogHeader className="p-0">
                   <DialogTitle className="text-base font-bold text-white">
-                    {readOnly ? 'Consulta de Notas' : 'Lançamento de Notas'}
+                    {readOnly ? "Consulta e Exportação de Notas" : "Notas da Turma"}
                   </DialogTitle>
                 </DialogHeader>
                 <div className="flex items-center gap-2 text-blue-200 text-xs mt-0.5">
@@ -188,23 +463,23 @@ export function LaunchGradesModal({
 
             {/* Inline Stats */}
             <div className="flex items-center gap-4 mr-8">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5" title="Total de estudantes">
                 <Users className="h-3.5 w-3.5 text-blue-200" />
                 <span className="text-white font-bold text-sm">{stats.total}</span>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5" title="Aprovados (≥ 7.0)">
                 <CheckCircle className="h-3.5 w-3.5 text-green-300" />
                 <span className="text-white font-bold text-sm">{stats.approved}</span>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5" title="Reprovados (< 5.0)">
                 <XCircle className="h-3.5 w-3.5 text-red-300" />
                 <span className="text-white font-bold text-sm">{stats.failed}</span>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5" title="Excelentes (≥ 9.0)">
                 <Star className="h-3.5 w-3.5 text-yellow-300" />
                 <span className="text-white font-bold text-sm">{stats.excellent}</span>
               </div>
-              <div className="flex items-center gap-1.5 bg-white/10 rounded-lg px-2 py-1">
+              <div className="flex items-center gap-1.5 bg-white/10 rounded-lg px-2 py-1" title="Média da turma (0–10)">
                 <TrendingUp className="h-3.5 w-3.5 text-yellow-300" />
                 <span className="text-white font-bold text-sm">{stats.averageGrade}</span>
               </div>
@@ -217,7 +492,7 @@ export function LaunchGradesModal({
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <Input
-              placeholder="Buscar estudante..."
+              placeholder="Buscar estudante por nome ou email..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-9 h-9 border-slate-200 text-sm"
@@ -227,13 +502,13 @@ export function LaunchGradesModal({
           {isEditMode && (
             <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-yellow-50 rounded-lg border border-yellow-200">
               <Edit3 className="h-3 w-3 text-yellow-500" />
-              <span className="text-[11px] font-semibold text-yellow-600">Editando</span>
+              <span className="text-[11px] font-semibold text-yellow-600">Editando (0–10)</span>
             </div>
           )}
 
           {!isEditMode ? (
             <>
-              {!readOnly && (
+              {!readOnly && students.length > 0 && (
                 <Button
                   onClick={() => setIsEditMode(true)}
                   className="bg-[#FDA803] hover:bg-[#E89A00] text-[#0B2B60] h-9 px-4 text-sm"
@@ -243,12 +518,13 @@ export function LaunchGradesModal({
                 </Button>
               )}
               <Button
-                onClick={handleExportGrades}
+                onClick={handleExportClassGrades}
                 variant="outline"
-                className="h-9 px-3 border-slate-200 text-slate-600 text-sm"
+                className="h-9 px-3 border-slate-200 text-slate-700 text-sm"
+                title="Exportar pauta completa da turma"
               >
-                <Download className="h-3.5 w-3.5 mr-1" />
-                CSV
+                <Download className="h-3.5 w-3.5 mr-1.5" />
+                Exportar Turma (CSV)
               </Button>
             </>
           ) : (
@@ -256,6 +532,7 @@ export function LaunchGradesModal({
               <Button
                 onClick={handleCancelEditing}
                 variant="outline"
+                disabled={isSaving}
                 className="h-9 px-4 border-slate-200 text-slate-600 text-sm"
               >
                 <X className="h-3.5 w-3.5 mr-1.5" />
@@ -263,28 +540,44 @@ export function LaunchGradesModal({
               </Button>
               <Button
                 onClick={handleSaveGrades}
-                disabled={!hasUnsavedChanges}
+                disabled={!hasUnsavedChanges || isSaving}
                 className="bg-emerald-600 hover:bg-emerald-700 text-white h-9 px-4 text-sm disabled:opacity-50"
               >
-                <Save className="h-3.5 w-3.5 mr-1.5" />
-                Salvar
+                {isSaving ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+                    Salvando...
+                  </>
+                ) : (
+                  <>
+                    <Save className="h-3.5 w-3.5 mr-1.5" />
+                    Salvar
+                  </>
+                )}
               </Button>
             </>
           )}
         </div>
 
-        {/* Grades Table - Maximum visibility */}
+        {/* Grades Table */}
         <div className="flex-1 overflow-auto">
-          {filteredStudents.length === 0 ? (
+          {isLoading ? (
+            <div className="text-center py-16">
+              <Loader2 className="h-8 w-8 animate-spin text-[#004B87] mx-auto mb-3" />
+              <p className="text-slate-500 text-sm font-medium">Carregando notas da turma...</p>
+            </div>
+          ) : filteredStudents.length === 0 ? (
             <div className="text-center py-16">
               <Users className="h-10 w-10 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-500 font-medium">Nenhum estudante encontrado</p>
+              <p className="text-slate-500 font-medium">
+                {searchTerm ? "Nenhum estudante encontrado para esta busca" : "Nenhum estudante inscrito nesta turma"}
+              </p>
             </div>
           ) : (
             <table className="w-full">
               <thead className="sticky top-0 z-10">
                 <tr className="bg-slate-50 border-b-2 border-slate-200">
-                  <th className="text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider px-5 py-3 w-[220px]">
+                  <th className="text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider px-5 py-3 w-[230px]">
                     Estudante
                   </th>
                   <th className="text-center text-[11px] font-bold text-slate-500 uppercase tracking-wider px-3 py-3">
@@ -305,15 +598,18 @@ export function LaunchGradesModal({
                   <th className="text-center text-[11px] font-bold text-slate-500 uppercase tracking-wider px-3 py-3">
                     Final
                   </th>
-                  <th className="text-center text-[11px] font-bold text-slate-500 uppercase tracking-wider px-5 py-3">
+                  <th className="text-center text-[11px] font-bold text-slate-500 uppercase tracking-wider px-3 py-3">
                     Status
+                  </th>
+                  <th className="text-right text-[11px] font-bold text-slate-500 uppercase tracking-wider px-5 py-3">
+                    Exportar
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {filteredStudents.map((student, index) => {
                   const average = calculateAverage(student);
-                  const finalGrade = student.finalResult || average.toString();
+                  const finalGrade = getEffectiveFinal(student);
                   const status = getGradeStatus(finalGrade);
 
                   return (
@@ -328,12 +624,14 @@ export function LaunchGradesModal({
                         <div className="flex items-center gap-3">
                           <div className="h-10 w-10 bg-gradient-to-br from-[#004B87] to-[#0066B3] rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
                             <span className="text-white font-bold text-sm">
-                              {student.name.charAt(0)}
+                              {student.name.charAt(0).toUpperCase()}
                             </span>
                           </div>
-                          <div>
-                            <p className="font-semibold text-sm text-slate-800">{student.name}</p>
-                            <p className="text-[11px] text-slate-400">Nº {student.id}</p>
+                          <div className="min-w-0">
+                            <p className="font-semibold text-sm text-slate-800 truncate">{student.name}</p>
+                            <p className="text-[11px] text-slate-400 truncate">
+                              {student.email || `Nº ${student.id}`}
+                            </p>
                           </div>
                         </div>
                       </td>
@@ -360,8 +658,8 @@ export function LaunchGradesModal({
 
                       {/* Average */}
                       <td className="px-3 py-3 text-center">
-                        <span className={`inline-block text-base font-bold px-3 py-1 rounded-lg bg-slate-100 ${getGradeColor(average.toString())}`}>
-                          {average.toFixed(1)}
+                        <span className={`inline-block text-base font-bold px-3 py-1 rounded-lg bg-slate-100 ${getGradeColor(average)}`}>
+                          {average !== null ? average.toFixed(1) : "—"}
                         </span>
                       </td>
 
@@ -377,17 +675,32 @@ export function LaunchGradesModal({
                             className={`text-center h-10 w-16 mx-auto text-base font-bold border-2 rounded-lg focus:border-[#FDA803] focus:ring-1 focus:ring-[#FDA803]/20 ${getGradeColor(student.finalResult)} [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`}
                           />
                         ) : (
-                          <span className={`text-lg font-bold ${getGradeColor(student.finalResult)}`}>
-                            {student.finalResult || "—"}
+                          <span className={`text-lg font-bold ${getGradeColor(finalGrade)}`}>
+                            {finalGrade !== null ? finalGrade.toFixed(1) : "—"}
                           </span>
                         )}
                       </td>
 
                       {/* Status */}
-                      <td className="px-5 py-3 text-center">
+                      <td className="px-3 py-3 text-center">
                         <Badge className={`${status.class} border text-[11px] px-2.5 py-0.5 font-semibold`}>
                           {status.label}
                         </Badge>
+                      </td>
+
+                      {/* Per-student Export */}
+                      <td className="px-5 py-3 text-right">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleExportStudentGrades(student)}
+                          className="h-8 px-2.5 text-xs border-slate-200 text-[#004B87] hover:bg-blue-50 hover:border-[#004B87]"
+                          title={`Exportar boletim de ${student.name}`}
+                        >
+                          <FileDown className="h-3.5 w-3.5 mr-1" />
+                          Notas
+                        </Button>
                       </td>
                     </tr>
                   );

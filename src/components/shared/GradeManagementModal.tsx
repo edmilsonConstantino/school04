@@ -308,7 +308,112 @@ export function GradeManagementModal({
     } finally {
       setIsFinalizing(false);
     }
-  }, [classData]);
+  }, [classData?.id]);
+
+  const downloadCsv = (filename: string, rows: Array<Array<unknown>>) => {
+    const escapeCsv = (val: unknown) => {
+      const s = val === null || val === undefined ? '' : String(val);
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const csv = '\uFEFF' + rows.map((r) => r.map(escapeCsv).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+
+  const handleExportClassGrades = () => {
+    if (!grades.length) {
+      toast.error('Sem notas para exportar neste período');
+      return;
+    }
+    const periodLabel = periods.find((p) => p.value === selectedPeriod)?.label || `Período ${selectedPeriod}`;
+    const rows: Array<Array<unknown>> = [
+      ['Turma', 'Período', 'Estudante', 'Participação', 'TPC', 'Provas', 'Projetos', 'Listening', 'Speaking', 'Reading', 'Writing', 'Grammar', 'Vocabulary', 'Nota Final', 'Status'],
+      ...grades.map((g) => [
+        classData.name,
+        periodLabel,
+        g.studentName,
+        g.participation,
+        g.homework,
+        g.tests,
+        g.projects,
+        g.listening,
+        g.speaking,
+        g.reading,
+        g.writing,
+        g.grammar,
+        g.vocabulary,
+        g.finalGrade.toFixed(1),
+        getGradeStatus(g.finalGrade).label,
+      ]),
+    ];
+    const safeClass = (classData.name || 'turma').replace(/\s+/g, '_');
+    downloadCsv(`notas_${safeClass}_p${selectedPeriod}_${new Date().toISOString().split('T')[0]}.csv`, rows);
+    toast.success('Notas da turma exportadas!');
+  };
+
+  const handleExportStudentReport = async (studentId: number, studentName: string) => {
+    if (!classData?.id) return;
+    try {
+      const allPeriods = await gradeService.getByStudent(classData.id, studentId);
+      const rows: Array<Array<unknown>> = [
+        ['Boletim Individual de Notas'],
+        ['Estudante', studentName],
+        ['Turma', classData.name],
+        [],
+        ['Período', 'Participação', 'TPC', 'Provas', 'Projetos', 'Listening', 'Speaking', 'Reading', 'Writing', 'Grammar', 'Vocabulary', 'Nota Final', 'Status', 'Recomendações'],
+      ];
+      if (allPeriods.length > 0) {
+        for (const g of allPeriods) {
+          rows.push([
+            Number(g.period_number) === 5 ? 'Avaliação Final' : `${g.period_number}ª Avaliação`,
+            g.grade_participation ?? '-',
+            g.grade_homework ?? '-',
+            g.grade_tests ?? '-',
+            g.grade_projects ?? '-',
+            g.grade_listening ?? '-',
+            g.grade_speaking ?? '-',
+            g.grade_reading ?? '-',
+            g.grade_writing ?? '-',
+            g.grade_grammar ?? '-',
+            g.grade_vocabulary ?? '-',
+            g.final_grade ?? '-',
+            gradeService.getStatusLabel(g.status),
+            g.recommendations || '-',
+          ]);
+        }
+      } else {
+        const current = grades.find((g) => g.studentId === studentId);
+        if (current) {
+          rows.push([
+            `${selectedPeriod}ª Avaliação`,
+            current.participation,
+            current.homework,
+            current.tests,
+            current.projects,
+            current.listening,
+            current.speaking,
+            current.reading,
+            current.writing,
+            current.grammar,
+            current.vocabulary,
+            current.finalGrade.toFixed(1),
+            getGradeStatus(current.finalGrade).label,
+            current.recommendations || '-',
+          ]);
+        }
+      }
+      const safeStudent = studentName.replace(/\s+/g, '_');
+      const safeClass = (classData.name || 'turma').replace(/\s+/g, '_');
+      downloadCsv(`boletim_${safeStudent}_${safeClass}_${new Date().toISOString().split('T')[0]}.csv`, rows);
+      toast.success(`Boletim de ${studentName} exportado!`);
+    } catch {
+      toast.error('Erro ao exportar boletim do estudante');
+    }
+  };
 
   const handleClose = () => {
     setGrades([]);
@@ -841,17 +946,32 @@ export function GradeManagementModal({
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-2">
-                      <Button variant="outline" className="w-full justify-start" size="sm">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="w-full justify-start"
+                        size="sm"
+                        onClick={handleExportClassGrades}
+                      >
                         <FileText className="h-4 w-4 mr-2" />
-                        Exportar Notas
+                        Exportar Notas da Turma
                       </Button>
-                      <Button variant="outline" className="w-full justify-start" size="sm">
-                        <TrendingUp className="h-4 w-4 mr-2" />
-                        Relatório Detalhado
-                      </Button>
-                      <Button variant="outline" className="w-full justify-start" size="sm">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="w-full justify-start"
+                        size="sm"
+                        onClick={() => {
+                          const target = grades.find((g) => g.studentId === selectedStudent) || grades[0];
+                          if (!target) {
+                            toast.error('Nenhum estudante disponível');
+                            return;
+                          }
+                          void handleExportStudentReport(target.studentId, target.studentName);
+                        }}
+                      >
                         <Star className="h-4 w-4 mr-2" />
-                        Gerar Boletim
+                        Exportar Boletim Individual
                       </Button>
                     </div>
                   </CardContent>

@@ -45,7 +45,6 @@ import { RegistrationList, Registration } from "./shared/reusable/RegistrationLi
 import type { SystemUser } from "@/components/Users/UsersList";
 import { AdministrationHub } from "./Admin/AdministrationHub";
 import userService from "@/services/userService";
-import { GradesList, Grade } from "./shared/GradesList";
 import { LaunchGradesModal } from "./shared/LaunchGradesModal";
 import { LevelTransitionPanel } from "./shared/LevelTransitionPanel";
 import { StudentPaymentDetailsModal } from "./Payments/StudentPaymentDetailsModal";
@@ -170,9 +169,8 @@ const [isLoadingRegistrations, setIsLoadingRegistrations] = useState(false);
   const [paymentSearch, setPaymentSearch] = useState('');
   const [paymentFilter, setPaymentFilter] = useState('all');
 
-  // Estados para usuários e notas
+  // Estados para usuários
   const [systemUsers, setSystemUsers] = useState<SystemUser[]>([]);
-  const [gradesData, setGradesData] = useState<Grade[]>([]);
   const [createdCredentials, setCreatedCredentials] = useState<{
     isOpen: boolean;
     username: string;
@@ -686,7 +684,7 @@ const handleDeleteRegistration = async (registrationId: number) => {
       classInfo: {
         id: classItem.id,
         name: classItem.nome || classItem.name || 'Turma',
-        course: classItem.disciplina || classItem.subject || 'Curso'
+        course: classItem.disciplina || classItem.subject || (classItem as any).curso || 'Curso'
       }
     });
   };
@@ -1384,10 +1382,6 @@ const mappedStudents = apiStudents.map((student: APIStudent) => {
                 }
               }}
             />
-          </TabsContent>
-
-          <TabsContent value="grades" className="mt-0">
-            <GradesList grades={gradesData} />
           </TabsContent>
 
           <TabsContent value="transitions" className="mt-0">
