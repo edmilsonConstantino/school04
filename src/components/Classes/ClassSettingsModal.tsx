@@ -26,6 +26,8 @@ interface GradePeriod {
   id?: number;
   turma_id: number;
   period_number: number;
+  label?: string;
+  is_final?: boolean;
   start_date: string;
   end_date: string;
   is_locked: number;
@@ -258,7 +260,7 @@ export function ClassSettingsModal({
 
     for (const p of validPeriods) {
       if (p.start_date > p.end_date) {
-        const label = p.period_number === 5 ? 'Avaliação Final' : `${p.period_number}ª Avaliação`;
+        const label = p.label || (p.is_final ? 'Avaliação Final' : `${p.period_number}ª Avaliação`);
         toast.error(`${label}: data de início deve ser antes da data limite`);
         return;
       }
@@ -841,13 +843,24 @@ export function ClassSettingsModal({
                     {isLoadingPeriods && <Loader2 className="h-5 w-5 animate-spin text-slate-400" />}
                   </div>
 
-                  {/* 5 period cards (1..4 + Final) */}
+                  {/* Dynamic period cards based on course evaluation count */}
                   <div className="space-y-4">
-                    {[1, 2, 3, 4, 5].map(num => {
-                      const period = gradePeriods.find(p => p.period_number === num);
+                    {(gradePeriods.length > 0
+                      ? gradePeriods
+                      : [1, 2, 3, 4, 5].map((num) => ({
+                          turma_id: classData?.id,
+                          period_number: num,
+                          label: num === 5 ? 'Avaliação Final' : `${num}ª Avaliação`,
+                          is_final: num === 5,
+                          start_date: '',
+                          end_date: '',
+                          is_locked: 0,
+                        }))
+                    ).map(period => {
+                      const num = period.period_number;
                       const pStatus = getPeriodStatus(period);
                       const PIcon = pStatus.icon;
-                      const periodLabel = num === 5 ? 'Avaliação Final' : `${num}ª Avaliação`;
+                      const periodLabel = period.label || (period.is_final ? 'Avaliação Final' : `${num}ª Avaliação`);
 
                       return (
                         <div
@@ -861,7 +874,7 @@ export function ClassSettingsModal({
                           <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 bg-slate-50 border-b border-slate-200">
                             <div className="flex items-center gap-3">
                               <div className="h-8 w-8 bg-[#004B87] rounded-lg flex items-center justify-center">
-                                <span className="text-white font-bold text-sm">{num === 5 ? 'F' : num}</span>
+                                <span className="text-white font-bold text-sm">{period.is_final ? 'F' : num}</span>
                               </div>
                               <div>
                                 <h4 className="font-bold text-sm text-slate-800">{periodLabel}</h4>

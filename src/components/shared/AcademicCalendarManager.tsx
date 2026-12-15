@@ -43,32 +43,46 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-const PERIOD_LABELS: Record<number, string> = {
-  1: "1ª Avaliação",
-  2: "2ª Avaliação",
-  3: "3ª Avaliação",
-  4: "4ª Avaliação",
-  5: "Avaliação Final",
-};
+function getPeriodLabel(
+  period: { period_number: number; label?: string },
+  fallbackList?: Array<{ period_number: number; label?: string }>
+): string {
+  if (period.label) return period.label;
+  const fromList = fallbackList?.find((p) => p.period_number === period.period_number);
+  if (fromList?.label) return fromList.label;
+  return `${period.period_number}ª Avaliação`;
+}
 
 const EDITION_STATUS_META: Record<
   EditionStatus,
-  { label: string; className: string }
+  { label: string; className: string; dotClass: string }
 > = {
-  active: { label: "Ativo", className: "bg-emerald-100 text-emerald-800 border-emerald-200" },
-  planned: { label: "Planeado", className: "bg-blue-100 text-blue-800 border-blue-200" },
-  closed: { label: "Encerrado", className: "bg-slate-100 text-slate-700 border-slate-200" },
+  active: {
+    label: "Ativo",
+    className: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
+    dotClass: "bg-emerald-500",
+  },
+  planned: {
+    label: "Planeado",
+    className: "bg-sky-50 text-sky-700 border-sky-200/80",
+    dotClass: "bg-sky-500",
+  },
+  closed: {
+    label: "Encerrado",
+    className: "bg-slate-100 text-slate-600 border-slate-200/80",
+    dotClass: "bg-slate-400",
+  },
 };
 
 const PERIOD_STATUS_META: Record<
   PeriodStatus,
   { label: string; className: string }
 > = {
-  open: { label: "Aberto", className: "bg-emerald-100 text-emerald-800 border-emerald-200" },
-  upcoming: { label: "Aguardando", className: "bg-blue-100 text-blue-800 border-blue-200" },
-  expired: { label: "Prazo Expirado", className: "bg-red-100 text-red-800 border-red-200" },
-  locked: { label: "Bloqueado", className: "bg-red-100 text-red-800 border-red-200" },
-  unconfigured: { label: "Não configurado", className: "bg-slate-100 text-slate-600 border-slate-200" },
+  open: { label: "Aberto", className: "bg-emerald-50 text-emerald-700 border-emerald-200/80" },
+  upcoming: { label: "Aguardando", className: "bg-sky-50 text-sky-700 border-sky-200/80" },
+  expired: { label: "Expirado", className: "bg-rose-50 text-rose-700 border-rose-200/80" },
+  locked: { label: "Bloqueado", className: "bg-rose-50 text-rose-700 border-rose-200/80" },
+  unconfigured: { label: "Não definido", className: "bg-slate-100 text-slate-600 border-slate-200/80" },
 };
 
 function formatDatePt(dateStr: string | null | undefined): string {
@@ -84,6 +98,9 @@ export function AcademicCalendarManager() {
   const [selectedEditionId, setSelectedEditionId] = useState<number | null>(null);
   const [overview, setOverview] = useState<CourseCalendarOverview | null>(null);
   const [draftRules, setDraftRules] = useState<CourseGradePeriodRule[]>([]);
+  const [courseEvalCount, setCourseEvalCount] = useState<number>(4);
+  const [courseHasFinal, setCourseHasFinal] = useState<boolean>(true);
+  const [isSavingEvalConfig, setIsSavingEvalConfig] = useState(false);
 
   const [isLoadingCourses, setIsLoadingCourses] = useState(true);
   const [isLoadingOverview, setIsLoadingOverview] = useState(false);
@@ -151,20 +168,9 @@ export function AcademicCalendarManager() {
     try {
       const data = await academicCalendarService.getCourseOverview(courseCode, editionId);
       setOverview(data);
-      setDraftRules(
-        [1, 2, 3, 4, 5].map((num) => {
-          const found = data.course_periods.find((p) => p.period_number === num);
-          return (
-            found ?? {
-              period_number: num,
-              start_date: null,
-              end_date: null,
-              is_locked: 0,
-              status: "unconfigured",
-            }
-          );
-        })
-      );
+      setCourseEvalCount(data.course_config?.num_avaliacoes ?? 4);
+      setCourseHasFinal(data.course_config?.tem_avaliacao_final !== false);
+      setDraftRules(data.course_periods);
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "Erro ao carregar dados do curso");
     } finally {
@@ -219,7 +225,7 @@ export function AcademicCalendarManager() {
     for (const rule of draftRules) {
       if (rule.start_date && rule.end_date && rule.start_date > rule.end_date) {
         toast.error(
-          `${PERIOD_LABELS[rule.period_number]}: a data de início deve ser anterior à data limite.`
+          `${getPeriodLabel(rule)}: a data de início deve ser anterior à data limite.`
         );
         return;
       }
@@ -247,6 +253,28 @@ export function AcademicCalendarManager() {
       toast.error(error instanceof Error ? error.message : "Erro ao guardar regras");
     } finally {
       setIsSavingRules(false);
+    }
+  };
+
+  const handleSaveCourseEvaluations = async () => {
+    if (!selectedCourseCode) return;
+    setIsSavingEvalConfig(true);
+    try {
+      await academicCalendarService.updateCourseEvaluations({
+        course_id: selectedCourseCode,
+        num_avaliacoes: courseEvalCount,
+        tem_avaliacao_final: courseHasFinal,
+      });
+      toast.success(
+        `Estrutura atualizada para ${courseEvalCount} ${
+          courseEvalCount === 1 ? "avaliação" : "avaliações"
+        }${courseHasFinal ? " + Avaliação Final" : ""}.`
+      );
+      await loadOverview(selectedCourseCode, selectedEditionId);
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "Erro ao guardar estrutura de avaliações");
+    } finally {
+      setIsSavingEvalConfig(false);
     }
   };
 
@@ -397,8 +425,14 @@ export function AcademicCalendarManager() {
         exception_reason:
           exceptionModal.exception_reason.trim() || "Prorrogação por atraso da turma",
       });
+      const exPeriod = exceptionModal.turma.effective_periods.find(
+        (p) => p.period_number === exceptionModal.period_number
+      );
       toast.success(
-        `Exceção aberta para ${exceptionModal.turma.nome} (${PERIOD_LABELS[exceptionModal.period_number]}).`
+        `Exceção aberta para ${exceptionModal.turma.nome} (${getPeriodLabel(
+          { period_number: exceptionModal.period_number, label: exPeriod?.label },
+          draftRules
+        )}).`
       );
       setExceptionModal((prev) => ({ ...prev, isOpen: false }));
       await loadOverview(selectedCourseCode, selectedEditionId);
@@ -429,15 +463,17 @@ export function AcademicCalendarManager() {
     return (
       <div
         key={p.period_number}
-        className={`rounded-xl border p-2.5 text-xs transition-colors ${
+        className={`rounded-xl border p-3 text-xs transition-colors ${
           p.is_exception
-            ? "border-amber-300 bg-amber-50/80"
-            : "border-slate-200 bg-slate-50/70"
+            ? "border-amber-200/90 bg-amber-50/60"
+            : "border-slate-200/80 bg-slate-50/60"
         }`}
       >
-        <div className="flex items-center justify-between gap-1 mb-1">
-          <span className="font-bold text-slate-800">{PERIOD_LABELS[p.period_number]}</span>
-          <Badge className={`text-[10px] px-1.5 py-0 border ${statusMeta.className}`}>
+        <div className="flex items-center justify-between gap-1.5 mb-1.5">
+          <span className="font-semibold text-slate-800 truncate">
+            {getPeriodLabel(p, draftRules)}
+          </span>
+          <Badge className={`text-[10px] font-medium px-2 py-0.5 border shadow-none shrink-0 ${statusMeta.className}`}>
             {statusMeta.label}
           </Badge>
         </div>
@@ -448,29 +484,29 @@ export function AcademicCalendarManager() {
             : "Sem janela definida"}
         </div>
 
-        <div className="mt-1.5 flex items-center justify-between gap-1">
+        <div className="mt-2 flex items-center justify-between gap-1">
           {p.is_exception ? (
-            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800">
-              <ShieldAlert className="h-3 w-3" />
-              Exceção da Turma
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-800">
+              <ShieldAlert className="h-3 w-3 shrink-0" />
+              Exceção da turma
             </span>
           ) : p.source === "edition" ? (
-            <span className="text-[10px] font-medium text-[#004B87]">
-              Padrão da Edição
+            <span className="text-[11px] font-medium text-[#004B87]">
+              Regra da edição
             </span>
           ) : p.source === "course" ? (
-            <span className="text-[10px] font-medium text-slate-500">
-              Padrão do Curso
+            <span className="text-[11px] text-slate-500">
+              Padrão do curso
             </span>
           ) : (
-            <span className="text-[10px] text-slate-400">
+            <span className="text-[11px] text-slate-400">
               {p.source === "turma" ? "Config. local" : "Sem regra"}
             </span>
           )}
         </div>
 
         {p.is_exception && p.exception_reason && (
-          <p className="mt-1 text-[10px] text-amber-900/90 line-clamp-2 italic">
+          <p className="mt-1.5 text-[11px] text-amber-900/80 line-clamp-2 leading-snug">
             “{p.exception_reason}”
           </p>
         )}
@@ -479,34 +515,34 @@ export function AcademicCalendarManager() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 pb-24">
       {/* Cabeçalho + Seletor de Curso */}
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#004B87] to-[#002648] text-white flex items-center justify-center shadow-sm shrink-0">
-              <CalendarDays className="h-6 w-6" />
+            <div className="h-11 w-11 rounded-xl bg-[#004B87]/10 text-[#004B87] border border-[#004B87]/15 flex items-center justify-center shrink-0">
+              <CalendarDays className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-[#002648]">
-                Calendário Académico Dinâmico
+              <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900">
+                Calendário Académico
               </h2>
-              <p className="text-sm text-slate-500 mt-0.5">
+              <p className="text-[13px] text-slate-500 mt-0.5 leading-relaxed">
                 Edições independentes por curso, janelas de lançamento de notas e exceções por atraso de turma.
               </p>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <div className="min-w-[260px]">
-              <Label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1 block">
-                Curso Selecionado
+            <div className="min-w-[270px]">
+              <Label className="text-xs font-medium text-slate-500 mb-1.5 block">
+                Curso selecionado
               </Label>
               <select
                 value={selectedCourseCode}
                 onChange={(e) => handleSelectCourse(e.target.value)}
                 disabled={isLoadingCourses || courses.length === 0}
-                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#004B87]/30"
+                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-50/70 text-[13px] font-medium text-slate-800 hover:border-slate-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#004B87]/20 focus:border-[#004B87]/50 transition-colors"
               >
                 {courses.length === 0 && <option value="">Sem cursos disponíveis</option>}
                 {courses.map((course) => (
@@ -521,50 +557,55 @@ export function AcademicCalendarManager() {
       </div>
 
       {isLoadingCourses ? (
-        <div className="bg-white rounded-2xl border border-slate-100 p-12 flex items-center justify-center gap-3 text-slate-500">
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-12 flex items-center justify-center gap-3 text-sm text-slate-500">
           <Loader2 className="h-5 w-5 animate-spin text-[#004B87]" />
           <span>A carregar cursos e calendários…</span>
         </div>
       ) : !selectedCourse ? (
-        <div className="bg-white rounded-2xl border border-slate-100 p-12 text-center text-slate-500">
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-12 text-center text-sm text-slate-500">
           Nenhum curso encontrado para configurar.
         </div>
       ) : (
         <>
           {/* Painel 1: Períodos / Edições Independentes do Curso */}
-          <Card className="border-slate-100 shadow-sm rounded-2xl">
-            <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4">
-              <div>
-                <CardTitle className="text-base font-bold text-[#002648] flex items-center gap-2">
-                  <Layers className="h-5 w-5 text-[#004B87]" />
-                  Períodos / Edições do Curso — {selectedCourse.nome}
-                </CardTitle>
-                <CardDescription>
-                  Cada curso pode ter edições ou ciclos próprios (ex: Turma Março/2026, Intensivo 2 Meses), sem depender de semestres fixos.
-                </CardDescription>
+          <Card className="bg-white border-slate-200/80 shadow-sm rounded-2xl">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
+              <div className="flex items-start gap-3">
+                <div className="h-9 w-9 rounded-lg bg-slate-100 text-[#004B87] flex items-center justify-center shrink-0 mt-0.5">
+                  <Layers className="h-4 w-4" />
+                </div>
+                <div>
+                  <CardTitle className="text-[15px] font-semibold tracking-tight text-slate-900">
+                    Períodos / Edições — {selectedCourse.nome}
+                  </CardTitle>
+                  <CardDescription className="text-[13px] text-slate-500 mt-0.5">
+                    Cada curso pode ter ciclos próprios (ex: Turma Março/2026, Intensivo 2 Meses), sem depender de semestres fixos.
+                  </CardDescription>
+                </div>
               </div>
               <Button
+                variant="outline"
                 onClick={openCreateEditionModal}
-                className="bg-[#004B87] hover:bg-[#003866] text-white rounded-xl shrink-0"
+                className="border-slate-200 bg-white text-[#004B87] hover:bg-[#004B87]/5 hover:border-[#004B87]/35 font-medium text-[13px] rounded-xl h-9 px-3.5 shrink-0"
               >
                 <Plus className="h-4 w-4 mr-1.5" />
                 Novo Período / Edição
               </Button>
             </CardHeader>
 
-            <CardContent className="space-y-4">
+            <CardContent className="pt-4 space-y-4">
               {/* Filtro/Seleção de escopo de regra */}
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedEditionId(null)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-medium border transition-all ${
                     selectedEditionId === null
-                      ? "bg-[#004B87] text-white border-[#004B87] shadow-sm"
-                      : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                      ? "bg-[#004B87] text-white border-[#004B87] shadow-xs"
+                      : "bg-slate-50/80 text-slate-600 border-slate-200/90 hover:bg-slate-100 hover:text-slate-900"
                   }`}
                 >
-                  Padrão Geral do Curso (Todas as Edições)
+                  Padrão Geral do Curso
                 </button>
 
                 {overview?.editions.map((ed) => {
@@ -575,19 +616,17 @@ export function AcademicCalendarManager() {
                       key={ed.id}
                       type="button"
                       onClick={() => setSelectedEditionId(ed.id)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-2 ${
+                      className={`px-3.5 py-2 rounded-xl text-xs border transition-all inline-flex items-center gap-2 ${
                         isActive
-                          ? "bg-[#FDA803] text-[#0B2B60] border-[#FDA803] shadow-sm"
-                          : "bg-white text-slate-700 border-slate-200 hover:border-[#004B87]/40"
+                          ? "bg-[#004B87]/10 text-[#004B87] border-[#004B87]/40 font-semibold ring-1 ring-[#004B87]/15"
+                          : "bg-white text-slate-600 border-slate-200/90 font-medium hover:border-slate-300 hover:text-slate-900"
                       }`}
                     >
+                      <span className={`h-2 w-2 rounded-full shrink-0 ${meta.dotClass}`} />
                       <span>{ed.name}</span>
                       {ed.duration_label && (
-                        <span className="opacity-75 font-medium">({ed.duration_label})</span>
+                        <span className="text-slate-400 font-normal">· {ed.duration_label}</span>
                       )}
-                      <span className={`px-1.5 py-0.5 rounded text-[10px] border ${meta.className}`}>
-                        {meta.label}
-                      </span>
                     </button>
                   );
                 })}
@@ -606,43 +645,47 @@ export function AcademicCalendarManager() {
                     return (
                       <div
                         key={ed.id}
-                        className={`rounded-xl border p-4 transition-all ${
+                        onClick={() => setSelectedEditionId(ed.id)}
+                        className={`rounded-xl border p-4 transition-all cursor-pointer ${
                           isSelected
-                            ? "border-[#FDA803] bg-amber-50/40 shadow-sm"
-                            : "border-slate-200 bg-slate-50/50"
+                            ? "border-[#004B87]/45 bg-[#004B87]/[0.025] ring-1 ring-[#004B87]/15"
+                            : "border-slate-200/80 bg-slate-50/40 hover:bg-slate-50/90 hover:border-slate-300"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <h4 className="font-bold text-sm text-slate-800 truncate">
+                            <h4 className="font-semibold text-sm text-slate-900 truncate">
                               {ed.name}
                             </h4>
                             <p className="text-xs text-slate-500 mt-0.5">
                               {ed.duration_label || "Duração livre"}
                             </p>
                           </div>
-                          <Badge className={`border text-[10px] shrink-0 ${meta.className}`}>
+                          <Badge className={`border shadow-none text-[11px] font-medium shrink-0 ${meta.className}`}>
                             {meta.label}
                           </Badge>
                         </div>
 
                         {ed.observations && (
-                          <p className="text-xs text-slate-600 mt-2 line-clamp-2">
+                          <p className="text-xs text-slate-500 mt-2.5 line-clamp-2 leading-relaxed">
                             {ed.observations}
                           </p>
                         )}
 
-                        <div className="mt-3 pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2">
-                          <span className="text-xs font-medium text-slate-600 flex items-center gap-1">
-                            <Users className="h-3.5 w-3.5 text-[#004B87]" />
+                        <div className="mt-3.5 pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2">
+                          <span className="text-xs font-medium text-slate-600 flex items-center gap-1.5">
+                            <Users className="h-3.5 w-3.5 text-slate-400" />
                             {linkedCount} {linkedCount === 1 ? "turma" : "turmas"}
                           </span>
-                          <div className="flex items-center gap-1">
+                          <div
+                            className="flex items-center gap-1"
+                            onClick={(e) => e.stopPropagation()}
+                          >
                             <Button
                               variant="ghost"
                               size="sm"
                               onClick={() => openEditEditionModal(ed)}
-                              className="h-7 px-2 text-slate-600 hover:text-[#004B87]"
+                              className="h-7 px-2 text-slate-500 hover:text-[#004B87] hover:bg-slate-100"
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </Button>
@@ -651,7 +694,7 @@ export function AcademicCalendarManager() {
                               size="sm"
                               disabled={busyTurmaId === -ed.id}
                               onClick={() => handleDeleteEdition(ed)}
-                              className="h-7 px-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+                              className="h-7 px-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </Button>
@@ -662,7 +705,7 @@ export function AcademicCalendarManager() {
                   })}
                 </div>
               ) : (
-                <div className="rounded-xl border border-dashed border-slate-200 p-5 text-center text-xs text-slate-500">
+                <div className="rounded-xl border border-dashed border-slate-200 p-5 text-center text-[13px] text-slate-500">
                   Este curso ainda não possui edições específicas. Pode criar edições acima (ex: “Turma Março/2026”) ou configurar diretamente o padrão geral abaixo.
                 </div>
               )}
@@ -670,26 +713,30 @@ export function AcademicCalendarManager() {
           </Card>
 
           {/* Painel 2: Regra de Lançamento de Notas (Curso / Edição) */}
-          <Card className="border-slate-100 shadow-sm rounded-2xl">
-            <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4">
-              <div>
-                <CardTitle className="text-base font-bold text-[#002648] flex items-center gap-2">
-                  <Clock className="h-5 w-5 text-[#004B87]" />
-                  Períodos de Lançamento de Notas —{" "}
-                  <span className="text-[#004B87]">
-                    {selectedEdition ? selectedEdition.name : `Padrão de ${selectedCourse.nome}`}
-                  </span>
-                </CardTitle>
-                <CardDescription>
-                  {selectedEdition
-                    ? `Define o prazo padrão para todas as turmas associadas à edição "${selectedEdition.name}".`
-                    : "Define o prazo padrão herdado automaticamente por todas as turmas deste curso que não tenham regra própria nem exceção."}
-                </CardDescription>
+          <Card className="bg-white border-slate-200/80 shadow-sm rounded-2xl">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
+              <div className="flex items-start gap-3">
+                <div className="h-9 w-9 rounded-lg bg-slate-100 text-[#004B87] flex items-center justify-center shrink-0 mt-0.5">
+                  <Clock className="h-4 w-4" />
+                </div>
+                <div>
+                  <CardTitle className="text-[15px] font-semibold tracking-tight text-slate-900">
+                    Períodos de Lançamento de Notas —{" "}
+                    <span className="text-[#004B87]">
+                      {selectedEdition ? selectedEdition.name : `Padrão de ${selectedCourse.nome}`}
+                    </span>
+                  </CardTitle>
+                  <CardDescription className="text-[13px] text-slate-500 mt-0.5">
+                    {selectedEdition
+                      ? `Define o prazo padrão para todas as turmas associadas à edição "${selectedEdition.name}".`
+                      : "Define o prazo padrão herdado automaticamente por todas as turmas deste curso sem exceção ativa."}
+                  </CardDescription>
+                </div>
               </div>
               <Button
                 onClick={handleSaveCourseRules}
                 disabled={isSavingRules || isLoadingOverview}
-                className="bg-gradient-to-r from-[#FDA803] to-[#FFC24D] hover:from-[#E89A00] hover:to-[#F5B33A] text-[#0B2B60] font-bold rounded-xl shrink-0"
+                className="bg-[#004B87] hover:bg-[#003A6B] text-white font-medium text-[13px] rounded-xl h-9 px-4 shadow-xs shrink-0"
               >
                 {isSavingRules ? (
                   <Loader2 className="h-4 w-4 animate-spin mr-2" />
@@ -700,35 +747,88 @@ export function AcademicCalendarManager() {
               </Button>
             </CardHeader>
 
-            <CardContent>
+            <CardContent className="pt-4 space-y-4">
+              {/* Configuração da quantidade de avaliações deste curso */}
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-4">
+                  <div className="flex items-center gap-2.5">
+                    <Label className="text-xs font-medium text-slate-600 whitespace-nowrap">
+                      Avaliações do curso
+                    </Label>
+                    <select
+                      value={courseEvalCount}
+                      onChange={(e) => setCourseEvalCount(Number(e.target.value))}
+                      disabled={isSavingEvalConfig || isLoadingOverview}
+                      className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#004B87]/20"
+                    >
+                      {[1, 2, 3, 4, 5, 6].map((n) => (
+                        <option key={n} value={n}>
+                          {n} {n === 1 ? "Avaliação" : "Avaliações"}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={courseHasFinal}
+                      onChange={(e) => setCourseHasFinal(e.target.checked)}
+                      disabled={isSavingEvalConfig || isLoadingOverview}
+                      className="h-4 w-4 rounded border-slate-300 text-[#004B87] focus:ring-[#004B87]/20"
+                    />
+                    Inclui Avaliação Final
+                  </label>
+                </div>
+
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleSaveCourseEvaluations}
+                  disabled={isSavingEvalConfig || isLoadingOverview}
+                  className="border-slate-200 bg-white text-[#004B87] hover:bg-[#004B87] hover:text-white hover:border-[#004B87] rounded-lg h-8 px-3 text-xs font-medium self-start md:self-auto transition-colors"
+                >
+                  {isSavingEvalConfig && <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />}
+                  Aplicar estrutura ({courseEvalCount + (courseHasFinal ? 1 : 0)} no total)
+                </Button>
+              </div>
+
               {isLoadingOverview ? (
                 <div className="py-8 flex items-center justify-center gap-2 text-slate-500 text-sm">
                   <Loader2 className="h-4 w-4 animate-spin text-[#004B87]" />
                   <span>A carregar regras de lançamento…</span>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
+                <div
+                  className={`grid grid-cols-1 md:grid-cols-2 ${
+                    draftRules.length <= 3
+                      ? "xl:grid-cols-3"
+                      : draftRules.length === 4
+                        ? "xl:grid-cols-4"
+                        : "xl:grid-cols-5"
+                  } gap-3`}
+                >
                   {draftRules.map((rule) => {
                     const meta =
                       PERIOD_STATUS_META[rule.status] || PERIOD_STATUS_META.unconfigured;
                     return (
                       <div
                         key={rule.period_number}
-                        className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-3"
+                        className="rounded-xl border border-slate-200/80 bg-slate-50/40 p-3.5 space-y-3 hover:border-slate-300/80 transition-colors"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-sm text-slate-800">
-                            {PERIOD_LABELS[rule.period_number]}
+                          <span className="font-semibold text-[13px] text-slate-800">
+                            {getPeriodLabel(rule)}
                           </span>
-                          <Badge className={`text-[10px] border ${meta.className}`}>
+                          <Badge className={`text-[10px] font-medium border shadow-none px-2 py-0.5 ${meta.className}`}>
                             {meta.label}
                           </Badge>
                         </div>
 
-                        <div className="space-y-2">
+                        <div className="space-y-2.5">
                           <div>
-                            <Label className="text-[10px] font-bold uppercase text-slate-500">
-                              Início do Lançamento
+                            <Label className="text-[11px] font-medium text-slate-500">
+                              Início do lançamento
                             </Label>
                             <Input
                               type="date"
@@ -740,12 +840,12 @@ export function AcademicCalendarManager() {
                                   e.target.value
                                 )
                               }
-                              className="h-9 mt-1 bg-white text-xs"
+                              className="h-9 mt-1 bg-white border-slate-200 text-xs text-slate-700"
                             />
                           </div>
                           <div>
-                            <Label className="text-[10px] font-bold uppercase text-slate-500">
-                              Data Limite
+                            <Label className="text-[11px] font-medium text-slate-500">
+                              Data limite
                             </Label>
                             <Input
                               type="date"
@@ -757,7 +857,7 @@ export function AcademicCalendarManager() {
                                   e.target.value
                                 )
                               }
-                              className="h-9 mt-1 bg-white text-xs"
+                              className="h-9 mt-1 bg-white border-slate-200 text-xs text-slate-700"
                             />
                           </div>
                         </div>
@@ -771,10 +871,10 @@ export function AcademicCalendarManager() {
                               rule.is_locked ? 0 : 1
                             )
                           }
-                          className={`w-full h-8 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                          className={`w-full h-8 rounded-lg text-xs font-medium border flex items-center justify-center gap-1.5 transition-colors ${
                             rule.is_locked
-                              ? "bg-red-100 text-red-700 hover:bg-red-200"
-                              : "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
+                              ? "bg-rose-50 text-rose-700 border-rose-200/80 hover:bg-rose-100/70"
+                              : "bg-emerald-50 text-emerald-700 border-emerald-200/80 hover:bg-emerald-100/70"
                           }`}
                         >
                           {rule.is_locked ? (
@@ -785,7 +885,7 @@ export function AcademicCalendarManager() {
                           ) : (
                             <>
                               <Unlock className="h-3.5 w-3.5" />
-                              Aberto no Prazo
+                              Aberto no prazo
                             </>
                           )}
                         </button>
@@ -798,28 +898,32 @@ export function AcademicCalendarManager() {
           </Card>
 
           {/* Painel 3: Turmas do Curso & Exceções de Atraso */}
-          <Card className="border-slate-100 shadow-sm rounded-2xl">
-            <CardHeader className="pb-4">
+          <Card className="bg-white border-slate-200/80 shadow-sm rounded-2xl">
+            <CardHeader className="pb-4 border-b border-slate-100">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <div>
-                  <CardTitle className="text-base font-bold text-[#002648] flex items-center gap-2">
-                    <BookOpen className="h-5 w-5 text-[#004B87]" />
-                    Turmas do Curso & Exceções por Atraso
-                  </CardTitle>
-                  <CardDescription>
-                    Todas as turmas abaixo herdam os prazos acima. Caso alguma turma esteja em atraso, abra uma exceção individual para prorrogar o lançamento de notas.
-                  </CardDescription>
+                <div className="flex items-start gap-3">
+                  <div className="h-9 w-9 rounded-lg bg-slate-100 text-[#004B87] flex items-center justify-center shrink-0 mt-0.5">
+                    <BookOpen className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-[15px] font-semibold tracking-tight text-slate-900">
+                      Turmas do Curso & Exceções por Atraso
+                    </CardTitle>
+                    <CardDescription className="text-[13px] text-slate-500 mt-0.5">
+                      As turmas herdam os prazos definidos acima. Caso alguma esteja em atraso, abra uma exceção individual para prorrogar o lançamento.
+                    </CardDescription>
+                  </div>
                 </div>
-                <Badge className="bg-blue-50 text-[#004B87] border border-blue-200 self-start sm:self-center">
+                <Badge className="bg-slate-100 text-slate-700 border border-slate-200/80 shadow-none font-medium text-xs self-start sm:self-center">
                   {overview?.turmas.length ?? 0}{" "}
                   {overview?.turmas.length === 1 ? "turma listada" : "turmas listadas"}
                 </Badge>
               </div>
             </CardHeader>
 
-            <CardContent className="space-y-4">
+            <CardContent className="pt-4 space-y-4">
               {!overview || overview.turmas.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-500">
+                <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-[13px] text-slate-500">
                   Não existem turmas registadas para este curso/filtro no momento.
                 </div>
               ) : (
@@ -829,25 +933,25 @@ export function AcademicCalendarManager() {
                   return (
                     <div
                       key={turma.id}
-                      className={`rounded-2xl border p-4 sm:p-5 transition-all ${
+                      className={`rounded-xl border p-4 sm:p-5 transition-all ${
                         hasException
-                          ? "border-amber-300 bg-amber-50/20"
-                          : "border-slate-200 bg-white"
+                          ? "border-amber-200 bg-amber-50/25"
+                          : "border-slate-200/80 bg-white"
                       }`}
                     >
                       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h4 className="font-bold text-base text-slate-900">
+                            <h4 className="font-semibold text-[15px] text-slate-900">
                               {turma.nome}
                             </h4>
                             {turma.codigo && (
-                              <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                              <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
                                 {turma.codigo}
                               </span>
                             )}
                             {hasException ? (
-                              <Badge className="bg-amber-100 text-amber-800 border border-amber-300 text-xs">
+                              <Badge className="bg-amber-50 text-amber-800 border border-amber-200/80 shadow-none text-[11px] font-medium">
                                 <AlertTriangle className="h-3 w-3 mr-1" />
                                 {turma.active_exceptions_count}{" "}
                                 {turma.active_exceptions_count === 1
@@ -855,9 +959,9 @@ export function AcademicCalendarManager() {
                                   : "exceções ativas"}
                               </Badge>
                             ) : (
-                              <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs">
+                              <Badge className="bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-none text-[11px] font-medium">
                                 <CheckCircle2 className="h-3 w-3 mr-1" />
-                                Segue o Padrão
+                                Segue o padrão
                               </Badge>
                             )}
                           </div>
@@ -865,28 +969,28 @@ export function AcademicCalendarManager() {
                           <p className="text-xs text-slate-500 flex flex-wrap items-center gap-x-4 gap-y-1">
                             <span>
                               Docente:{" "}
-                              <strong className="text-slate-700">
+                              <span className="font-medium text-slate-700">
                                 {turma.professor_nome || "Não atribuído"}
-                              </strong>
+                              </span>
                             </span>
                             <span>
                               Turno:{" "}
-                              <strong className="text-slate-700 capitalize">
+                              <span className="font-medium text-slate-700 capitalize">
                                 {turma.turno || "—"}
-                              </strong>
+                              </span>
                             </span>
                             <span>
                               Estudantes:{" "}
-                              <strong className="text-slate-700 tabular-nums">
+                              <span className="font-medium text-slate-700 tabular-nums">
                                 {turma.vagas_ocupadas}/{turma.capacidade_maxima}
-                              </strong>
+                              </span>
                             </span>
                           </p>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2.5">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-semibold text-slate-500">
+                            <span className="text-xs font-medium text-slate-500">
                               Edição:
                             </span>
                             <select
@@ -895,7 +999,7 @@ export function AcademicCalendarManager() {
                               onChange={(e) =>
                                 handleAssignTurmaEdition(turma.id, e.target.value)
                               }
-                              className="h-9 px-2.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#004B87]/30"
+                              className="h-9 px-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#004B87]/20"
                             >
                               <option value="">Padrão Geral do Curso</option>
                               {overview.editions.map((ed) => (
@@ -908,17 +1012,26 @@ export function AcademicCalendarManager() {
 
                           <Button
                             size="sm"
+                            variant="outline"
                             onClick={() => openExceptionModal(turma, 1)}
-                            className="bg-[#004B87] hover:bg-[#003866] text-white rounded-xl h-9"
+                            className="border-[#004B87]/30 bg-white text-[#004B87] hover:bg-[#004B87] hover:text-white rounded-xl h-9 text-xs font-medium transition-colors"
                           >
-                            <ShieldAlert className="h-4 w-4 mr-1.5" />
+                            <ShieldAlert className="h-3.5 w-3.5 mr-1.5" />
                             Abrir Exceção
                           </Button>
                         </div>
                       </div>
 
                       {/* Estado efetivo de cada avaliação da turma */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-4">
+                      <div
+                        className={`grid grid-cols-1 sm:grid-cols-2 ${
+                          turma.effective_periods.length <= 3
+                            ? "lg:grid-cols-3"
+                            : turma.effective_periods.length === 4
+                              ? "lg:grid-cols-4"
+                              : "lg:grid-cols-5"
+                        } gap-2.5 pt-4`}
+                      >
                         {turma.effective_periods.map((p) => (
                           <div key={p.period_number} className="space-y-1.5">
                             {renderEffectiveBadge(p)}
@@ -926,7 +1039,7 @@ export function AcademicCalendarManager() {
                               <button
                                 type="button"
                                 onClick={() => openExceptionModal(turma, p.period_number)}
-                                className="flex-1 text-[11px] font-semibold text-[#004B87] hover:bg-blue-50 py-1 rounded-lg transition-colors"
+                                className="flex-1 text-[11px] font-medium text-[#004B87] hover:bg-[#004B87]/5 py-1 rounded-lg transition-colors"
                               >
                                 {p.is_exception ? "Editar exceção" : "Prorrogar"}
                               </button>
@@ -938,7 +1051,7 @@ export function AcademicCalendarManager() {
                                     handleClearException(turma, p.period_number)
                                   }
                                   title="Remover exceção e voltar ao padrão do curso"
-                                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-600 hover:bg-red-50 px-2 py-1 rounded-lg transition-colors"
+                                  className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg transition-colors"
                                 >
                                   <RotateCcw className="h-3 w-3" />
                                   Padrão
@@ -962,34 +1075,34 @@ export function AcademicCalendarManager() {
         open={editionModal.isOpen}
         onOpenChange={(open) => setEditionModal((prev) => ({ ...prev, isOpen: open }))}
       >
-        <DialogContent className="sm:max-w-[480px]">
+        <DialogContent className="sm:max-w-[480px] bg-white">
           <DialogHeader>
-            <DialogTitle className="text-[#002648]">
+            <DialogTitle className="text-slate-900 font-semibold">
               {editionModal.editing
                 ? "Editar Período / Edição do Curso"
                 : "Novo Período / Edição do Curso"}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-[13px] text-slate-500">
               Crie ciclos independentes para este curso (ex: “Turma Março/2026” ou “Intensivo 2 Meses”).
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
             <div>
-              <Label>Nome do Período / Edição *</Label>
+              <Label className="text-xs font-medium text-slate-700">Nome do Período / Edição *</Label>
               <Input
                 value={editionModal.name}
                 onChange={(e) =>
                   setEditionModal((prev) => ({ ...prev, name: e.target.value }))
                 }
                 placeholder="Ex: Edição Março/2026 ou Intensivo 2 Meses"
-                className="mt-1.5"
+                className="mt-1.5 bg-white border-slate-200 text-sm"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Duração / Ritmo</Label>
+                <Label className="text-xs font-medium text-slate-700">Duração / Ritmo</Label>
                 <Input
                   value={editionModal.duration_label}
                   onChange={(e) =>
@@ -999,12 +1112,12 @@ export function AcademicCalendarManager() {
                     }))
                   }
                   placeholder="Ex: 2 meses, 8 semanas"
-                  className="mt-1.5"
+                  className="mt-1.5 bg-white border-slate-200 text-sm"
                 />
               </div>
 
               <div>
-                <Label>Estado</Label>
+                <Label className="text-xs font-medium text-slate-700">Estado</Label>
                 <select
                   value={editionModal.status}
                   onChange={(e) =>
@@ -1013,7 +1126,7 @@ export function AcademicCalendarManager() {
                       status: e.target.value as EditionStatus,
                     }))
                   }
-                  className="mt-1.5 w-full h-10 px-3 rounded-md border border-input bg-background text-sm"
+                  className="mt-1.5 w-full h-10 px-3 rounded-md border border-slate-200 bg-white text-sm text-slate-800"
                 >
                   <option value="active">Ativo</option>
                   <option value="planned">Planeado</option>
@@ -1023,7 +1136,7 @@ export function AcademicCalendarManager() {
             </div>
 
             <div>
-              <Label>Observações</Label>
+              <Label className="text-xs font-medium text-slate-700">Observações</Label>
               <Textarea
                 value={editionModal.observations}
                 onChange={(e) =>
@@ -1034,7 +1147,7 @@ export function AcademicCalendarManager() {
                 }
                 placeholder="Notas internas sobre esta edição..."
                 rows={3}
-                className="mt-1.5"
+                className="mt-1.5 bg-white border-slate-200 text-sm"
               />
             </div>
           </div>
@@ -1044,13 +1157,14 @@ export function AcademicCalendarManager() {
               variant="outline"
               onClick={() => setEditionModal((prev) => ({ ...prev, isOpen: false }))}
               disabled={isSavingEdition}
+              className="border-slate-200 text-slate-700"
             >
               Cancelar
             </Button>
             <Button
               onClick={handleSaveEdition}
               disabled={isSavingEdition}
-              className="bg-[#004B87] hover:bg-[#003866] text-white"
+              className="bg-[#004B87] hover:bg-[#003A6B] text-white font-medium"
             >
               {isSavingEdition && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
               {editionModal.editing ? "Guardar Alterações" : "Criar Edição"}
@@ -1064,28 +1178,28 @@ export function AcademicCalendarManager() {
         open={exceptionModal.isOpen}
         onOpenChange={(open) => setExceptionModal((prev) => ({ ...prev, isOpen: open }))}
       >
-        <DialogContent className="sm:max-w-[500px]">
+        <DialogContent className="sm:max-w-[500px] bg-white">
           <DialogHeader>
-            <DialogTitle className="text-[#002648] flex items-center gap-2">
+            <DialogTitle className="text-slate-900 font-semibold flex items-center gap-2">
               <ShieldAlert className="h-5 w-5 text-amber-600" />
               Exceção de Lançamento — {exceptionModal.turma?.nome}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-[13px] text-slate-500">
               Abra uma janela específica para esta turma sem afetar as restantes turmas do curso.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
             <div>
-              <Label>Avaliação</Label>
+              <Label className="text-xs font-medium text-slate-700">Avaliação</Label>
               <select
                 value={exceptionModal.period_number}
                 onChange={(e) => handleExceptionPeriodChange(Number(e.target.value))}
-                className="mt-1.5 w-full h-10 px-3 rounded-md border border-input bg-background text-sm font-medium"
+                className="mt-1.5 w-full h-10 px-3 rounded-md border border-slate-200 bg-white text-sm font-medium text-slate-800"
               >
-                {[1, 2, 3, 4, 5].map((num) => (
-                  <option key={num} value={num}>
-                    {PERIOD_LABELS[num]}
+                {(exceptionModal.turma?.effective_periods ?? draftRules).map((p) => (
+                  <option key={p.period_number} value={p.period_number}>
+                    {getPeriodLabel(p, draftRules)}
                   </option>
                 ))}
               </select>
@@ -1093,31 +1207,31 @@ export function AcademicCalendarManager() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Nova Data de Início</Label>
+                <Label className="text-xs font-medium text-slate-700">Nova Data de Início</Label>
                 <Input
                   type="date"
                   value={exceptionModal.start_date}
                   onChange={(e) =>
                     setExceptionModal((prev) => ({ ...prev, start_date: e.target.value }))
                   }
-                  className="mt-1.5"
+                  className="mt-1.5 bg-white border-slate-200 text-sm"
                 />
               </div>
               <div>
-                <Label>Nova Data Limite *</Label>
+                <Label className="text-xs font-medium text-slate-700">Nova Data Limite *</Label>
                 <Input
                   type="date"
                   value={exceptionModal.end_date}
                   onChange={(e) =>
                     setExceptionModal((prev) => ({ ...prev, end_date: e.target.value }))
                   }
-                  className="mt-1.5"
+                  className="mt-1.5 bg-white border-slate-200 text-sm"
                 />
               </div>
             </div>
 
             <div>
-              <Label>Motivo da Exceção / Atraso *</Label>
+              <Label className="text-xs font-medium text-slate-700">Motivo da Exceção / Atraso *</Label>
               <Textarea
                 value={exceptionModal.exception_reason}
                 onChange={(e) =>
@@ -1128,7 +1242,7 @@ export function AcademicCalendarManager() {
                 }
                 placeholder="Ex: Turma iniciou com 2 semanas de atraso ou reposição de aulas."
                 rows={2}
-                className="mt-1.5"
+                className="mt-1.5 bg-white border-slate-200 text-sm"
               />
             </div>
 
@@ -1140,10 +1254,10 @@ export function AcademicCalendarManager() {
                   is_locked: prev.is_locked ? 0 : 1,
                 }))
               }
-              className={`w-full h-9 rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition-colors ${
+              className={`w-full h-9 rounded-lg text-xs font-medium border flex items-center justify-center gap-2 transition-colors ${
                 exceptionModal.is_locked
-                  ? "bg-red-100 text-red-700"
-                  : "bg-emerald-100 text-emerald-700"
+                  ? "bg-rose-50 text-rose-700 border-rose-200/80"
+                  : "bg-emerald-50 text-emerald-700 border-emerald-200/80"
               }`}
             >
               {exceptionModal.is_locked ? (
@@ -1165,13 +1279,14 @@ export function AcademicCalendarManager() {
               variant="outline"
               onClick={() => setExceptionModal((prev) => ({ ...prev, isOpen: false }))}
               disabled={isSavingException}
+              className="border-slate-200 text-slate-700"
             >
               Cancelar
             </Button>
             <Button
               onClick={handleSaveException}
               disabled={isSavingException}
-              className="bg-[#FDA803] hover:bg-[#E89A00] text-[#0B2B60] font-bold"
+              className="bg-[#004B87] hover:bg-[#003A6B] text-white font-medium"
             >
               {isSavingException && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
               Guardar Exceção

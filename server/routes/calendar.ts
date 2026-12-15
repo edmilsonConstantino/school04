@@ -6,8 +6,21 @@ function nullable(value: unknown) {
   return s === '' ? null : s;
 }
 
+export interface CourseEvaluationSpec {
+  period_number: number;
+  label: string;
+  is_final: boolean;
+}
+
+export interface CourseEvaluationConfig {
+  num_avaliacoes: number;
+  tem_avaliacao_final: boolean;
+}
+
 export interface EffectiveGradePeriod {
   period_number: number;
+  label: string;
+  is_final: boolean;
   start_date: string | null;
   end_date: string | null;
   is_locked: number;
@@ -16,6 +29,43 @@ export interface EffectiveGradePeriod {
   exception_reason: string | null;
   granted_by?: number | null;
   status: 'open' | 'locked' | 'upcoming' | 'expired' | 'unconfigured';
+}
+
+export function buildCourseEvaluationSpecs(
+  numAvaliacoes: number,
+  temAvaliacaoFinal: boolean
+): CourseEvaluationSpec[] {
+  const count = Math.min(6, Math.max(1, Number(numAvaliacoes) || 4));
+  const specs: CourseEvaluationSpec[] = [];
+  for (let i = 1; i <= count; i++) {
+    specs.push({
+      period_number: i,
+      label: `${i}ª Avaliação`,
+      is_final: false,
+    });
+  }
+  if (temAvaliacaoFinal) {
+    specs.push({
+      period_number: count + 1,
+      label: 'Avaliação Final',
+      is_final: true,
+    });
+  }
+  return specs;
+}
+
+export async function getCourseEvaluationConfig(
+  courseId: string | null | undefined
+): Promise<CourseEvaluationConfig> {
+  if (!courseId) return { num_avaliacoes: 4, tem_avaliacao_final: true };
+  const course = await one<{
+    num_avaliacoes?: number | null;
+    tem_avaliacao_final?: boolean | null;
+  }>('SELECT num_avaliacoes, tem_avaliacao_final FROM courses WHERE codigo = $1', [courseId]);
+  return {
+    num_avaliacoes: Math.min(6, Math.max(1, Number(course?.num_avaliacoes ?? 4) || 4)),
+    tem_avaliacao_final: course?.tem_avaliacao_final !== false,
+  };
 }
 
 function computePeriodStatus(
@@ -78,7 +128,14 @@ export async function resolveEffectiveGradePeriods(turmaId: number): Promise<{
       ])
     : [];
 
-  const periods: EffectiveGradePeriod[] = [1, 2, 3, 4, 5].map((num) => {
+  const courseConfig = await getCourseEvaluationConfig(turma.curso_id);
+  const specs = buildCourseEvaluationSpecs(
+    courseConfig.num_avaliacoes,
+    courseConfig.tem_avaliacao_final
+  );
+
+  const periods: EffectiveGradePeriod[] = specs.map((spec) => {
+    const num = spec.period_number;
     const tRow = turmaPeriods.find((r) => Number(r.period_number) === num);
     const edRow =
       turma.edition_id != null
@@ -96,6 +153,8 @@ export async function resolveEffectiveGradePeriods(turmaId: number): Promise<{
       const locked = Number(tRow.is_locked) ? 1 : 0;
       return {
         period_number: num,
+        label: spec.label,
+        is_final: spec.is_final,
         start_date: start,
         end_date: end,
         is_locked: locked,
@@ -113,6 +172,8 @@ export async function resolveEffectiveGradePeriods(turmaId: number): Promise<{
       const locked = Number(edRow.is_locked) ? 1 : 0;
       return {
         period_number: num,
+        label: spec.label,
+        is_final: spec.is_final,
         start_date: start,
         end_date: end,
         is_locked: locked,
@@ -129,6 +190,8 @@ export async function resolveEffectiveGradePeriods(turmaId: number): Promise<{
       const locked = Number(baseCourseRow.is_locked) ? 1 : 0;
       return {
         period_number: num,
+        label: spec.label,
+        is_final: spec.is_final,
         start_date: start,
         end_date: end,
         is_locked: locked,
@@ -145,6 +208,8 @@ export async function resolveEffectiveGradePeriods(turmaId: number): Promise<{
       const locked = Number(tRow.is_locked) ? 1 : 0;
       return {
         period_number: num,
+        label: spec.label,
+        is_final: spec.is_final,
         start_date: start,
         end_date: end,
         is_locked: locked,
@@ -157,6 +222,8 @@ export async function resolveEffectiveGradePeriods(turmaId: number): Promise<{
 
     return {
       period_number: num,
+      label: spec.label,
+      is_final: spec.is_final,
       start_date: null,
       end_date: null,
       is_locked: 0,
@@ -216,7 +283,14 @@ register('GET', '/api/academic-calendar.php', async ({ url, res }) => {
       courseId,
     ]);
 
-    const selectedCoursePeriods = [1, 2, 3, 4, 5].map((num) => {
+    const courseConfig = await getCourseEvaluationConfig(courseId);
+    const specs = buildCourseEvaluationSpecs(
+      courseConfig.num_avaliacoes,
+      courseConfig.tem_avaliacao_final
+    );
+
+    const selectedCoursePeriods = specs.map((spec) => {
+      const num = spec.period_number;
       const match = allCoursePeriods.find(
         (p) =>
           Number(p.period_number) === num &&
@@ -224,6 +298,8 @@ register('GET', '/api/academic-calendar.php', async ({ url, res }) => {
       );
       return {
         period_number: num,
+        label: spec.label,
+        is_final: spec.is_final,
         start_date: match?.start_date || null,
         end_date: match?.end_date || null,
         is_locked: Number(match?.is_locked) ? 1 : 0,
@@ -279,6 +355,7 @@ register('GET', '/api/academic-calendar.php', async ({ url, res }) => {
     );
 
     return ok(res, {
+      course_config: courseConfig,
       editions,
       course_periods: selectedCoursePeriods,
       turmas: turmasWithPeriods,
@@ -358,6 +435,22 @@ register(
         turmaId,
       ]);
       return ok(res, { message: 'Turma associada ao período com sucesso' });
+    }
+
+    if (action === 'update_course_evaluations') {
+      const courseId = str(body.course_id).trim();
+      if (!courseId) throw new HttpError(422, 'course_id é obrigatório');
+      const numAvaliacoes = Math.min(6, Math.max(1, Number(body.num_avaliacoes ?? 4) || 4));
+      const temAvaliacaoFinal = body.tem_avaliacao_final !== false;
+
+      await query(
+        'UPDATE courses SET num_avaliacoes = $1, tem_avaliacao_final = $2, updated_at = now() WHERE codigo = $3',
+        [numAvaliacoes, temAvaliacaoFinal, courseId]
+      );
+      return ok(res, {
+        message: 'Estrutura de avaliações do curso atualizada',
+        data: { num_avaliacoes: numAvaliacoes, tem_avaliacao_final: temAvaliacaoFinal },
+      });
     }
 
     if (action === 'save_course_grade_periods') {

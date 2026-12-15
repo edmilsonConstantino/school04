@@ -15,6 +15,8 @@ export interface Course {
   taxa_matricula: number;
   propina_fixa: boolean;
   permite_bolsa: boolean;
+  num_avaliacoes?: number;
+  tem_avaliacao_final?: boolean;
   status: 'ativo' | 'inativo';
   observacoes?: string;
   data_criacao?: string;

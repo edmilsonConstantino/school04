@@ -44,6 +44,8 @@ interface Course {
   observacoes?: string;
   niveis?: { id: number; nome: string; duracao_meses?: number }[];
   modulos?: { id: string; nome_modulo: string; codigo_modulo: string; carga_horaria: number }[];
+  num_avaliacoes?: number;
+  tem_avaliacao_final?: boolean;
   data_criacao?: string;
 }
 
@@ -187,6 +189,14 @@ export default function CourseProfileModal({
                   <p className="text-[10px] text-slate-600 font-semibold mb-1">Regime</p>
                   <p className="text-sm font-bold text-slate-700">{getRegimeLabel(course.regime)}</p>
                 </div>
+              </div>
+
+              <div className="mt-3 p-3 bg-indigo-50 border border-indigo-200 rounded-lg flex items-center justify-between text-xs">
+                <span className="font-semibold text-indigo-800">Estrutura de Avaliações</span>
+                <span className="font-bold text-indigo-900">
+                  {course.num_avaliacoes ?? 4} {(course.num_avaliacoes ?? 4) === 1 ? 'Avaliação' : 'Avaliações'}
+                  {(course.tem_avaliacao_final ?? true) ? ' + Avaliação Final' : ''}
+                </span>
               </div>
 
               {/* Níveis */}

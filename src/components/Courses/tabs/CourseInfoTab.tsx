@@ -1,5 +1,5 @@
 import React from "react";
-import { Calendar, DollarSign, Hash, AlertCircle, Monitor, Wifi, Building, Info, Layers } from "lucide-react";
+import { Calendar, DollarSign, Hash, AlertCircle, Monitor, Wifi, Building, Info, Layers, ClipboardCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,6 +41,8 @@ interface Course {
   propina_fixa: boolean;
   permite_bolsa: boolean;
   isento_matricula?: boolean;
+  num_avaliacoes?: number;
+  tem_avaliacao_final?: boolean;
   status: 'ativo' | 'inativo';
   observacoes?: string;
   modulos?: Module[];
@@ -416,6 +418,65 @@ export default function CourseInfoTab({
                 </SelectItem>
               </SelectContent>
             </Select>
+          </div>
+        </div>
+
+        {/* ESTRUTURA DE AVALIAÇÕES DO CURSO */}
+        <div className="mt-4 pt-4 border-t border-slate-100 space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-amber-100 text-amber-700 rounded-lg">
+              <ClipboardCheck className="h-4 w-4" />
+            </div>
+            <div>
+              <Label className="font-bold text-slate-700 leading-none">
+                Avaliações do Curso
+              </Label>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Define quantas avaliações este curso terá no Calendário Académico e no lançamento de notas.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+            <div className="space-y-2">
+              <Label className="text-slate-600 font-semibold ml-1">
+                Número de Avaliações (1 a 6)
+              </Label>
+              <Input
+                type="number"
+                min={1}
+                max={6}
+                value={formData.num_avaliacoes ?? 4}
+                onChange={(e) => {
+                  const val = Math.min(6, Math.max(1, parseInt(e.target.value, 10) || 1));
+                  handleChange('num_avaliacoes', val);
+                }}
+                className="h-12 rounded-xl"
+                disabled={isLoading}
+              />
+            </div>
+
+            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 flex items-center space-x-3">
+              <Checkbox
+                id="tem_avaliacao_final"
+                checked={formData.tem_avaliacao_final !== false}
+                onCheckedChange={(checked) => handleChange('tem_avaliacao_final', Boolean(checked))}
+                disabled={isLoading}
+              />
+              <div>
+                <Label htmlFor="tem_avaliacao_final" className="text-sm font-semibold text-slate-700 cursor-pointer">
+                  Inclui Avaliação Final
+                </Label>
+                <p className="text-xs text-slate-500">
+                  Total:{' '}
+                  <strong>
+                    {(formData.num_avaliacoes ?? 4) + (formData.tem_avaliacao_final !== false ? 1 : 0)}
+                  </strong>{' '}
+                  avaliações ({formData.num_avaliacoes ?? 4} regulares
+                  {formData.tem_avaliacao_final !== false ? ' + Avaliação Final' : ''})
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>

@@ -44,6 +44,8 @@ interface Course {
   propina_fixa: boolean;
   permite_bolsa: boolean;
   isento_matricula?: boolean;
+  num_avaliacoes?: number;
+  tem_avaliacao_final?: boolean;
   status: 'ativo' | 'inativo';
   observacoes?: string;
   modulos?: Module[];
@@ -96,6 +98,8 @@ export default function CreateCourseModal({
     taxa_matricula: 0,
     propina_fixa: true,
     permite_bolsa: true,
+    num_avaliacoes: 4,
+    tem_avaliacao_final: true,
     status: 'ativo',
     observacoes: '',
     modulos: [],
@@ -120,6 +124,8 @@ export default function CreateCourseModal({
         taxa_matricula: courseData.taxa_matricula || 0,
         propina_fixa: courseData.propina_fixa ?? true,
         permite_bolsa: courseData.permite_bolsa ?? true,
+        num_avaliacoes: courseData.num_avaliacoes ?? 4,
+        tem_avaliacao_final: courseData.tem_avaliacao_final !== false,
         status: courseData.status || 'ativo',
         observacoes: courseData.observacoes || '',
         modulos: courseData.modulos || [],
@@ -152,6 +158,8 @@ export default function CreateCourseModal({
         taxa_matricula: 0,
         propina_fixa: true,
         permite_bolsa: true,
+        num_avaliacoes: 4,
+        tem_avaliacao_final: true,
         status: 'ativo',
         observacoes: '',
         modulos: [],

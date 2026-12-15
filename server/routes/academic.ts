@@ -377,6 +377,12 @@ register('POST', '/api/grades.php', async ({ url, body, res, user }) => {
   if (user?.role === 'teacher') {
     const resolved = await resolveEffectiveGradePeriods(classId);
     const periodRule = resolved.periods.find((p) => p.period_number === periodNumber);
+    if (resolved.periods.length > 0 && !periodRule) {
+      throw new HttpError(
+        422,
+        'Esta avaliação não faz parte da estrutura configurada para este curso.'
+      );
+    }
     if (
       periodRule &&
       periodRule.source !== 'none' &&

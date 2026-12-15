@@ -73,14 +73,13 @@ interface GradeManagementModalProps {
   students: Student[];
 }
 
-// Period key → numeric period_number for API
-const PERIOD_NUMBER: Record<string, number> = {
-  bimestre1: 1,
-  bimestre2: 2,
-  bimestre3: 3,
-  bimestre4: 4,
-  final:     5,
-};
+const DEFAULT_PERIODS = [
+  { value: 1, label: '1ª Avaliação' },
+  { value: 2, label: '2ª Avaliação' },
+  { value: 3, label: '3ª Avaliação' },
+  { value: 4, label: '4ª Avaliação' },
+  { value: 5, label: 'Avaliação Final' },
+];
 
 export function GradeManagementModal({
   isOpen,
@@ -90,7 +89,7 @@ export function GradeManagementModal({
   students
 }: GradeManagementModalProps) {
   const userRole = useAuthStore((s) => s.user?.role);
-  const [selectedPeriod, setSelectedPeriod] = useState('bimestre1');
+  const [selectedPeriod, setSelectedPeriod] = useState<number>(1);
   const [grades, setGrades] = useState<StudentGrade[]>([]);
   const [effectivePeriods, setEffectivePeriods] = useState<EffectiveGradePeriod[]>([]);
   const [selectedStudent, setSelectedStudent] = useState<number | null>(null);
@@ -98,13 +97,13 @@ export function GradeManagementModal({
   const [isFinalizing, setIsFinalizing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const periods = [
-    { value: 'bimestre1', label: '1ª Avaliação' },
-    { value: 'bimestre2', label: '2ª Avaliação' },
-    { value: 'bimestre3', label: '3ª Avaliação' },
-    { value: 'bimestre4', label: '4ª Avaliação' },
-    { value: 'final',     label: 'Avaliação Final' }
-  ];
+  const periods =
+    effectivePeriods.length > 0
+      ? effectivePeriods.map((p) => ({
+          value: p.period_number,
+          label: p.label || (p.is_final ? 'Avaliação Final' : `${p.period_number}ª Avaliação`),
+        }))
+      : DEFAULT_PERIODS;
 
   const skillsConfig = [
     { key: 'listening', label: 'Listening', icon: Ear, color: 'text-blue-600' },
@@ -127,7 +126,14 @@ export function GradeManagementModal({
     if (!isOpen || !classData?.id) return;
     academicCalendarService
       .getEffectiveGradePeriods(classData.id)
-      .then((list) => setEffectivePeriods(list))
+      .then((list) => {
+        setEffectivePeriods(list);
+        if (list.length > 0) {
+          setSelectedPeriod((prev) =>
+            list.some((p) => p.period_number === prev) ? prev : list[0].period_number
+          );
+        }
+      })
       .catch(() => setEffectivePeriods([]));
   }, [isOpen, classData?.id]);
 
@@ -135,7 +141,7 @@ export function GradeManagementModal({
   useEffect(() => {
     if (!isOpen || !classData?.id || students.length === 0) return;
 
-    const periodNum = PERIOD_NUMBER[selectedPeriod] ?? 1;
+    const periodNum = selectedPeriod || 1;
     setIsLoading(true);
 
     gradeService
@@ -229,7 +235,7 @@ export function GradeManagementModal({
     return { label: 'Reprovado', color: 'bg-red-100 text-red-800' };
   };
 
-  const currentPeriodNumber = PERIOD_NUMBER[selectedPeriod] ?? 1;
+  const currentPeriodNumber = selectedPeriod || 1;
   const activePeriodRule = effectivePeriods.find(
     (p) => p.period_number === currentPeriodNumber
   );
@@ -254,7 +260,7 @@ export function GradeManagementModal({
       );
       return;
     }
-    const periodNum = PERIOD_NUMBER[selectedPeriod] ?? 1;
+    const periodNum = selectedPeriod || 1;
     setIsSaving(true);
     try {
       await Promise.all(
@@ -281,7 +287,7 @@ export function GradeManagementModal({
         )
       );
       toast.success('Notas guardadas com sucesso!');
-      onSave({ classId: classData.id, period: selectedPeriod, grades });
+      onSave({ classId: classData.id, period: String(periodNum), grades });
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Erro ao guardar notas');
     } finally {
@@ -351,7 +357,7 @@ export function GradeManagementModal({
               <Label>Período Avaliativo</Label>
               <select
                 value={selectedPeriod}
-                onChange={(e) => setSelectedPeriod(e.target.value)}
+                onChange={(e) => setSelectedPeriod(Number(e.target.value))}
                 className="w-48 p-2 border rounded-md"
               >
                 {periods.map((period) => (

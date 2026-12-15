@@ -120,9 +120,7 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
     return map[status] ?? null;
   };
 
-  const PERIOD_LABEL: Record<number, string> = {
-    1: "1º Período", 2: "2º Período", 3: "3º Período", 4: "4º Período", 5: "Final",
-  };
+  const formatEvaluationLabel = (periodNumber: number) => `${periodNumber}ª Avaliação`;
 
   const openSettings = (tab: "perfil" | "academico" | "seguranca" = "perfil") => {
     setSettingsTab(tab);
@@ -362,7 +360,7 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className="font-semibold text-slate-800 text-sm">
-                              {PERIOD_LABEL[g.period_number] ?? `Período ${g.period_number}`}
+                              {formatEvaluationLabel(g.period_number)}
                             </p>
                             {g.components_grade != null && g.skills_grade != null && (
                               <p className="text-xs text-slate-400 mt-0.5">
@@ -487,7 +485,7 @@ export function StudentDashboard({ onLogout }: StudentDashboardProps) {
 
                           <div className="flex-1 min-w-0 text-left">
                             <p className="font-semibold text-slate-800 text-sm">
-                              {PERIOD_LABEL[g.period_number] ?? `Período ${g.period_number}`}
+                              {formatEvaluationLabel(g.period_number)}
                             </p>
                             {g.components_grade != null && g.skills_grade != null && (
                               <p className="text-xs text-slate-400 mt-0.5">

@@ -763,6 +763,8 @@ function createInitialStore(): Store {
         propina_fixa: true,
         permite_bolsa: false,
         categoria_id: 1,
+        num_avaliacoes: 4,
+        tem_avaliacao_final: true,
         status: 'ativo',
         observacoes: 'Programa completo de inglês comunicativo',
         created_at: ts,
@@ -782,6 +784,8 @@ function createInitialStore(): Store {
         propina_fixa: true,
         permite_bolsa: true,
         categoria_id: 2,
+        num_avaliacoes: 2,
+        tem_avaliacao_final: true,
         status: 'ativo',
         observacoes: 'Gestão financeira, marketing e liderança',
         created_at: ts,
@@ -1813,8 +1817,10 @@ export async function mockExecute(
       propina_fixa: params[9],
       permite_bolsa: params[10],
       categoria_id: params[11],
-      status: params[12],
-      observacoes: params[13],
+      num_avaliacoes: Number(params[12] ?? 4),
+      tem_avaliacao_final: params[13] !== false,
+      status: params[14],
+      observacoes: params[15],
       created_at: nowIso(),
       updated_at: nowIso(),
     };
@@ -1829,6 +1835,15 @@ export async function mockExecute(
         c.taxa_matricula = params[0];
         c.mensalidade = params[1];
         c.duracao_valor = params[2];
+        c.updated_at = nowIso();
+      }
+      return { rows: c ? [c] : [], rowCount: c ? 1 : 0 };
+    }
+    if (sql.includes('WHERE codigo = $3')) {
+      const c = store.courses.find((x) => x.codigo === params[2]);
+      if (c) {
+        c.num_avaliacoes = Number(params[0]);
+        c.tem_avaliacao_final = Boolean(params[1]);
         c.updated_at = nowIso();
       }
       return { rows: c ? [c] : [], rowCount: c ? 1 : 0 };

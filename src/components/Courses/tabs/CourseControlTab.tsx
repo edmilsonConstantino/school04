@@ -38,6 +38,8 @@ interface Course {
   propina_fixa: boolean;
   permite_bolsa: boolean;
   isento_matricula?: boolean;
+  num_avaliacoes?: number;
+  tem_avaliacao_final?: boolean;
   status: 'ativo' | 'inativo';
   observacoes?: string;
   modulos?: Module[];
@@ -200,6 +202,14 @@ export default function CourseControlTab({
               </span>
             </div>
           )}
+          <div className="flex justify-between">
+            <span className="text-sm text-slate-600">Avaliações:</span>
+            <span className="text-sm font-semibold text-[#004B87]">
+              {formData.num_avaliacoes ?? 4}{' '}
+              {(formData.num_avaliacoes ?? 4) === 1 ? 'avaliação' : 'avaliações'}
+              {formData.tem_avaliacao_final !== false ? ' + Avaliação Final' : ''}
+            </span>
+          </div>
           <div className="flex justify-between">
             <span className="text-sm text-slate-600">Módulos:</span>
             <span className="text-sm font-semibold text-purple-600">{modules.length} módulos ({getTotalCargaHoraria()}h)</span>

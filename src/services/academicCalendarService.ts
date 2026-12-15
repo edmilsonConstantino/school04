@@ -15,8 +15,15 @@ export interface CourseEdition {
   updated_at?: string;
 }
 
+export interface CourseEvaluationConfig {
+  num_avaliacoes: number;
+  tem_avaliacao_final: boolean;
+}
+
 export interface CourseGradePeriodRule {
   period_number: number;
+  label: string;
+  is_final: boolean;
   start_date: string | null;
   end_date: string | null;
   is_locked: number;
@@ -25,6 +32,8 @@ export interface CourseGradePeriodRule {
 
 export interface EffectiveGradePeriod {
   period_number: number;
+  label: string;
+  is_final: boolean;
   start_date: string | null;
   end_date: string | null;
   is_locked: number;
@@ -53,6 +62,7 @@ export interface TurmaWithEffectivePeriods {
 }
 
 export interface CourseCalendarOverview {
+  course_config: CourseEvaluationConfig;
   editions: CourseEdition[];
   course_periods: CourseGradePeriodRule[];
   turmas: TurmaWithEffectivePeriods[];
@@ -94,6 +104,10 @@ class AcademicCalendarService {
         `/api/academic-calendar.php?action=course_overview&course_id=${encodeURIComponent(courseId)}${edParam}`
       );
       return {
+        course_config: response.data?.course_config ?? {
+          num_avaliacoes: 4,
+          tem_avaliacao_final: true,
+        },
         editions: response.data?.editions ?? [],
         course_periods: response.data?.course_periods ?? [],
         turmas: response.data?.turmas ?? [],
@@ -170,6 +184,25 @@ class AcademicCalendarService {
       });
     } catch (error: unknown) {
       throw new Error(getErrMsg(error, 'Erro ao associar turma à edição'));
+    }
+  }
+
+  async updateCourseEvaluations(payload: {
+    course_id: string;
+    num_avaliacoes: number;
+    tem_avaliacao_final: boolean;
+  }): Promise<CourseEvaluationConfig> {
+    try {
+      const response = await apiClient.post<{ data: CourseEvaluationConfig }>(
+        '/api/academic-calendar.php',
+        {
+          action: 'update_course_evaluations',
+          ...payload,
+        }
+      );
+      return response.data.data;
+    } catch (error: unknown) {
+      throw new Error(getErrMsg(error, 'Erro ao atualizar estrutura de avaliações do curso'));
     }
   }
 

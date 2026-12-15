@@ -27,6 +27,8 @@ const COURSE_WRITABLE = [
   'propina_fixa',
   'permite_bolsa',
   'categoria_id',
+  'num_avaliacoes',
+  'tem_avaliacao_final',
   'status',
   'observacoes',
 ];
@@ -51,11 +53,15 @@ register(
     if (!codigo) throw new HttpError(422, 'O código do curso é obrigatório', 'codigo');
 
     try {
+      const numAvaliacoes = Math.min(6, Math.max(1, Number(body.num_avaliacoes ?? 4) || 4));
+      const temAvaliacaoFinal = body.tem_avaliacao_final !== false;
+
       const created = await one<any>(
         `INSERT INTO courses
           (nome, codigo, tipo_curso, duracao_valor, regime, tem_niveis, usar_taxa_padrao,
-           mensalidade, taxa_matricula, propina_fixa, permite_bolsa, categoria_id, status, observacoes)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+           mensalidade, taxa_matricula, propina_fixa, permite_bolsa, categoria_id,
+           num_avaliacoes, tem_avaliacao_final, status, observacoes)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
          RETURNING *`,
         [
           nome,
@@ -70,6 +76,8 @@ register(
           body.propina_fixa !== false,
           !!body.permite_bolsa,
           body.categoria_id ? Number(body.categoria_id) : null,
+          numAvaliacoes,
+          temAvaliacaoFinal,
           str(body.status, 'ativo'),
           nullable(body.observacoes),
         ]
@@ -92,7 +100,13 @@ register('PUT', '/api/cursos.php', async ({ body, res }) => {
   const params: any[] = [];
   for (const column of COURSE_WRITABLE) {
     if (body[column] === undefined) continue;
-    params.push(body[column] === '' ? null : body[column]);
+    let value = body[column] === '' ? null : body[column];
+    if (column === 'num_avaliacoes') {
+      value = Math.min(6, Math.max(1, Number(value || 4)));
+    } else if (column === 'tem_avaliacao_final') {
+      value = Boolean(value);
+    }
+    params.push(value);
     sets.push(`${column} = $${params.length}`);
   }
   if (!sets.length) throw new HttpError(422, 'Nada para atualizar');

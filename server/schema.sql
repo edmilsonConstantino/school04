@@ -132,6 +132,8 @@ CREATE TABLE IF NOT EXISTS courses (
   propina_fixa BOOLEAN NOT NULL DEFAULT TRUE,
   permite_bolsa BOOLEAN NOT NULL DEFAULT FALSE,
   categoria_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,
+  num_avaliacoes INTEGER NOT NULL DEFAULT 4,
+  tem_avaliacao_final BOOLEAN NOT NULL DEFAULT TRUE,
   status TEXT NOT NULL DEFAULT 'ativo',
   observacoes TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -225,6 +227,8 @@ CREATE TABLE IF NOT EXISTS grade_periods (
   UNIQUE (turma_id, period_number)
 );
 
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS num_avaliacoes INTEGER NOT NULL DEFAULT 4;
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS tem_avaliacao_final BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE turmas ADD COLUMN IF NOT EXISTS edition_id INTEGER REFERENCES course_editions(id) ON DELETE SET NULL;
 ALTER TABLE grade_periods ADD COLUMN IF NOT EXISTS is_exception BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE grade_periods ADD COLUMN IF NOT EXISTS exception_reason TEXT;
